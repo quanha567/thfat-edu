@@ -47,3 +47,28 @@ jobs:
 
       - name: Run dependency security audit
         run: bun run scan
+
+  cloudflare-build:
+    name: Cloudflare Workers build check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Chỉ bundle thử, không deploy và không cần secrets/tài nguyên Cloudflare.
+      - name: Bundle backend Worker (dry run)
+        working-directory: thfat-edu-be
+        run: bunx wrangler deploy --dry-run --outdir dist
+
+      # OpenNext chỉ build ổn trên Linux; đây là nơi duy nhất bước này được kiểm chứng.
+      - name: Build frontend Worker (OpenNext)
+        working-directory: thfat-edu-fe
+        run: bun run cf:build
