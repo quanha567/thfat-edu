@@ -29,7 +29,6 @@
     "@sinclair/typebox": "^0.34.52",
     "drizzle-orm": "^0.45.4",
     "elysia": "^1.4.30",
-    "imagekit": "^6.0.0",
     "jose": "^6.1.0",
     "pdfjs-dist": "^6.5.438",
     "pino": "^10.4.0",

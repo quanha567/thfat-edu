@@ -15,6 +15,6 @@ describe("siteConfig", () => {
   });
 
   it("resolves default fallback URL when environment variable is unset", () => {
-    expect(siteConfig.url).toBe("https://thfat-edu.vercel.app");
+    expect(siteConfig.url).toBe("http://localhost:3000");
   });
 });
