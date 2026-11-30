@@ -30,6 +30,8 @@ export const EnvSchema = t.Object({
   FIREBASE_PRIVATE_KEY: t.Optional(t.String()),
   FIREBASE_SERVICE_ACCOUNT_PATH: t.Optional(t.String()),
   NVIDIA_API_KEY: t.Optional(t.String()),
+  /** Secret của Cloudflare Turnstile. Không đặt thì bỏ qua xác minh chống bot (dev, test). */
+  TURNSTILE_SECRET_KEY: t.Optional(t.String()),
   IMAGEKIT_PUBLIC_KEY: t.String({ minLength: 1 }),
   IMAGEKIT_PRIVATE_KEY: t.String({ minLength: 1 }),
   IMAGEKIT_URL_ENDPOINT: t.String({ minLength: 1 }),
@@ -58,6 +60,7 @@ function loadEnv(): TEnv {
     FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
     FIREBASE_SERVICE_ACCOUNT_PATH: process.env.FIREBASE_SERVICE_ACCOUNT_PATH,
     NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,
+    TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY || undefined,
     IMAGEKIT_PUBLIC_KEY:
       process.env.IMAGEKIT_PUBLIC_KEY ?? (isTest ? "test_imagekit_public_key" : undefined),
     IMAGEKIT_PRIVATE_KEY:
