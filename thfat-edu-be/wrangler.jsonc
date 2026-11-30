@@ -28,7 +28,7 @@
   //   JWT_SECRET, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, IMAGEKIT_PRIVATE_KEY,
   //   NVIDIA_API_KEY, ADMIN_EMAIL
 
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ff5f42fea5034961b65fe0172c0c96a9" }],
 
   // Rate Limiting binding chỉ hỗ trợ cửa sổ 10s hoặc 60s. Bucket "register" trước đây là 5 lần
   // mỗi 15 phút, nay là 3 lần mỗi phút.
