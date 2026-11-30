@@ -9,6 +9,9 @@ import {
 
 export const LoginBodySchema = t.Object({
   idToken: t.String({ minLength: 1, description: "Firebase ID Token" }),
+  turnstileToken: t.Optional(
+    t.String({ maxLength: 2048, description: "Cloudflare Turnstile token" }),
+  ),
 });
 
 export type TLoginBody = Static<typeof LoginBodySchema>;

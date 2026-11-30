@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 
+import { assertTurnstile } from "../../services/turnstile.service";
 import { authCookiePlugin, type TAuthSession } from "./auth.cookie";
 import {
   AuthSuccessResponseSchema,
@@ -20,6 +21,7 @@ type TClientInfo = {
 
 type TLoginHandlerOptions = {
   body: TLoginBody;
+  request: Request;
   authService: AuthService;
   clientInfo: TClientInfo;
   authSession: TAuthSession;
@@ -95,10 +97,13 @@ function extractClientInfo(request: Request): TClientInfo {
 // ── Route Handlers (Controller) ──────────────────────────────────────
 export async function handleLogin({
   body,
+  request,
   authService,
   clientInfo,
   authSession,
 }: TLoginHandlerOptions) {
+  await assertTurnstile({ token: body.turnstileToken, action: "login", request });
+
   const { user, sessionToken } = await authService.login({
     idToken: body.idToken,
     ...clientInfo,

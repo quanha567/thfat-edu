@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 
+import { assertTurnstile } from "../../services/turnstile.service";
 import { authCookiePlugin } from "../auth/auth.cookie";
 import { requireAuth } from "../auth/auth.guard";
 import { authService } from "../auth/auth.service";
@@ -102,9 +103,13 @@ export const registerRoutes = new Elysia({ prefix: "/register" })
   )
   .post(
     "/",
-    async ({ inviteCodesService, body, clientInfo, authSession, set }) => {
+    async ({ inviteCodesService, body, request, clientInfo, authSession, set }) => {
+      const { turnstileToken, ...data } = body;
+
+      await assertTurnstile({ token: turnstileToken, action: "register", request });
+
       const { user, sessionToken } = await inviteCodesService.register({
-        data: body,
+        data,
         clientInfo,
       });
 
