@@ -1,7 +1,9 @@
 "use client";
 
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { useTurnstile } from "@/hooks/use-turnstile";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -15,6 +17,7 @@ export function LoginCard() {
   const redirectUrl = searchParams.get("redirect");
   const [isGoogleBusy, setIsGoogleBusy] = useState(false);
   const [isEmailBusy, setIsEmailBusy] = useState(false);
+  const turnstile = useTurnstile();
 
   function handleLoginSuccess(user: TAuthUser) {
     const isSafeRedirect =
@@ -57,6 +60,9 @@ export function LoginCard() {
             onSuccess={handleLoginSuccess}
             disabled={isEmailBusy}
             onLoadingChange={setIsGoogleBusy}
+            turnstileToken={turnstile.token}
+            isTurnstileBlocking={turnstile.isBlocking}
+            onAttemptFinished={turnstile.resetToken}
           />
 
           {/* Divider */}
@@ -72,6 +78,15 @@ export function LoginCard() {
             onSuccess={handleLoginSuccess}
             disabled={isGoogleBusy}
             onLoadingChange={setIsEmailBusy}
+            turnstileToken={turnstile.token}
+            isTurnstileBlocking={turnstile.isBlocking}
+            onAttemptFinished={turnstile.resetToken}
+          />
+
+          <TurnstileWidget
+            action="login"
+            resetSignal={turnstile.resetSignal}
+            onToken={turnstile.setToken}
           />
         </CardContent>
       </Card>

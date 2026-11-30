@@ -1,8 +1,10 @@
 "use client";
 
 import { BaseForm, BaseInput } from "@/components/base";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useTurnstile } from "@/hooks/use-turnstile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Loader2, Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
@@ -34,6 +36,7 @@ export type TRegisterFormProps = {
 export function RegisterForm({ code, onSuccess }: TRegisterFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { mutateAsync: registerMutation, isPending } = useRegister();
+  const turnstile = useTurnstile();
 
   const form = useForm<TRegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -48,12 +51,19 @@ export function RegisterForm({ code, onSuccess }: TRegisterFormProps) {
   async function onSubmit(data: TRegisterFormData) {
     setErrorMessage(null);
 
+    if (turnstile.isBlocking) {
+      setErrorMessage("Đang xác minh chống bot, vui lòng đợi vài giây rồi thử lại.");
+
+      return;
+    }
+
     try {
       await registerMutation({
         code,
         fullName: data.fullName.trim(),
         email: data.email,
         password: data.password,
+        turnstileToken: turnstile.token ?? undefined,
       });
       toast.success("Đăng ký thành công!");
       onSuccess();
@@ -61,6 +71,8 @@ export function RegisterForm({ code, onSuccess }: TRegisterFormProps) {
       const message = (error as Error).message || "Đăng ký thất bại. Vui lòng thử lại.";
       setErrorMessage(message);
       toast.error(message);
+    } finally {
+      turnstile.resetToken();
     }
   }
 
@@ -115,11 +127,17 @@ export function RegisterForm({ code, onSuccess }: TRegisterFormProps) {
         leadingIcon={<Lock className="size-4" />}
       />
 
+      <TurnstileWidget
+        action="register"
+        resetSignal={turnstile.resetSignal}
+        onToken={turnstile.setToken}
+      />
+
       <Button
         type="submit"
         size="lg"
         className="mt-2 w-full gap-2 font-semibold shadow-xs"
-        disabled={isPending}
+        disabled={isPending || turnstile.isBlocking}
       >
         {isPending ? (
           <Loader2 className="size-4 animate-spin" />
