@@ -1,69 +1,154 @@
 import { readFileSync } from "node:fs";
 
-import { applicationDefault, cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from "jose";
 
 import { env } from "./env";
-import { createModuleLogger } from "./logger";
 
-const firebaseLogger = createModuleLogger("firebase");
+const FALLBACK_PROJECT_ID = "thfat-edu-dev";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const ADMIN_SCOPE = "https://www.googleapis.com/auth/identitytoolkit";
+const IDENTITY_TOOLKIT_URL = "https://identitytoolkit.googleapis.com/v1/projects";
+const SECURETOKEN_JWKS_URL =
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+const ACCESS_TOKEN_REFRESH_MARGIN_MS = 60_000;
 
-let firebaseApp: App | null = null;
+type TServiceAccount = {
+  projectId: string;
+  clientEmail: string;
+  privateKey: string;
+};
 
-export function initializeFirebaseAdmin(): App {
-  if (firebaseApp) {
-    return firebaseApp;
-  }
-
-  const existingApps = getApps();
-  if (existingApps.length > 0 && existingApps[0]) {
-    firebaseApp = existingApps[0];
-
-    return firebaseApp;
-  }
-
+function loadServiceAccount(): TServiceAccount | null {
   if (env.FIREBASE_PROJECT_ID && env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY) {
-    firebaseApp = initializeApp({
-      credential: cert({
-        projectId: env.FIREBASE_PROJECT_ID,
-        clientEmail: env.FIREBASE_CLIENT_EMAIL,
-        privateKey: env.FIREBASE_PRIVATE_KEY,
-      }),
-    });
-
-    return firebaseApp;
+    return {
+      projectId: env.FIREBASE_PROJECT_ID,
+      clientEmail: env.FIREBASE_CLIENT_EMAIL,
+      privateKey: env.FIREBASE_PRIVATE_KEY,
+    };
   }
 
   if (env.FIREBASE_SERVICE_ACCOUNT_PATH) {
-    const serviceAccount = JSON.parse(
-      readFileSync(env.FIREBASE_SERVICE_ACCOUNT_PATH, "utf-8"),
-    ) as Record<string, string>;
-    firebaseApp = initializeApp({
-      credential: cert(serviceAccount),
-    });
+    const file = JSON.parse(readFileSync(env.FIREBASE_SERVICE_ACCOUNT_PATH, "utf-8")) as Record<
+      string,
+      string
+    >;
 
-    return firebaseApp;
+    if (file.project_id && file.client_email && file.private_key) {
+      return {
+        projectId: file.project_id,
+        clientEmail: file.client_email,
+        privateKey: file.private_key,
+      };
+    }
   }
 
-  try {
-    firebaseApp = initializeApp({
-      credential: applicationDefault(),
-    });
+  return null;
+}
 
-    return firebaseApp;
-  } catch (error) {
-    firebaseLogger.warn(
-      { err: error },
-      "no Firebase credentials found, falling back to project-only app",
+function resolveProjectId(): string {
+  return env.FIREBASE_PROJECT_ID ?? loadServiceAccount()?.projectId ?? FALLBACK_PROJECT_ID;
+}
+
+function requireServiceAccount(): TServiceAccount {
+  const account = loadServiceAccount();
+
+  if (!account) {
+    throw new Error(
+      "Firebase service account is not configured (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY).",
     );
+  }
 
-    firebaseApp = initializeApp({
-      projectId: "thfat-edu-dev",
-    });
+  return account;
+}
 
-    return firebaseApp;
+let cachedAccessToken: { value: string; expiresAt: number } | null = null;
+
+async function getAccessToken(): Promise<string> {
+  const now = Date.now();
+
+  if (cachedAccessToken && cachedAccessToken.expiresAt - ACCESS_TOKEN_REFRESH_MARGIN_MS > now) {
+    return cachedAccessToken.value;
+  }
+
+  const account = requireServiceAccount();
+  const key = await importPKCS8(account.privateKey, "RS256");
+  const assertion = await new SignJWT({ scope: ADMIN_SCOPE })
+    .setProtectedHeader({ alg: "RS256", typ: "JWT" })
+    .setIssuer(account.clientEmail)
+    .setSubject(account.clientEmail)
+    .setAudience(TOKEN_URL)
+    .setIssuedAt()
+    .setExpirationTime("1h")
+    .sign(key);
+
+  const response = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Firebase token exchange failed with status ${response.status}`);
+  }
+
+  const payload = (await response.json()) as { access_token?: string; expires_in?: number };
+
+  if (!payload.access_token) {
+    throw new Error("Firebase token exchange returned no access token.");
+  }
+
+  cachedAccessToken = {
+    value: payload.access_token,
+    expiresAt: now + (payload.expires_in ?? 3600) * 1000,
+  };
+
+  return cachedAccessToken.value;
+}
+
+type TFirebaseRestErrorBody = { error?: { message?: string } };
+
+export class FirebaseRestError extends Error {
+  constructor(
+    public readonly code: string,
+    public readonly status: number,
+  ) {
+    super(`Firebase request failed: ${code}`);
+    this.name = "FirebaseRestError";
   }
 }
+
+type TIdentityRequestOptions = {
+  path: string;
+  body: Record<string, unknown>;
+};
+
+async function identityRequest<TResponse>({
+  path,
+  body,
+}: TIdentityRequestOptions): Promise<TResponse> {
+  const projectId = requireServiceAccount().projectId;
+  const response = await fetch(`${IDENTITY_TOOLKIT_URL}/${projectId}${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${await getAccessToken()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as TFirebaseRestErrorBody;
+
+    throw new FirebaseRestError(payload.error?.message ?? "UNKNOWN", response.status);
+  }
+
+  return (await response.json()) as TResponse;
+}
+
+const securetokenJwks = createRemoteJWKSet(new URL(SECURETOKEN_JWKS_URL));
 
 export type TDecodedToken = {
   uid: string;
@@ -85,20 +170,27 @@ export async function verifyFirebaseIdToken(idToken: string): Promise<TDecodedTo
     };
   }
 
-  const app = initializeFirebaseAdmin();
-  const auth = getAuth(app);
-  const decoded = await auth.verifyIdToken(idToken);
+  const projectId = resolveProjectId();
+  const { payload } = await jwtVerify(idToken, securetokenJwks, {
+    algorithms: ["RS256"],
+    issuer: `https://securetoken.google.com/${projectId}`,
+    audience: projectId,
+  });
 
-  if (!decoded.email) {
+  if (!payload.sub) {
+    throw new Error("FIREBASE_TOKEN_MISSING_SUBJECT: Token does not contain a subject.");
+  }
+
+  if (typeof payload.email !== "string" || !payload.email) {
     throw new Error("FIREBASE_TOKEN_MISSING_EMAIL: Token does not contain an email address.");
   }
 
   return {
-    uid: decoded.uid,
-    email: decoded.email,
-    emailVerified: decoded.email_verified === true,
-    name: decoded.name,
-    picture: decoded.picture,
+    uid: payload.sub,
+    email: payload.email,
+    emailVerified: payload.email_verified === true,
+    name: typeof payload.name === "string" ? payload.name : undefined,
+    picture: typeof payload.picture === "string" ? payload.picture : undefined,
   };
 }
 
@@ -115,19 +207,19 @@ export async function createFirebaseUser({
   displayName,
   photoUrl,
 }: TCreateFirebaseUserOptions): Promise<{ uid: string }> {
-  const app = initializeFirebaseAdmin();
-  const auth = getAuth(app);
-
-  const userRecord = await auth.createUser({
-    email,
-    // Tài khoản do hệ thống cấp (admin tạo / mã mời) nên email được coi là đã xác minh.
-    emailVerified: true,
-    password: password || undefined,
-    displayName: displayName || undefined,
-    photoURL: photoUrl || undefined,
+  const result = await identityRequest<{ localId: string }>({
+    path: "/accounts",
+    body: {
+      email,
+      // Tài khoản do hệ thống cấp (admin tạo / mã mời) nên email được coi là đã xác minh.
+      emailVerified: true,
+      ...(password ? { password } : {}),
+      ...(displayName ? { displayName } : {}),
+      ...(photoUrl ? { photoUrl } : {}),
+    },
   });
 
-  return { uid: userRecord.uid };
+  return { uid: result.localId };
 }
 
 export type TUpdateFirebaseUserOptions = {
@@ -147,37 +239,52 @@ export async function updateFirebaseUser({
   photoUrl,
   disabled,
 }: TUpdateFirebaseUserOptions): Promise<void> {
-  const app = initializeFirebaseAdmin();
-  const auth = getAuth(app);
+  const clearPhoto = photoUrl === "";
 
-  await auth.updateUser(uid, {
-    ...(email ? { email } : {}),
-    ...(password ? { password } : {}),
-    ...(displayName ? { displayName } : {}),
-    ...(photoUrl !== undefined ? { photoURL: photoUrl } : {}),
-    ...(disabled !== undefined ? { disabled } : {}),
+  await identityRequest({
+    path: "/accounts:update",
+    body: {
+      localId: uid,
+      ...(email ? { email } : {}),
+      ...(password ? { password } : {}),
+      ...(displayName ? { displayName } : {}),
+      ...(photoUrl ? { photoUrl } : {}),
+      ...(clearPhoto ? { deleteAttribute: ["PHOTO_URL"] } : {}),
+      ...(disabled !== undefined ? { disableUser: disabled } : {}),
+    },
   });
 }
 
 export async function generateFirebasePasswordResetLink(email: string): Promise<string> {
-  const app = initializeFirebaseAdmin();
-  const auth = getAuth(app);
+  const result = await identityRequest<{ oobLink?: string }>({
+    path: "/accounts:sendOobCode",
+    body: { requestType: "PASSWORD_RESET", email, returnOobLink: true },
+  });
 
-  const link = await auth.generatePasswordResetLink(email);
+  if (!result.oobLink) {
+    throw new Error("Firebase did not return a password reset link.");
+  }
 
-  return link;
+  return result.oobLink;
 }
 
 export async function deleteFirebaseUser(uid: string): Promise<void> {
-  const app = initializeFirebaseAdmin();
-  const auth = getAuth(app);
-
-  await auth.deleteUser(uid);
+  await identityRequest({ path: "/accounts:delete", body: { localId: uid } });
 }
 
 export async function revokeFirebaseUserSessions(uid: string): Promise<void> {
-  const app = initializeFirebaseAdmin();
-  const auth = getAuth(app);
+  await identityRequest({
+    path: "/accounts:update",
+    body: { localId: uid, validSince: String(Math.floor(Date.now() / 1000)) },
+  });
+}
 
-  await auth.revokeRefreshTokens(uid);
+/** Trả `null` nếu không có tài khoản nào dùng email này. */
+export async function getFirebaseUidByEmail(email: string): Promise<string | null> {
+  const result = await identityRequest<{ users?: { localId: string }[] }>({
+    path: "/accounts:lookup",
+    body: { email: [email] },
+  });
+
+  return result.users?.[0]?.localId ?? null;
 }
