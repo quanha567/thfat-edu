@@ -3,6 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PenLine, Sparkles } from "lucide-react";
 
+import { EXAM_IMPORT_ENABLED } from "../../constants/exam-import.constants";
 import { ExamCreateAiMode } from "./exam-create-ai-mode";
 import { ExamCreateHeader } from "./exam-create-header";
 import { ExamCreateManualMode } from "./exam-create-manual-mode";
@@ -18,19 +19,23 @@ export function ExamCreatePageClient() {
             <PenLine className="size-3.5" />
             Nhập thủ công
           </TabsTrigger>
-          <TabsTrigger value="ai" className="gap-1.5 text-xs">
-            <Sparkles className="size-3.5" />
-            Tạo bằng AI (từ PDF)
-          </TabsTrigger>
+          {EXAM_IMPORT_ENABLED && (
+            <TabsTrigger value="ai" className="gap-1.5 text-xs">
+              <Sparkles className="size-3.5" />
+              Tạo bằng AI (từ PDF)
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="manual">
           <ExamCreateManualMode />
         </TabsContent>
 
-        <TabsContent value="ai" forceMount className="data-[state=inactive]:hidden">
-          <ExamCreateAiMode />
-        </TabsContent>
+        {EXAM_IMPORT_ENABLED && (
+          <TabsContent value="ai" forceMount className="data-[state=inactive]:hidden">
+            <ExamCreateAiMode />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

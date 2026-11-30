@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thfat-edu-fe",
+  // Entry tùy chỉnh bọc OpenNext: chuyển /api/* sang BE qua service binding.
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  "observability": { "enabled": true },
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+
+  "vars": {
+    // Host giả: fetch phía server tới host này được chuyển qua binding BE (cloudflare/worker.ts).
+    "BACKEND_URL": "http://backend.internal",
+  },
+
+  "services": [
+    // Dùng bởi memory queue để revalidate ISR bằng cách tự gọi lại Worker.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "thfat-edu-fe" },
+    // BE Worker (không public). Deploy BE trước FE vì binding cần service đã tồn tại.
+    { "binding": "BE", "service": "thfat-edu-be" },
+  ],
+
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "thfat-edu-next-cache" }],
+
+  // Bảng `revalidations` được `opennextjs-cloudflare deploy` tự tạo.
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "thfat-edu-next-tags",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+    },
+  ],
+}
