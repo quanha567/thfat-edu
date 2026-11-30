@@ -6,6 +6,10 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 
+  // Chỉ một origin công khai: không tạo URL preview cho từng phiên bản (khớp với CORS/cookie).
+  "workers_dev": true,
+  "preview_urls": false,
+
   "observability": { "enabled": true },
 
   "assets": {

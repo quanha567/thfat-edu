@@ -63,6 +63,8 @@ jobs:
               - 'thfat-edu-be/**'
             fe:
               - 'thfat-edu-fe/**'
+            migrations:
+              - 'thfat-edu-be/src/db/migrations/**'
             shared:
               - 'packages/**'
               - 'package.json'
@@ -97,7 +99,7 @@ jobs:
           fi
 
       - name: Validate frontend build variables
-        if: ${{ steps.plan.outputs.fe == 'true' }}
+        if: ${{ steps.plan.outputs.be == 'true' || steps.plan.outputs.fe == 'true' }}
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
@@ -121,6 +123,21 @@ jobs:
       - name: Install dependencies
         if: ${{ steps.plan.outputs.be == 'true' || steps.plan.outputs.fe == 'true' }}
         run: bun install --frozen-lockfile
+
+      # Chạy migration TRƯỚC khi deploy code mới, nên migration phải tương thích ngược với code đang
+      # chạy (thêm cột/bảng trước, xoá sau). Chỉ chạy khi có file migration mới VÀ đã đặt secret
+      # MIGRATION_DATABASE_URL (dùng endpoint Postgres trực tiếp, không qua Hyperdrive/pooler).
+      - name: Apply database migrations
+        if: ${{ steps.plan.outputs.be == 'true' && steps.filter.outputs.migrations == 'true' }}
+        working-directory: thfat-edu-be
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::Migration files changed but secret MIGRATION_DATABASE_URL is not set. Run db:migrate manually."
+            exit 0
+          fi
+          bun run db:migrate
 
       # BE phải lên trước: FE khai báo service binding tới Worker của BE.
       - name: Deploy backend Worker
@@ -159,6 +176,24 @@ jobs:
           bun run cf:deploy 2>&1 | tee deploy.log
           URL=$(grep -o 'https://[^ ]*\.workers\.dev' deploy.log | tail -n 1 || true)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
+      # Kiểm tra bản vừa deploy thật sự phục vụ được và chạy đúng chế độ production (bắt lỗi như
+      # NODE_ENV bị nhúng "development", BE không khởi động được, binding BE hỏng).
+      - name: Smoke test production
+        if: ${{ steps.plan.outputs.be == 'true' || steps.plan.outputs.fe == 'true' }}
+        env:
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          SITE_URL="${SITE_URL%/}"
+          for ATTEMPT in 1 2 3 4 5 6; do
+            HEALTH=$(curl -fsS --max-time 20 "$SITE_URL/api/health" || true)
+            if echo "$HEALTH" | grep -q '"status":"ok"' && echo "$HEALTH" | grep -q '"environment":"production"'; then
+              curl -fsS --max-time 20 -o /dev/null "$SITE_URL/" && echo "Smoke test passed on attempt $ATTEMPT" && exit 0
+            fi
+            echo "Attempt $ATTEMPT failed (health: $HEALTH); retrying in 10s"
+            sleep 10
+          done
+          echo "::error::Smoke test failed for $SITE_URL. Consider wrangler rollback (see docs/DEPLOYMENT.md)."
+          exit 1
 
   summary:
     name: Summary

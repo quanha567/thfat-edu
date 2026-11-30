@@ -112,10 +112,10 @@ bunx wrangler secret put ADMIN_EMAIL
 
 FE không build được trên Windows nên lần deploy đầu của FE do CD làm: khi PR được merge vào `main` và CI xanh, CD tự deploy BE rồi FE (BE luôn lên trước). Nút **Run workflow** thủ công chỉ xuất hiện sau khi `cd.yml` đã nằm trên `main`. Vì vậy hãy hoàn tất bước 2 đến 3 và đặt secrets ở trên **trước khi merge**.
 
-**URL FE là `https://thfat.edu.workers.dev`** (Worker FE tên `thfat`, subdomain account `edu`), đã biết trước nên không cần deploy hai lần. Hãy làm **trước khi merge**:
+**URL FE** là `https://thfat.<subdomain-account>.workers.dev` (Worker FE tên `thfat`) hoặc domain riêng nếu đã gắn. Xem chính xác ở Dashboard, Worker `thfat`, Settings, Domains & Routes (subdomain account không đổi được tuỳ ý và không nhất thiết là `edu`). Hãy làm **trước khi merge**:
 
-1. `FRONTEND_URL` trong `thfat-edu-be/wrangler.jsonc` đã điền đúng URL này (khớp chính xác, không dấu `/` cuối). Đặt `NEXT_PUBLIC_SITE_URL` (GitHub variable) bằng cùng giá trị.
-2. Thêm `thfat.edu.workers.dev` vào **Firebase Console $\rightarrow$ Authentication $\rightarrow$ Settings $\rightarrow$ Authorized domains**, nếu không đăng nhập sẽ bị chặn.
+1. Đặt `FRONTEND_URL` trong `thfat-edu-be/wrangler.jsonc` đúng bằng URL này (khớp chính xác, không dấu `/` cuối) và `NEXT_PUBLIC_SITE_URL` (GitHub variable) bằng cùng giá trị. Nếu `FRONTEND_URL` sai, ứng dụng vẫn chạy vì trình duyệt gọi `/api` cùng origin, nhưng mọi request cross-origin vào BE sẽ bị CORS chặn.
+2. Thêm domain FE vào **Firebase Console $\rightarrow$ Authentication $\rightarrow$ Settings $\rightarrow$ Authorized domains**, nếu không đăng nhập sẽ bị chặn.
 
 ---
 
@@ -168,3 +168,31 @@ Bản Vercel hiện tại vẫn chạy nguyên trạng cho đến khi bạn xoá
 
 - Đặt `NEXT_PUBLIC_SITE_URL` (GitHub variable) đúng bằng URL FE mới. Giá trị mặc định trong `thfat-edu-fe/src/config/site.config.ts` vẫn là `https://thfat-edu.vercel.app`, nên nếu quên đặt, sitemap, robots và metadata sẽ trỏ về địa chỉ Vercel cũ.
 - Khi mua domain riêng: gắn custom domain cho FE Worker, rồi cập nhật `FRONTEND_URL` (BE), `NEXT_PUBLIC_SITE_URL` và Firebase Authorized domains.
+
+---
+
+## 10. Vận hành sau deploy
+
+### Migration tự động (tuỳ chọn)
+
+CD có bước **Apply database migrations**, chỉ chạy khi có file mới trong `thfat-edu-be/src/db/migrations/` **và** đã đặt GitHub secret `MIGRATION_DATABASE_URL`. Dùng connection string **trực tiếp** của Postgres (không qua Hyperdrive, không dùng endpoint pooler). Nếu chưa đặt secret, CD chỉ cảnh báo và bạn chạy `bun run db:migrate` tay như mục 6.
+
+Migration chạy **trước** khi deploy code mới, nên phải tương thích ngược với code đang chạy: thêm cột hoặc bảng trước, chỉ xoá hoặc đổi tên ở một lần deploy sau khi code không còn dùng.
+
+### Smoke test và rollback
+
+Sau mỗi lần deploy, CD gọi `$NEXT_PUBLIC_SITE_URL/api/health` (phải trả `"status":"ok"` và `"environment":"production"`) và trang chủ, thử lại tối đa 6 lần. Nếu đỏ, rollback từng Worker về phiên bản trước (chạy trong thư mục tương ứng, cần đăng nhập `wrangler`):
+
+```bash
+cd thfat-edu-fe && bunx wrangler rollback --name thfat
+cd thfat-edu-be && bunx wrangler rollback --name thfat-edu-be
+```
+
+`wrangler rollback` chỉ đổi mã và biến của Worker; nó không hoàn tác migration DB và không đổi secrets.
+
+### Giám sát
+
+- Logs: Dashboard, Worker, Observability (đã bật). BE ghi log JSON qua `pino`.
+- Hyperdrive giới hạn tối đa 60 kết nối tới Postgres (`origin_connection_limit`); theo dõi giới hạn kết nối của gói Neon đang dùng.
+- Đặt thông báo chi phí trong Cloudflare Dashboard (Billing, Notifications).
+- Dependabot (`.github/dependabot.yml`) mở PR cập nhật dependency mỗi tuần.
