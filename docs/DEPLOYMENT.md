@@ -110,7 +110,7 @@ bunx wrangler secret put NVIDIA_API_KEY
 bunx wrangler secret put ADMIN_EMAIL
 ```
 
-Sau đó chạy workflow **CD** thủ công (Actions $\rightarrow$ CD $\rightarrow$ Run workflow) để deploy FE. Từ lần sau, mỗi lần push vào `main` và CI xanh, CD tự deploy phần đã thay đổi (BE luôn lên trước FE).
+FE không build được trên Windows nên lần deploy đầu của FE do CD làm: khi PR được merge vào `main` và CI xanh, CD tự deploy BE rồi FE (BE luôn lên trước). Nút **Run workflow** thủ công chỉ xuất hiện sau khi `cd.yml` đã nằm trên `main`. Vì vậy hãy hoàn tất bước 2 đến 3 và đặt secrets ở trên **trước khi merge**.
 
 **Sau lần deploy FE đầu tiên** (khi đã biết URL FE):
 
