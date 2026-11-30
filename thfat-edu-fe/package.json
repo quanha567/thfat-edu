@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "cf:build": "NEXT_PUBLIC_EXAM_IMPORT_ENABLED=false opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview",
-    "cf:deploy": "NEXT_PUBLIC_EXAM_IMPORT_ENABLED=false opennextjs-cloudflare deploy"
+    "cf:deploy": "bun run cf:build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
