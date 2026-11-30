@@ -4,19 +4,15 @@ import { Separator } from "@/components/ui/separator";
 import { HOME_FOOTER_LINKS } from "@/features/home/constants/home.data";
 import { SOCIAL_FIELDS } from "@/features/settings/constants/site-info.constants";
 import { getSiteInfo } from "@/features/settings/server/get-site-info";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 
-async function getCurrentYear(): Promise<number> {
-  "use cache";
-
-  cacheLife("days");
-
+function getCurrentYear(): number {
   return new Date().getFullYear();
 }
 
 export async function MainFooter() {
-  const [siteInfo, year] = await Promise.all([getSiteInfo(), getCurrentYear()]);
+  const siteInfo = await getSiteInfo();
+  const year = getCurrentYear();
 
   const socialLinks = SOCIAL_FIELDS.map((field) => ({
     name: field.name,

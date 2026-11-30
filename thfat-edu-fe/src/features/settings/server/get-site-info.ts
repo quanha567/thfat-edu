@@ -1,8 +1,9 @@
 import { getApiBaseUrl } from "@/lib/api";
-import { cacheLife, cacheTag } from "next/cache";
 
 import { DEFAULT_SITE_INFO, SITE_INFO_CACHE_TAG } from "../constants/site-info.constants";
 import { type TSiteInfoValues } from "../types/settings.types";
+
+const SITE_INFO_REVALIDATE_SECONDS = 300;
 
 function pickString(source: Record<string, unknown>, key: keyof TSiteInfoValues): string {
   const raw = source[key];
@@ -36,13 +37,10 @@ function parseSiteInfo(data: unknown): TSiteInfoValues {
  * outage never breaks public pages.
  */
 export async function getSiteInfo(): Promise<TSiteInfoValues> {
-  "use cache";
-
-  cacheTag(SITE_INFO_CACHE_TAG);
-  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
-
   try {
-    const res = await fetch(`${getApiBaseUrl()}/site-info`);
+    const res = await fetch(`${getApiBaseUrl()}/site-info`, {
+      next: { revalidate: SITE_INFO_REVALIDATE_SECONDS, tags: [SITE_INFO_CACHE_TAG] },
+    });
 
     if (!res.ok) {
       return DEFAULT_SITE_INFO;

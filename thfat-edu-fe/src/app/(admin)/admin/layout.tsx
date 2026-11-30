@@ -7,8 +7,6 @@ export type TAdminLayoutProps = {
   children: ReactNode;
 };
 
-export const instant = false;
-
 export default async function AdminLayout({ children }: TAdminLayoutProps) {
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get("sidebar_state")?.value;

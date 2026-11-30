@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents/PPR tắt: OpenNext trên Cloudflare còn nhiều lỗi mở với chúng.
   reactCompiler: true,
   async headers() {
     return [
@@ -42,11 +41,6 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "ik.imagekit.io",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "thfat-edu.vercel.app",
         pathname: "/**",
       },
       {
