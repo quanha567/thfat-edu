@@ -96,6 +96,22 @@ jobs:
             exit 1
           fi
 
+      - name: Validate frontend build variables
+        if: ${{ steps.plan.outputs.fe == 'true' }}
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+        run: |
+          # Thiếu các biến này thì bundle FE vẫn build được nhưng nhúng giá trị mặc định sai
+          # (ví dụ metadata trỏ về localhost, Firebase dùng khóa giả).
+          for NAME in NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_FIREBASE_API_KEY NEXT_PUBLIC_FIREBASE_PROJECT_ID; do
+            if [ -z "${!NAME}" ]; then
+              echo "::error::Missing GitHub variable $NAME. See docs/DEPLOYMENT.md."
+              exit 1
+            fi
+          done
+
       - name: Setup Bun
         if: ${{ steps.plan.outputs.be == 'true' || steps.plan.outputs.fe == 'true' }}
         uses: oven-sh/setup-bun@v2

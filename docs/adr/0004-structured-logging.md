@@ -13,5 +13,5 @@ Backend dùng `pino` ghi log JSON một dòng ra stdout (Vercel Runtime Logs), k
 - Không log body, query string, PII (email, họ tên) hay nội dung đề, đáp án, bài làm. Chỉ log `userId` (uuid). Danh sách trường bị redact nằm trong `logger.ts`.
 - Mọi response có header `x-request-id`, mọi body lỗi có trường `requestId`. Body lỗi chưa theo RFC 7807 nhất quán, việc đó làm riêng.
 - `userId` chỉ có sau khi `AuthService.login` hoặc `getCurrentUser` chạy, nên dòng log trước bước xác thực không có `userId`.
-- `enterWith` được gọi ở `onRequest`. Đã kiểm tra trên Bun: 3 request song song không lẫn context. Chưa kiểm chứng riêng trên Vercel service.
+- `enterWith` được gọi ở `onRequest`. Đã kiểm tra trên Bun: 3 request song song không lẫn context. Trên Cloudflare Workers `enterWith` không tồn tại; ở đó request id nằm trong worker context (xem ADR 0005).
 - `no-console` là `error` cho toàn bộ `thfat-edu-be`. Dùng `createModuleLogger("<module>")`.
