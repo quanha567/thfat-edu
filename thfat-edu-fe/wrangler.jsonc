@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "thfat-edu-fe",
+  "name": "thfat",
   // Entry tùy chỉnh bọc OpenNext: chuyển /api/* sang BE qua service binding.
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-01",
@@ -20,7 +20,7 @@
 
   "services": [
     // Dùng bởi memory queue để revalidate ISR bằng cách tự gọi lại Worker.
-    { "binding": "WORKER_SELF_REFERENCE", "service": "thfat-edu-fe" },
+    { "binding": "WORKER_SELF_REFERENCE", "service": "thfat" },
     // BE Worker (không public). Deploy BE trước FE vì binding cần service đã tồn tại.
     { "binding": "BE", "service": "thfat-edu-be" },
   ],
