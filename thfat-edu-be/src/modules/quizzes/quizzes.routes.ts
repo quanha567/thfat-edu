@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { Elysia, t } from "elysia";
 
 import { requireAuth } from "../auth/auth.guard";
+import { assertExamImportEnabled } from "./quizzes-import.guard";
 import { examImportJobManager, processExamPdfImport } from "./quizzes-import.service";
 import {
   CreateQuizSchema,
@@ -121,6 +122,7 @@ export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
       return { jobId, message: "Job import đề thi đã được khởi tạo thành công." };
     },
     {
+      beforeHandle: assertExamImportEnabled,
       body: t.Object({
         file: t.File({
           type: "application/pdf",
@@ -216,6 +218,7 @@ export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
       );
     },
     {
+      beforeHandle: assertExamImportEnabled,
       params: t.Object({ jobId: t.String({ format: "uuid" }) }),
       detail: {
         tags: ["Quizzes"],
@@ -235,6 +238,7 @@ export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
       return { message: "Đã huỷ tác vụ import đề thi." };
     },
     {
+      beforeHandle: assertExamImportEnabled,
       params: t.Object({ jobId: t.String({ format: "uuid" }) }),
       detail: {
         tags: ["Quizzes"],

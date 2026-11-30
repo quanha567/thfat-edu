@@ -1,0 +1,67 @@
+import { Elysia, type ElysiaConfig } from "elysia";
+
+import { corsPlugin } from "./config/cors";
+import { scalarDocsPlugin } from "./config/docs";
+import { cacheControlPlugin } from "./middlewares/cache-control";
+import { errorHandlerPlugin } from "./middlewares/error-handler";
+import { rateLimitPlugin } from "./middlewares/rate-limit";
+import { requestLoggerPlugin } from "./middlewares/request-logger";
+import { analyticsRoutes } from "./modules/analytics";
+import { articlesRoutes } from "./modules/articles";
+import { attemptsRoutes } from "./modules/attempts";
+import { authRoutes } from "./modules/auth";
+import { healthRoutes } from "./modules/health/health.routes";
+import { inviteCodesRoutes, registerRoutes } from "./modules/invite-codes";
+import { leaderboardRoutes } from "./modules/leaderboard";
+import { quizzesRoutes } from "./modules/quizzes";
+import { settingsRoutes, siteInfoRoutes } from "./modules/settings";
+import { uploadRoutes } from "./modules/upload";
+import { usersRoutes } from "./modules/users";
+
+export type TCreateAppOptions = {
+  config?: ElysiaConfig<"">;
+  /** Trang tài liệu Scalar/OpenAPI. Tắt trên Workers để giảm bundle. */
+  docs?: boolean;
+};
+
+export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
+  return new Elysia(config)
+    .use(requestLoggerPlugin)
+    .use(corsPlugin)
+    .use(rateLimitPlugin())
+    .use(cacheControlPlugin())
+    .use(errorHandlerPlugin)
+    .use(docs ? scalarDocsPlugin() : new Elysia({ name: "app:docs-disabled" }))
+    .get("/", () => "Hello Elysia")
+    .use(healthRoutes)
+    .use(authRoutes)
+    .use(quizzesRoutes)
+    .use(attemptsRoutes)
+    .use(usersRoutes)
+    .use(inviteCodesRoutes)
+    .use(registerRoutes)
+    .use(settingsRoutes)
+    .use(siteInfoRoutes)
+    .use(articlesRoutes)
+    .use(leaderboardRoutes)
+    .use(analyticsRoutes)
+    .use(uploadRoutes)
+    .group("/api", (group) =>
+      group
+        .use(healthRoutes)
+        .use(authRoutes)
+        .use(quizzesRoutes)
+        .use(attemptsRoutes)
+        .use(usersRoutes)
+        .use(inviteCodesRoutes)
+        .use(registerRoutes)
+        .use(settingsRoutes)
+        .use(siteInfoRoutes)
+        .use(articlesRoutes)
+        .use(leaderboardRoutes)
+        .use(analyticsRoutes)
+        .use(uploadRoutes),
+    );
+}
+
+export type App = ReturnType<typeof createApp>;

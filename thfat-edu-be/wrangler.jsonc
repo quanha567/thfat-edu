@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thfat-edu-be",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
+
+  // BE không mở public: FE Worker gọi qua service binding (cấu hình ở PR 3).
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "observability": { "enabled": true },
+
+  "vars": {
+    "RUNTIME": "cloudflare",
+    "NODE_ENV": "production",
+    "LOG_LEVEL": "info",
+    // Import đề PDF tạm tắt trên Workers (sharp/pdfjs không chạy được).
+    "EXAM_IMPORT_ENABLED": "false",
+    // Origin của FE (khớp chính xác với CORS). Đổi sau khi biết URL *.workers.dev thật.
+    "FRONTEND_URL": "https://thfat-edu.REPLACE_ME.workers.dev",
+    "FIREBASE_PROJECT_ID": "REPLACE_ME",
+    "IMAGEKIT_PUBLIC_KEY": "REPLACE_ME",
+    "IMAGEKIT_URL_ENDPOINT": "REPLACE_ME",
+  },
+
+  // Secrets (đặt bằng `wrangler secret put <TÊN>`):
+  //   JWT_SECRET, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, IMAGEKIT_PRIVATE_KEY,
+  //   NVIDIA_API_KEY, ADMIN_EMAIL
+
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }],
+
+  // Rate Limiting binding chỉ hỗ trợ cửa sổ 10s hoặc 60s. Bucket "register" trước đây là 5 lần
+  // mỗi 15 phút, nay là 3 lần mỗi phút.
+  "ratelimits": [
+    { "name": "RL_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_REGISTER", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } },
+    { "name": "RL_EXPENSIVE", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_WRITE", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_READ", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
+  ],
+
+  // Wrangler/esbuild mặc định nhúng cứng process.env.NODE_ENV = "development" lúc build, làm rate
+  // limit, CORS localhost và ẩn chi tiết lỗi chạy sai chế độ. Phải ghim ở đây (vars không đủ).
+  "define": { "process.env.NODE_ENV": "\"production\"" },
+
+  // Loại sharp (native) và pdfjs-dist khỏi bundle vì import PDF đang tắt.
+  "alias": {
+    "sharp": "./src/stubs/disabled-native.ts",
+    "pdfjs-dist/legacy/build/pdf.mjs": "./src/stubs/disabled-native.ts",
+    "pdfjs-dist/legacy/build/pdf.worker.mjs": "./src/stubs/disabled-native.ts",
+  },
+}

@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import pino, { type DestinationStream, type Logger } from "pino";
 
+import { getWorkerContext } from "../runtime/worker-context";
 import { env } from "./env";
 
 export type TRequestContext = {
@@ -12,15 +13,23 @@ export type TRequestContext = {
 const requestContext = new AsyncLocalStorage<TRequestContext>();
 
 export function enterRequestContext(context: TRequestContext): void {
+  const workerContext = getWorkerContext();
+
+  if (workerContext) {
+    workerContext.requestContext = context;
+
+    return;
+  }
+
   requestContext.enterWith(context);
 }
 
 export function getRequestContext(): TRequestContext | undefined {
-  return requestContext.getStore();
+  return getWorkerContext()?.requestContext ?? requestContext.getStore();
 }
 
 export function setRequestUserId(userId: string): void {
-  const context = requestContext.getStore();
+  const context = getRequestContext();
 
   if (!context) {
     return;
@@ -81,7 +90,7 @@ export const logger: Logger = pino(
     redact: { paths: REDACT_PATHS, censor: "[REDACTED]" },
     serializers: { err: pino.stdSerializers.err },
     mixin: () => {
-      const context = requestContext.getStore();
+      const context = getRequestContext();
 
       if (!context) {
         return {};

@@ -1,91 +1,170 @@
-# Hướng dẫn Thiết lập & Triển khai Vercel Services (Deployment Guide)
+# Hướng dẫn Thiết lập & Triển khai Cloudflare Workers (Deployment Guide)
 
-Tài liệu này hướng dẫn chi tiết quy trình thiết lập Continuous Deployment (CD) cho repository **`thfat-edu`** lên **Vercel Services** (dự án đơn nhất với đa dịch vụ: Frontend Next.js + Backend ElysiaJS) thông qua **GitHub Actions**.
-
----
-
-## 1. Kiến trúc Tổng quan (Vercel Services)
-
-Monorepo được triển khai như một **Vercel Project duy nhất** sử dụng tính năng **Vercel Services**:
-
-| Service Name       | Thư mục Root   | Framework | Trạng thái truy cập   | Mount Path / Routing                                       |
-| :----------------- | :------------- | :-------- | :-------------------- | :--------------------------------------------------------- |
-| **`thfat-edu-fe`** | `thfat-edu-fe` | `nextjs`  | **Public**            | `/(.*)` (Trang chủ & ứng dụng web)                         |
-| **`thfat-edu-be`** | `thfat-edu-be` | `elysia`  | **Public & Internal** | • Public: `/api/(.*)`<br>• Internal: Binding `BACKEND_URL` |
-
-### Service Bindings:
-
-- Service `thfat-edu-fe` được liên kết với `thfat-edu-be` thông qua Service Binding.
-- Vercel tự động inject URL nội bộ của `thfat-edu-be` vào biến môi trường `BACKEND_URL` tại runtime trong Serverless Functions của Frontend.
+Tài liệu này hướng dẫn thiết lập và triển khai **`thfat-edu`** lên **Cloudflare Workers (gói Workers Paid, $5/tháng)** thông qua **GitHub Actions**.
 
 ---
 
-## 2. Vô hiệu hóa Auto Build trên Vercel (Disabled Auto Deployments)
+## 1. Kiến trúc tổng quan
 
-Để đảm bảo quy trình kiểm soát chất lượng nghiêm ngặt (chỉ deploy khi CI lint/test/typecheck/scan hoàn toàn vượt qua), cơ chế tự động build khi push Git trên Vercel đã được **tắt hoàn toàn** trong file `vercel.json`:
+Hai Worker, một origin duy nhất:
 
-```json
-{
-  "git": {
-    "deploymentEnabled": false
-  }
-}
-```
+| Worker         | Thư mục        | Công nghệ                     | Truy cập                                  |
+| :------------- | :------------- | :---------------------------- | :---------------------------------------- |
+| `thfat-edu-fe` | `thfat-edu-fe` | Next.js 16 + OpenNext adapter | Public (`*.workers.dev` hoặc domain)      |
+| `thfat-edu-be` | `thfat-edu-be` | Elysia (`CloudflareAdapter`)  | **Không public**, chỉ qua service binding |
 
-- Vercel sẽ **không** tự động tạo deployment khi bạn push commit lên bất kỳ nhánh nào hoặc mở Pull Request.
-- Toàn bộ quá trình build và deploy sẽ được điều phối **100% bởi GitHub Actions** (`.github/workflows/cd.yml`) thông qua Vercel CLI sau khi workflow CI thành công.
+- **FE Worker nhận mọi request.** `/api/*` được chuyển sang BE qua service binding `BE` (xem `thfat-edu-fe/cloudflare/worker.ts`), nên trình duyệt chỉ thấy một origin: cookie `sameSite=lax` và CORS khớp chính xác vẫn dùng được.
+- **Gọi BE phía server (SSR)** dùng host giả `http://backend.internal` (biến `BACKEND_URL`), cũng đi qua service binding.
+- **Database**: Postgres hiện tại (Singapore), nối qua **Hyperdrive** (`env.HYPERDRIVE`). Mỗi request tạo một client `postgres-js` riêng (`max: 5`).
+- **Cache của FE**: R2 (incremental cache) + D1 (tag cache cho `updateTag`/`revalidateTag`).
+- **Rate limit**: Rate Limiting binding (`RL_LOGIN`, `RL_REGISTER`, `RL_EXPENSIVE`, `RL_WRITE`, `RL_READ`).
+- **Giữ nguyên**: Firebase Auth (BE verify token bằng `jose`), ImageKit, NVIDIA NIM.
 
----
+### Giới hạn đã biết
 
-## 3. Bước 1: Tạo Project trên Vercel Dashboard
-
-1. Truy cập [Vercel Dashboard](https://vercel.com/dashboard).
-2. Nhấn **Add New...** $\rightarrow$ **Project**.
-3. Chọn repository `thfat-edu`.
-4. **Cấu hình:**
-   - **Project Name:** `thfat-edu` (hoặc tên tùy chọn).
-   - **Root Directory:** Giữ nguyên thư mục gốc `.` (không đổi sang thư mục con).
-5. Vercel sẽ tự động đọc file `vercel.json` ở root để nhận diện cấu trúc đa dịch vụ (`services`) và vô hiệu hóa auto deploy.
-6. Nhấn **Deploy** (hoặc Save).
+- **Import đề từ PDF đang tắt** trên Workers (`sharp`/`pdfjs-dist` không chạy được): nút bị ẩn ở FE (`NEXT_PUBLIC_EXAM_IMPORT_ENABLED=false`) và các route `/quizzes/import/*` trả `503`.
+- **Rate limit `register`** là 3 lần/phút (binding chỉ hỗ trợ cửa sổ 10s hoặc 60s), trước đây 5 lần/15 phút.
+- **`cacheComponents`/PPR đã tắt** vì OpenNext chưa ổn định với chúng.
+- **Build FE chỉ chạy trên Linux** (CI). Trên Windows, OpenNext lỗi do không có quyền tạo symlink; dev hằng ngày vẫn dùng `bun run dev:fe` và `bun run dev:be`.
 
 ---
 
-## 4. Bước 2: Lấy thông tin Credentials từ Vercel
+## 2. Bước 1: Tạo tài nguyên Cloudflare (làm một lần)
 
-Bạn chỉ cần thu thập **3 thông số**:
+Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux/WSL hoặc dùng Dashboard.
 
-### 1. `VERCEL_TOKEN`
+1. **Account**: tạo tài khoản Cloudflare và nâng cấp lên **Workers Paid** (Dashboard $\rightarrow$ Workers & Pages $\rightarrow$ Plans).
+2. **Hyperdrive** (trỏ vào Postgres Singapore hiện tại):
 
-- Tạo tại [Vercel Tokens Settings](https://vercel.com/account/tokens).
+   ```bash
+   bunx wrangler hyperdrive create thfat-edu-db --connection-string="postgres://USER:PASSWORD@HOST:5432/DBNAME"
+   ```
 
-### 2. `VERCEL_ORG_ID`
+   Ghi lại `id` được in ra.
 
-- Lấy tại [Vercel Account Settings](https://vercel.com/account) (mục **Your ID**).
+3. **R2 bucket**:
 
-### 3. `VERCEL_PROJECT_ID`
+   ```bash
+   bunx wrangler r2 bucket create thfat-edu-next-cache
+   ```
 
-- Vào project vừa tạo trên Vercel Dashboard $\rightarrow$ **Settings** $\rightarrow$ **General** $\rightarrow$ sao chép **Project ID** (`prj_...`).
+4. **D1 database** (tag cache; bảng `revalidations` do `opennextjs-cloudflare deploy` tự tạo):
+
+   ```bash
+   bunx wrangler d1 create thfat-edu-next-tags
+   ```
+
+   Ghi lại `database_id`.
+
+5. **API token** cho GitHub Actions: Dashboard $\rightarrow$ My Profile $\rightarrow$ API Tokens $\rightarrow$ Create Token $\rightarrow$ template **Edit Cloudflare Workers**, rồi thêm quyền **D1: Edit**, **Workers R2 Storage: Edit** và **Hyperdrive: Edit** trên đúng account. Ghi lại **Account ID** (Dashboard $\rightarrow$ Workers & Pages $\rightarrow$ cột phải).
 
 ---
 
-## 5. Bước 3: Cấu hình GitHub Repository Secrets
+## 3. Bước 2: Điền cấu hình trong repo
 
-Vào GitHub Repo $\rightarrow$ **Settings** $\rightarrow$ **Secrets and variables** $\rightarrow$ **Actions** $\rightarrow$ thêm 3 secrets:
+**`thfat-edu-be/wrangler.jsonc`** — thay các giá trị `REPLACE_ME`:
 
-| Tên Secret          | Mô tả                     |
-| :------------------ | :------------------------ |
-| `VERCEL_TOKEN`      | Token xác thực Vercel CLI |
-| `VERCEL_ORG_ID`     | Team ID hoặc User ID      |
-| `VERCEL_PROJECT_ID` | ID của dự án Vercel chung |
+| Khoá                         | Giá trị                                                                   |
+| :--------------------------- | :------------------------------------------------------------------------ |
+| `hyperdrive[0].id`           | ID Hyperdrive ở bước 1                                                    |
+| `vars.FRONTEND_URL`          | URL FE, ví dụ `https://thfat-edu-fe.<subdomain>.workers.dev` (xem bước 5) |
+| `vars.FIREBASE_PROJECT_ID`   | Project ID Firebase                                                       |
+| `vars.IMAGEKIT_PUBLIC_KEY`   | Public key ImageKit                                                       |
+| `vars.IMAGEKIT_URL_ENDPOINT` | URL endpoint ImageKit                                                     |
+
+**`thfat-edu-fe/wrangler.jsonc`** — thay `d1_databases[0].database_id` bằng ID D1 ở bước 1 (và tên bucket R2 nếu bạn đặt khác).
 
 ---
 
-## 6. Kiểm thử tại máy Local (`vercel dev`)
+## 4. Bước 3: Secrets và biến cho GitHub Actions
 
-Nhờ cấu trúc Vercel Services, bạn có thể chạy đồng thời cả Frontend và Backend bằng một lệnh duy nhất:
+GitHub Repo $\rightarrow$ **Settings** $\rightarrow$ **Secrets and variables** $\rightarrow$ **Actions**.
+
+**Secrets**:
+
+| Tên                     | Mô tả          |
+| :---------------------- | :------------- |
+| `CLOUDFLARE_API_TOKEN`  | Token ở bước 1 |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID     |
+
+**Variables** (giá trị công khai, được nhúng vào bundle FE lúc build):
+
+`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY`, `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`.
+
+> Không đặt `NEXT_PUBLIC_API_URL`: trình duyệt gọi `/api` cùng origin.
+
+---
+
+## 5. Bước 4: Deploy lần đầu và đặt secrets cho Worker
+
+Secrets của Worker (không nằm trong repo) đặt bằng `wrangler secret put` **trong thư mục `thfat-edu-be`**:
 
 ```bash
-vercel dev
+cd thfat-edu-be
+bunx wrangler deploy                      # tạo Worker lần đầu
+bunx wrangler secret put JWT_SECRET
+bunx wrangler secret put FIREBASE_CLIENT_EMAIL
+bunx wrangler secret put FIREBASE_PRIVATE_KEY
+bunx wrangler secret put IMAGEKIT_PRIVATE_KEY
+bunx wrangler secret put NVIDIA_API_KEY
+bunx wrangler secret put ADMIN_EMAIL
 ```
 
-Lệnh này sẽ tự động khởi chạy cả 2 dịch vụ, thiết lập proxy routing `/api` và inject biến môi trường `BACKEND_URL` mô phỏng môi trường production.
+Sau đó chạy workflow **CD** thủ công (Actions $\rightarrow$ CD $\rightarrow$ Run workflow) để deploy FE. Từ lần sau, mỗi lần push vào `main` và CI xanh, CD tự deploy phần đã thay đổi (BE luôn lên trước FE).
+
+**Sau lần deploy FE đầu tiên** (khi đã biết URL FE):
+
+1. Đặt `FRONTEND_URL` trong `thfat-edu-be/wrangler.jsonc` đúng bằng URL FE (khớp chính xác, không dấu `/` cuối) và `NEXT_PUBLIC_SITE_URL` (GitHub variable), rồi deploy lại cả hai.
+2. Thêm domain FE vào **Firebase Console $\rightarrow$ Authentication $\rightarrow$ Settings $\rightarrow$ Authorized domains**, nếu không đăng nhập sẽ bị chặn.
+
+---
+
+## 6. Database migrations
+
+Hyperdrive không dùng để chạy `drizzle-kit`. Chạy migration từ máy bạn, trỏ thẳng vào Postgres:
+
+```bash
+cd thfat-edu-be
+DATABASE_URL="postgres://..." bun run db:migrate
+```
+
+---
+
+## 7. Kiểm tra sau khi deploy
+
+Trên URL thật:
+
+- [ ] Đăng nhập Firebase thành công và có cookie `session_token`.
+- [ ] Làm một bài thi, nộp bài và xem kết quả.
+- [ ] Tạo bài viết bằng AI (SSE chạy đủ, không bị cắt).
+- [ ] Rate limit hoạt động: gọi sai `/api/auth/login` liên tục sẽ nhận `429`.
+- [ ] Rate limit tính theo **IP thật của từng người dùng** (BE đọc `cf-connecting-ip`). Nếu mọi người bị tính chung một IP thì cần sửa cách lấy IP.
+- [ ] Lưu thông tin site ở trang admin và footer cập nhật (kiểm tra `updateTag`).
+
+---
+
+## 8. Chạy local
+
+Không đổi: `bun run db:up` (Postgres), `bun run dev:be` (`:3001`) và `bun run dev:fe` (`:3000`) ở thư mục gốc. Muốn chạy thử Worker thật, dùng Linux/WSL: `bun run cf:dev` trong `thfat-edu-be` và `bun run cf:preview` trong `thfat-edu-fe`.
+
+---
+
+## 9. Cắt chuyển production và gỡ Vercel
+
+Chưa có user thật nên cắt chuyển một lần, không chạy song song. Thứ tự:
+
+1. **Hoàn tất mục 2 đến 5** (tài nguyên Cloudflare, `wrangler.jsonc`, secrets, deploy lần đầu).
+2. **Kiểm tra theo mục 7** trên URL `*.workers.dev`. Chưa gỡ gì của Vercel trước khi checklist đạt hết.
+3. **Merge PR gỡ Vercel** (xoá `vercel.json`, các nhánh code `VERCEL`). Từ lúc này `main` chỉ deploy lên Cloudflare.
+4. **Dọn phía Vercel và GitHub** (làm tay, sau khi ổn định 1 đến 2 tuần):
+   - Xoá các secret `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` trong GitHub.
+   - Xoá project trên Vercel Dashboard.
+
+### Quay lại Vercel nếu có sự cố
+
+Bản Vercel hiện tại vẫn chạy nguyên trạng cho đến khi bạn xoá project, và dùng **cùng một database**, nên có thể dùng lại URL `*.vercel.app` cũ ngay lập tức (cookie tách theo origin nên người dùng chỉ cần đăng nhập lại). Vì vậy **đừng xoá project Vercel trước khi hết thời gian theo dõi**. Nếu cần deploy lại Vercel từ code cũ thì checkout commit trước PR gỡ Vercel, vì `vercel.json` và workflow Vercel đã bị xoá khỏi `main`.
+
+### Việc còn lại sau khi chuyển
+
+- Đặt `NEXT_PUBLIC_SITE_URL` (GitHub variable) đúng bằng URL FE mới. Giá trị mặc định trong `thfat-edu-fe/src/config/site.config.ts` vẫn là `https://thfat-edu.vercel.app`, nên nếu quên đặt, sitemap, robots và metadata sẽ trỏ về địa chỉ Vercel cũ.
+- Khi mua domain riêng: gắn custom domain cho FE Worker, rồi cập nhật `FRONTEND_URL` (BE), `NEXT_PUBLIC_SITE_URL` và Firebase Authorized domains.

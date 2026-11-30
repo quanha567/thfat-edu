@@ -1,10 +1,9 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { getAuth } from "firebase-admin/auth";
 
 import { env } from "../config/env";
-import { initializeFirebaseAdmin } from "../config/firebase";
+import { createFirebaseUser, getFirebaseUidByEmail } from "../config/firebase";
 import { createModuleLogger } from "../config/logger";
-import { db, queryClient } from "./index";
+import { closeProcessDatabase, db } from "./index";
 import { examAttempts, quizzes, studentProfiles, teacherProfiles, users } from "./schema";
 import { SEED_STUDENTS_DATA } from "./seed-students.data";
 
@@ -24,28 +23,16 @@ async function syncFirebaseUser({
   displayName,
 }: TSyncFirebaseUserOptions): Promise<string | null> {
   try {
-    const app = initializeFirebaseAdmin();
-    const auth = getAuth(app);
+    const existingUid = await getFirebaseUidByEmail(email);
 
-    try {
-      const existingFirebaseUser = await auth.getUserByEmail(email);
-
-      return existingFirebaseUser.uid;
-    } catch (error: unknown) {
-      const authError = error as { code?: string };
-      if (authError.code === "auth/user-not-found") {
-        const createdUser = await auth.createUser({
-          email,
-          password,
-          displayName,
-        });
-        seedLogger.info({ email }, "created Firebase account");
-
-        return createdUser.uid;
-      }
-
-      return null;
+    if (existingUid) {
+      return existingUid;
     }
+
+    const createdUser = await createFirebaseUser({ email, password, displayName });
+    seedLogger.info({ email }, "created Firebase account");
+
+    return createdUser.uid;
   } catch {
     return null;
   }
@@ -331,6 +318,6 @@ if ((import.meta as { main?: boolean }).main) {
       process.exit(1);
     })
     .finally(async () => {
-      await queryClient.end();
+      await closeProcessDatabase();
     });
 }

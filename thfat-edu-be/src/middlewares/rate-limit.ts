@@ -1,5 +1,7 @@
 import { Elysia } from "elysia";
 
+import { getWorkerContext } from "../runtime/worker-context";
+
 export type TRateLimitBucket = "login" | "register" | "expensive" | "write" | "read";
 
 export type TRateLimitRule = {
@@ -26,6 +28,8 @@ type TWindowEntry = {
 };
 
 const MAX_TRACKED_KEYS = 10_000;
+// Binding của Cloudflare chỉ có cửa sổ 10s hoặc 60s và không báo thời gian còn lại.
+const BINDING_RETRY_AFTER_SECONDS = 60;
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const SKIPPED_PATHS = new Set(["/", "/health"]);
 
@@ -72,7 +76,6 @@ export function resolveBucket({
 function resolveClientKey(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",");
   const ip =
-    request.headers.get("x-vercel-forwarded-for")?.trim() ||
     request.headers.get("cf-connecting-ip")?.trim() ||
     forwarded?.[forwarded.length - 1]?.trim() ||
     "unknown";
@@ -126,38 +129,51 @@ export function rateLimitPlugin(options: TRateLimitOptions = {}) {
     }
   }
 
-  return new Elysia({ name: "app:rate-limit", seed: { enabled } }).onRequest(({ request }) => {
-    if (!enabled || request.method === "OPTIONS") {
-      return;
-    }
+  return new Elysia({ name: "app:rate-limit", seed: { enabled } }).onRequest(
+    async ({ request }) => {
+      if (!enabled || request.method === "OPTIONS") {
+        return;
+      }
 
-    const path = normalizePath(new URL(request.url).pathname);
+      const path = normalizePath(new URL(request.url).pathname);
 
-    if (SKIPPED_PATHS.has(path)) {
-      return;
-    }
+      if (SKIPPED_PATHS.has(path)) {
+        return;
+      }
 
-    const bucket = resolveBucket({ method: request.method, path });
-    const rule = rules[bucket];
-    const now = Date.now();
-    const key = `${bucket}|${resolveClientKey(request)}`;
+      const bucket = resolveBucket({ method: request.method, path });
 
-    prune(now);
+      // Trên Workers dùng Rate Limiting binding (đếm chung giữa các isolate); ngoài Workers đếm
+      // trong bộ nhớ như cũ.
+      const limiter = getWorkerContext()?.rateLimiters[bucket];
 
-    const entry = windows.get(key);
+      if (limiter) {
+        const { success } = await limiter.limit({ key: resolveClientKey(request) });
 
-    if (!entry || entry.resetAt <= now) {
-      windows.set(key, { count: 1, resetAt: now + rule.windowMs });
+        return success ? undefined : buildTooManyRequestsResponse(BINDING_RETRY_AFTER_SECONDS);
+      }
 
-      return;
-    }
+      const rule = rules[bucket];
+      const now = Date.now();
+      const key = `${bucket}|${resolveClientKey(request)}`;
 
-    entry.count += 1;
+      prune(now);
 
-    if (entry.count <= rule.limit) {
-      return;
-    }
+      const entry = windows.get(key);
 
-    return buildTooManyRequestsResponse(Math.max(1, Math.ceil((entry.resetAt - now) / 1000)));
-  });
+      if (!entry || entry.resetAt <= now) {
+        windows.set(key, { count: 1, resetAt: now + rule.windowMs });
+
+        return;
+      }
+
+      entry.count += 1;
+
+      if (entry.count <= rule.limit) {
+        return;
+      }
+
+      return buildTooManyRequestsResponse(Math.max(1, Math.ceil((entry.resetAt - now) / 1000)));
+    },
+  );
 }
