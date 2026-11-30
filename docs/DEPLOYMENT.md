@@ -10,7 +10,7 @@ Hai Worker, một origin duy nhất:
 
 | Worker         | Thư mục        | Công nghệ                     | Truy cập                                  |
 | :------------- | :------------- | :---------------------------- | :---------------------------------------- |
-| `thfat-edu-fe` | `thfat-edu-fe` | Next.js 16 + OpenNext adapter | Public (`*.workers.dev` hoặc domain)      |
+| `thfat`        | `thfat-edu-fe` | Next.js 16 + OpenNext adapter | Public (`*.workers.dev` hoặc domain)      |
 | `thfat-edu-be` | `thfat-edu-be` | Elysia (`CloudflareAdapter`)  | **Không public**, chỉ qua service binding |
 
 - **FE Worker nhận mọi request.** `/api/*` được chuyển sang BE qua service binding `BE` (xem `thfat-edu-fe/cloudflare/worker.ts`), nên trình duyệt chỉ thấy một origin: cookie `sameSite=lax` và CORS khớp chính xác vẫn dùng được.
@@ -64,13 +64,13 @@ Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux
 
 **`thfat-edu-be/wrangler.jsonc`** — thay các giá trị `REPLACE_ME`:
 
-| Khoá                         | Giá trị                                                                   |
-| :--------------------------- | :------------------------------------------------------------------------ |
-| `hyperdrive[0].id`           | ID Hyperdrive ở bước 1                                                    |
-| `vars.FRONTEND_URL`          | URL FE, ví dụ `https://thfat-edu-fe.<subdomain>.workers.dev` (xem bước 5) |
-| `vars.FIREBASE_PROJECT_ID`   | Project ID Firebase                                                       |
-| `vars.IMAGEKIT_PUBLIC_KEY`   | Public key ImageKit                                                       |
-| `vars.IMAGEKIT_URL_ENDPOINT` | URL endpoint ImageKit                                                     |
+| Khoá                         | Giá trị                                                                                  |
+| :--------------------------- | :--------------------------------------------------------------------------------------- |
+| `hyperdrive[0].id`           | ID Hyperdrive ở bước 1                                                                   |
+| `vars.FRONTEND_URL`          | URL FE, `https://thfat.edu.workers.dev` (Worker FE tên `thfat`, subdomain account `edu`) |
+| `vars.FIREBASE_PROJECT_ID`   | Project ID Firebase                                                                      |
+| `vars.IMAGEKIT_PUBLIC_KEY`   | Public key ImageKit                                                                      |
+| `vars.IMAGEKIT_URL_ENDPOINT` | URL endpoint ImageKit                                                                    |
 
 **`thfat-edu-fe/wrangler.jsonc`** — thay `d1_databases[0].database_id` bằng ID D1 ở bước 1 (và tên bucket R2 nếu bạn đặt khác).
 
@@ -112,10 +112,10 @@ bunx wrangler secret put ADMIN_EMAIL
 
 FE không build được trên Windows nên lần deploy đầu của FE do CD làm: khi PR được merge vào `main` và CI xanh, CD tự deploy BE rồi FE (BE luôn lên trước). Nút **Run workflow** thủ công chỉ xuất hiện sau khi `cd.yml` đã nằm trên `main`. Vì vậy hãy hoàn tất bước 2 đến 3 và đặt secrets ở trên **trước khi merge**.
 
-**Sau lần deploy FE đầu tiên** (khi đã biết URL FE):
+**URL FE là `https://thfat.edu.workers.dev`** (Worker FE tên `thfat`, subdomain account `edu`), đã biết trước nên không cần deploy hai lần. Hãy làm **trước khi merge**:
 
-1. Đặt `FRONTEND_URL` trong `thfat-edu-be/wrangler.jsonc` đúng bằng URL FE (khớp chính xác, không dấu `/` cuối) và `NEXT_PUBLIC_SITE_URL` (GitHub variable), rồi deploy lại cả hai.
-2. Thêm domain FE vào **Firebase Console $\rightarrow$ Authentication $\rightarrow$ Settings $\rightarrow$ Authorized domains**, nếu không đăng nhập sẽ bị chặn.
+1. `FRONTEND_URL` trong `thfat-edu-be/wrangler.jsonc` đã điền đúng URL này (khớp chính xác, không dấu `/` cuối). Đặt `NEXT_PUBLIC_SITE_URL` (GitHub variable) bằng cùng giá trị.
+2. Thêm `thfat.edu.workers.dev` vào **Firebase Console $\rightarrow$ Authentication $\rightarrow$ Settings $\rightarrow$ Authorized domains**, nếu không đăng nhập sẽ bị chặn.
 
 ---
 
