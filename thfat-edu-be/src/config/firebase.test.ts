@@ -28,6 +28,7 @@ type TRoute = (call: TFetchCall) => Response;
 
 const originalFetch = globalThis.fetch;
 const originalEnv = {
+  nodeEnv: env.NODE_ENV,
   projectId: env.FIREBASE_PROJECT_ID,
   clientEmail: env.FIREBASE_CLIENT_EMAIL,
   privateKey: env.FIREBASE_PRIVATE_KEY,
@@ -129,9 +130,11 @@ beforeAll(async () => {
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  env.NODE_ENV = originalEnv.nodeEnv;
 });
 
 afterAll(() => {
+  env.NODE_ENV = originalEnv.nodeEnv;
   env.FIREBASE_PROJECT_ID = originalEnv.projectId;
   env.FIREBASE_CLIENT_EMAIL = originalEnv.clientEmail;
   env.FIREBASE_PRIVATE_KEY = originalEnv.privateKey;
@@ -197,10 +200,21 @@ describe("verifyFirebaseIdToken", () => {
     await expect(verifyFirebaseIdToken("not-a-jwt")).rejects.toThrow();
   });
 
-  it("still accepts the mock token in the test environment", async () => {
+  // NODE_ENV phụ thuộc cách chạy test (`bun test` là "test", `bun --filter` là "development"),
+  // nên các test dưới đây tự đặt giá trị thay vì giả định.
+  it("accepts the mock token only when NODE_ENV is test", async () => {
+    env.NODE_ENV = "test";
+
     const decoded = await verifyFirebaseIdToken("mock-token:a@b.co");
 
     expect(decoded).toMatchObject({ uid: "mock-uid-a@b.co", email: "a@b.co" });
+  });
+
+  it("never accepts the mock token in production", async () => {
+    env.NODE_ENV = "production";
+    mockFetch();
+
+    await expect(verifyFirebaseIdToken("mock-token:a@b.co")).rejects.toThrow();
   });
 });
 
