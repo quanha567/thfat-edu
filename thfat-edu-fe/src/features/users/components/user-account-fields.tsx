@@ -37,8 +37,8 @@ export type TUserAccountFieldsProps = {
   onActiveChange: (val: boolean) => void;
   password: string;
   onPasswordChange: (val: string) => void;
-  sendResetEmail: boolean;
-  onSendResetEmailChange: (val: boolean) => void;
+  sendWelcomeEmail: boolean;
+  onSendWelcomeEmailChange: (val: boolean) => void;
 };
 
 export function UserAccountFields({
@@ -57,8 +57,8 @@ export function UserAccountFields({
   onActiveChange,
   password,
   onPasswordChange,
-  sendResetEmail,
-  onSendResetEmailChange,
+  sendWelcomeEmail,
+  onSendWelcomeEmailChange,
 }: TUserAccountFieldsProps) {
   return (
     <UserFormSection title="Tài khoản">
@@ -172,12 +172,12 @@ export function UserAccountFields({
           />
           <div className="flex items-center space-x-2 pt-1">
             <Checkbox
-              id="sendReset"
-              checked={sendResetEmail}
-              onCheckedChange={(checked) => onSendResetEmailChange(Boolean(checked))}
+              id="sendWelcome"
+              checked={sendWelcomeEmail}
+              onCheckedChange={(checked) => onSendWelcomeEmailChange(Boolean(checked))}
             />
-            <Label htmlFor="sendReset" className="text-xs font-normal text-neutral-600">
-              Gửi liên kết đặt lại mật khẩu của Firebase cho người dùng
+            <Label htmlFor="sendWelcome" className="text-xs font-normal text-neutral-600">
+              Gửi email chào mừng kèm nút đặt mật khẩu (không chứa mật khẩu)
             </Label>
           </div>
         </div>

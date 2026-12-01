@@ -17,6 +17,7 @@ import {
 import { AppError, BadRequestError, NotFoundError } from "../../middlewares/error-handler";
 import { SESSION_COOKIE_MAX_AGE } from "../auth/auth.cookie";
 import { generateSessionToken, hashSessionToken } from "../auth/auth.service";
+import { queueWelcomeEmail } from "../mail";
 import { issueStudentCode } from "../users/student-code";
 import {
   DEFAULT_EXPIRES_IN_DAYS,
@@ -356,9 +357,9 @@ export class InviteCodesService {
           throw new AppError("Không thể khởi tạo người dùng.", 500, "INTERNAL_ERROR");
         }
 
-        await tx
-          .insert(studentProfiles)
-          .values({ userId: newUser.id, studentCode: await issueStudentCode(tx) });
+        const studentCode = await issueStudentCode(tx);
+
+        await tx.insert(studentProfiles).values({ userId: newUser.id, studentCode });
 
         if (inviteCode.classId) {
           await this.enrollIfClassActive({
@@ -383,13 +384,20 @@ export class InviteCodesService {
           expiresAt: new Date(Date.now() + SESSION_COOKIE_MAX_AGE * 1000),
         });
 
-        return { user: newUser, sessionToken };
+        return { user: newUser, sessionToken, studentCode };
       });
 
       setRequestUserId(result.user.id);
       inviteLogger.info({ inviteCodeId: inviteCode.id, userId: result.user.id }, "user registered");
 
-      return result;
+      queueWelcomeEmail({
+        to: result.user.email,
+        fullName: result.user.fullName,
+        role: "student",
+        studentCode: result.studentCode,
+      });
+
+      return { user: result.user, sessionToken: result.sessionToken };
     } catch (error) {
       await this.cleanupFirebaseAccount(firebaseUid);
 

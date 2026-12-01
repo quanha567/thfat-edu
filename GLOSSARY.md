@@ -89,6 +89,10 @@ _Avoid_: Anonymous user, visitor, khách vãng lai
 Mã dùng một lần do quản trị viên phát hành, gửi cho Guest dưới dạng link mời; Guest bấm link để tạo một User có vai trò Student. Giáo viên và quản trị viên không đăng ký bằng mã mà do quản trị viên tạo thủ công. Hiện là đường tự đăng ký duy nhất: Guest không có mã thì không tự tạo được User. Mã hết hạn, đã dùng hoặc bị thu hồi thì không còn hiệu lực.
 _Avoid_: Referral code, registration key, mã kích hoạt
 
+**Welcome Email**:
+Thư gửi một lần cho User ngay khi tài khoản được tạo, dù qua Invite Code hay do quản trị viên tạo. Báo tài khoản đã sẵn sàng (Student thấy thêm Student Code). Với tài khoản do quản trị viên tạo, thư có nút để User tự đặt mật khẩu. Không bao giờ chứa mật khẩu. Hiển thị là "Email chào mừng"; quản trị viên được tắt khi tạo tài khoản, còn đường Invite Code luôn gửi.
+_Avoid_: Activation email, mail kích hoạt, verification email, mail xác minh
+
 **Session**:
 Phiên đăng nhập của một User, có thời hạn 7 ngày kể từ lúc đăng nhập. Hết hạn hoặc bị đăng xuất thì User trở lại là Guest.
 _Avoid_: Token, login state

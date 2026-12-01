@@ -22,6 +22,7 @@ import {
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../middlewares/error-handler";
 import { type TCurrentClass } from "../classes/classes.model";
 import { findCurrentClasses } from "../classes/classes.service";
+import { queueWelcomeEmail } from "../mail";
 import { issueStudentCode } from "./student-code";
 import {
   type TActionSuccessResponse,
@@ -339,10 +340,45 @@ export class UsersService {
 
     usersLogger.info({ targetUserId: newUser.id, role: newUser.role }, "user created");
 
+    if (data.sendWelcomeEmail !== false) {
+      await this.queueAdminCreatedWelcomeEmail({
+        user: newUser,
+        studentCode: studentProfileRecord?.studentCode ?? null,
+      });
+    }
+
     return formatUserDetail({
       user: newUser,
       studentProfile: studentProfileRecord,
       teacherProfile: teacherProfileRecord,
+    });
+  }
+
+  /** Mail kèm nút đặt mật khẩu; không tạo được link thì vẫn gửi mail không có nút. */
+  private async queueAdminCreatedWelcomeEmail({
+    user,
+    studentCode,
+  }: {
+    user: TUser;
+    studentCode: string | null;
+  }): Promise<void> {
+    let resetLink: string | undefined;
+
+    try {
+      resetLink = await generateFirebasePasswordResetLink(user.email);
+    } catch (error) {
+      usersLogger.warn(
+        { err: error, operation: "generateFirebasePasswordResetLink" },
+        "welcome email will be sent without a reset link",
+      );
+    }
+
+    queueWelcomeEmail({
+      to: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      studentCode,
+      resetLink,
     });
   }
 

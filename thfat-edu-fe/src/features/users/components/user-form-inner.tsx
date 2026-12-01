@@ -41,7 +41,7 @@ export function UserFormInner({ user, onClose }: TUserFormInnerProps) {
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? "");
   const [classId, setClassId] = useState(user?.currentClass?.id ?? "");
   const [isActive, setIsActive] = useState(user?.isActive ?? true);
-  const [sendResetEmail, setSendResetEmail] = useState(false);
+  const [sendWelcomeEmail, setSendWelcomeEmail] = useState(true);
   const [studentProfile, setStudentProfile] = useState<TStudentProfileInput>(
     user?.studentProfile ?? {},
   );
@@ -92,7 +92,7 @@ export function UserFormInner({ user, onClose }: TUserFormInnerProps) {
         email: email.trim().toLowerCase(),
         password,
         role,
-        sendResetEmail,
+        sendWelcomeEmail,
         ...accountData,
         ...profileData,
       });
@@ -152,8 +152,8 @@ export function UserFormInner({ user, onClose }: TUserFormInnerProps) {
           onActiveChange={setIsActive}
           password={password}
           onPasswordChange={setPassword}
-          sendResetEmail={sendResetEmail}
-          onSendResetEmailChange={setSendResetEmail}
+          sendWelcomeEmail={sendWelcomeEmail}
+          onSendWelcomeEmailChange={setSendWelcomeEmail}
           gender={gender}
           onGenderChange={setGender}
           avatarUrl={avatarUrl}
