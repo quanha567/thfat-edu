@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Chỉ một lần deploy production tại một thời điểm; không huỷ giữa chừng để tránh deploy dở dang.
 concurrency:
@@ -50,24 +51,39 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.context.outputs.sha }}
-          fetch-depth: 2
+          # Cần đủ lịch sử để so với lần deploy thành công trước, dù PR có nhiều commit.
+          fetch-depth: 0
 
+      # So với commit của lần CD thành công gần nhất, không phải HEAD~1: PR merge kiểu rebase đẩy
+      # nhiều commit lên main cùng lúc, và thay đổi BE có thể nằm ở commit không phải commit cuối.
+      # Không xác định được mốc (lần đầu, lịch sử bị viết lại) thì coi như mọi thứ đã đổi.
       - name: Detect changed services
         id: filter
-        uses: dorny/paths-filter@v3
-        with:
-          filters: |
-            be:
-              - 'thfat-edu-be/**'
-            fe:
-              - 'thfat-edu-fe/**'
-            migrations:
-              - 'thfat-edu-be/src/db/migrations/**'
-            shared:
-              - 'packages/**'
-              - 'package.json'
-              - 'bun.lock'
-              - '.github/workflows/cd.yml'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          BASE="$(gh api "repos/$REPO/actions/workflows/cd.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+
+          if [ -z "$BASE" ] || ! git merge-base --is-ancestor "$BASE" HEAD 2>/dev/null; then
+            echo "::notice::No usable previous successful deploy ($BASE); treating every service as changed."
+            for key in be fe migrations shared; do echo "$key=true" >> "$GITHUB_OUTPUT"; done
+            exit 0
+          fi
+
+          echo "Comparing $BASE..HEAD"
+          CHANGED="$(git diff --name-only "$BASE" HEAD)"
+
+          matches() {
+            if printf '%s\n' "$CHANGED" | grep -qE "$1"; then echo true; else echo false; fi
+          }
+
+          {
+            echo "be=$(matches '^thfat-edu-be/')"
+            echo "fe=$(matches '^thfat-edu-fe/')"
+            echo "migrations=$(matches '^thfat-edu-be/src/db/migrations/')"
+            echo "shared=$(matches '^(packages/|package\.json$|bun\.lock$|\.github/workflows/cd\.yml$)')"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Plan deployment
         id: plan
