@@ -9,8 +9,8 @@ import { useState } from "react";
 
 import { useClasses } from "../hooks/use-classes";
 import { type TClass } from "../types";
+import { ClassDetailDialog } from "./class-detail-dialog";
 import { ClassFormDialog } from "./class-form-dialog";
-import { ClassStudentsSheet } from "./class-students-sheet";
 import { ClassesTable } from "./classes-table";
 
 export function ClassesPageContainer() {
@@ -55,7 +55,7 @@ export function ClassesPageContainer() {
           onClose={() => setIsFormOpen(false)}
         />
       )}
-      <ClassStudentsSheet target={viewing} onClose={() => setViewing(null)} />
+      <ClassDetailDialog target={viewing} onClose={() => setViewing(null)} />
     </div>
   );
 }
