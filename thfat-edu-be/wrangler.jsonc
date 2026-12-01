@@ -17,8 +17,8 @@
     "LOG_LEVEL": "info",
     // Import đề PDF tạm tắt trên Workers (sharp/pdfjs không chạy được).
     "EXAM_IMPORT_ENABLED": "false",
-    // Origin của FE (khớp chính xác với CORS). Đổi sau khi biết URL *.workers.dev thật.
-    "FRONTEND_URL": "https://thfat.edu.workers.dev",
+    // Origin của FE (khớp chính xác với CORS). Phải trùng domain của FE.
+    "FRONTEND_URL": "https://thfat-edu.vn",
     "FIREBASE_PROJECT_ID": "thfat-edu",
     "IMAGEKIT_PUBLIC_KEY": "public_RbHSU3XAs8Q/L5+E7Ty4JXqXMMk=",
     "IMAGEKIT_URL_ENDPOINT": "https://ik.imagekit.io/thfat",
