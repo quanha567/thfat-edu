@@ -10,7 +10,7 @@ Hai Worker, một origin duy nhất:
 
 | Worker         | Thư mục        | Công nghệ                     | Truy cập                                  |
 | :------------- | :------------- | :---------------------------- | :---------------------------------------- |
-| `thfat`        | `thfat-edu-fe` | Next.js 16 + OpenNext adapter | Public (`*.workers.dev` hoặc domain)      |
+| `thfat`        | `thfat-edu-fe` | Next.js 16 + OpenNext adapter | Public (`thfat-edu.vn`)                   |
 | `thfat-edu-be` | `thfat-edu-be` | Elysia (`CloudflareAdapter`)  | **Không public**, chỉ qua service binding |
 
 - **FE Worker nhận mọi request.** `/api/*` được chuyển sang BE qua service binding `BE` (xem `thfat-edu-fe/cloudflare/worker.ts`), nên trình duyệt chỉ thấy một origin: cookie `sameSite=lax` và CORS khớp chính xác vẫn dùng được.
