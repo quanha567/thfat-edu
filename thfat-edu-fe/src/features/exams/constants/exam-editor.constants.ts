@@ -7,19 +7,42 @@ import {
 
 export type TMathSnippet = {
   label: string;
+  /** Text to insert. May contain `{{sel}}`, replaced by the selected text or `placeholder`. */
   snippet: string;
   title: string;
+  placeholder?: string;
 };
+
+export const CHEM_SNIPPETS: TMathSnippet[] = [
+  {
+    label: "H₂O",
+    snippet: "$\\ce{{{sel}}}$",
+    placeholder: "H2SO4",
+    title: "Công thức hóa học (bôi đen chữ có sẵn để chuyển thành công thức)",
+  },
+  {
+    label: "SO₄²⁻",
+    snippet: "$\\ce{{{sel}}}$",
+    placeholder: "SO4^2-",
+    title: "Ion kèm điện tích",
+  },
+  { label: "→", snippet: "$\\ce{->}$", title: "Mũi tên phản ứng" },
+  { label: "⇌", snippet: "$\\ce{<=>}$", title: "Phản ứng thuận nghịch" },
+  {
+    label: "→ t°",
+    snippet: "$\\ce{->[t^\\circ]}$",
+    title: "Mũi tên kèm điều kiện nhiệt độ",
+  },
+  { label: "↑", snippet: "$\\uparrow$", title: "Chất khí bay ra" },
+  { label: "↓", snippet: "$\\downarrow$", title: "Kết tủa" },
+];
 
 export const MATH_SNIPPETS: TMathSnippet[] = [
   { label: "a/b", snippet: "$\\frac{a}{b}$", title: "Phân số" },
   { label: "√x", snippet: "$\\sqrt{x}$", title: "Căn bậc hai" },
   { label: "x²", snippet: "$x^{2}$", title: "Lũy thừa" },
   { label: "x₁", snippet: "$x_{1}$", title: "Chỉ số dưới" },
-  { label: "→", snippet: "$\\rightarrow$", title: "Mũi tên" },
-  { label: "⇌", snippet: "$\\rightleftharpoons$", title: "Phản ứng thuận nghịch" },
   { label: "Δ", snippet: "$\\Delta$", title: "Delta" },
-  { label: "Hóa học", snippet: "$\\ce{H2SO4}$", title: "Công thức hóa học" },
   { label: "±", snippet: "$\\pm$", title: "Cộng trừ" },
   { label: "°C", snippet: "$^\\circ\\text{C}$", title: "Độ C" },
 ];
@@ -140,7 +163,11 @@ export function createEmptyQuestion(options: {
       orderIndex,
       contextContent: "",
       subItems: [0, 1, 2].map((idx) =>
-        createEmptySubItem({ sectionType, orderIndex: idx, label: `Câu ${idx + 1}` }),
+        createEmptySubItem({
+          sectionType,
+          orderIndex: idx,
+          label: `Câu ${idx + 1}`,
+        }),
       ),
     };
   }
@@ -150,7 +177,11 @@ export function createEmptyQuestion(options: {
       orderIndex,
       contextContent: "",
       subItems: [0, 1, 2, 3].map((idx) =>
-        createEmptySubItem({ sectionType, orderIndex: idx, label: `Cặp ${idx + 1}` }),
+        createEmptySubItem({
+          sectionType,
+          orderIndex: idx,
+          label: `Cặp ${idx + 1}`,
+        }),
       ),
     };
   }

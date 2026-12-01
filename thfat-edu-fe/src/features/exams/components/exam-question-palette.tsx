@@ -32,25 +32,25 @@ export function getButtonClassName(
 ): string {
   if (isFullyAnswered) {
     if (isActive) {
-      return "border-2 border-primary-300 bg-primary-800 text-white font-black shadow-sm z-10";
+      return "border-2 border-primary-300 bg-primary-800 text-white font-black shadow-sm z-10 ";
     }
 
-    return "bg-primary-700 text-white hover:bg-primary-800";
+    return "bg-primary-700 text-white hover:bg-primary-800 ";
   }
 
   if (isPartiallyAnswered) {
     if (isActive) {
-      return "border-2 border-primary-800 bg-primary-100 text-primary-900 font-black shadow-xs z-10";
+      return "border-2 border-primary-800 bg-primary-100 text-primary-900 font-black shadow-xs z-10 ";
     }
 
-    return "border-2 border-primary-600 bg-primary-50 text-primary-900 font-extrabold hover:bg-primary-100";
+    return "border-2 border-primary-600 bg-primary-50 text-primary-900 font-extrabold hover:bg-primary-100 ";
   }
 
   if (isActive) {
-    return "border-2 border-primary-600 bg-primary-50/50 text-primary-700 font-extrabold shadow-xs z-10";
+    return "border-2 border-primary-600 bg-primary-50/50 text-primary-700 font-extrabold shadow-xs z-10 ";
   }
 
-  return "border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50";
+  return "border border-border bg-card text-foreground hover:bg-muted";
 }
 
 export function ExamQuestionPalette({
@@ -79,16 +79,16 @@ export function ExamQuestionPalette({
 
   return (
     <div
-      className={`flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-xs ${className}`}
+      className={`border-border bg-card flex flex-col gap-4 rounded-xl border p-4 shadow-xs ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-        <h3 className="text-sm font-bold text-neutral-900">Bảng câu hỏi</h3>
-        <span className="text-xs font-medium text-neutral-500">
+      <div className="border-border/60 flex items-center justify-between border-b pb-3">
+        <h3 className="text-foreground text-sm font-bold">Bảng câu hỏi</h3>
+        <span className="text-muted-foreground text-xs font-medium">
           {completedQuestionsCount} / {totalQuestions} câu
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs text-neutral-600">
+      <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
         <div className="flex items-center gap-1.5">
           <span className="bg-primary-700 h-3 w-3 rounded-xs" />
           <span>Đã làm</span>
@@ -98,7 +98,7 @@ export function ExamQuestionPalette({
           <span>Làm một phần</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-xs border border-neutral-300 bg-white" />
+          <span className="border-border bg-card h-3 w-3 rounded-xs border" />
           <span>Chưa làm</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -112,7 +112,7 @@ export function ExamQuestionPalette({
       <div className="max-h-[calc(100vh-280px)] space-y-4 overflow-y-auto pr-1">
         {sections.map((section, sIndex) => (
           <div key={section.id || sIndex} className="space-y-2">
-            <p className="truncate text-xs font-semibold text-neutral-500">{section.title}</p>
+            <p className="text-muted-foreground truncate text-xs font-semibold">{section.title}</p>
             <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-4 md:grid-cols-5">
               {section.questions.map((q) => {
                 globalQuestionIndex++;

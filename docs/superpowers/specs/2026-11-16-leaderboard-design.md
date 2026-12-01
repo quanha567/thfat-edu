@@ -1,7 +1,7 @@
 # Leaderboard Feature Design Specification
 
 - **Date**: 2026-11-16
-- **Status**: Approved
+- **Status**: Superseded by [2026-12-01-leaderboard-per-quiz-design.md](./2026-12-01-leaderboard-per-quiz-design.md) (timeframes and the global view were removed)
 - **Topic**: Leaderboard Feature (Global & Quiz-Specific)
 
 ---
@@ -11,6 +11,7 @@
 The Leaderboard feature introduces a competitive and motivating experience for students on the `thfat-edu` platform. It provides rankings based on quiz performance across configurable time windows, with both platform-wide (Global) and exam-specific rankings.
 
 ### Primary Objectives
+
 - Allow students to see rankings across three timeframes: **This Week**, **This Month**, and **All Time**.
 - Support two distinct view modes:
   1. **Global Leaderboard**: Aggregates top scores across all quizzes taken by students.
@@ -23,13 +24,16 @@ The Leaderboard feature introduces a competitive and motivating experience for s
 ## 2. Backend Design (`thfat-edu-be`)
 
 ### 2.1 Database Optimization
+
 Add composite indexes on `exam_attempts` to optimize leaderboard window aggregations:
+
 ```sql
-CREATE INDEX IF NOT EXISTS idx_exam_attempts_leaderboard 
+CREATE INDEX IF NOT EXISTS idx_exam_attempts_leaderboard
 ON exam_attempts (status, submitted_at, quiz_id, user_id, score);
 ```
 
 ### 2.2 Ranking Calculation Rules
+
 - **Global Leaderboard**:
   - For each user and each quiz, select their highest score (`MAX(score)`) and fastest completion time (`MIN(EXTRACT(EPOCH FROM (submitted_at - started_at)))`) within the selected timeframe.
   - Sum the highest scores across distinct quizzes: `totalScore = SUM(highest_score)`.
@@ -44,7 +48,9 @@ ON exam_attempts (status, submitted_at, quiz_id, user_id, score);
   - Rank by `score DESC`, then `duration ASC`.
 
 ### 2.3 Module Architecture (`src/modules/leaderboard/`)
+
 Following repo standards:
+
 - `leaderboard.model.ts`:
   - Request DTOs:
     - `TTimeframe = 'this_week' | 'this_month' | 'all_time'`
@@ -67,6 +73,7 @@ Following repo standards:
 ## 3. Frontend Design (`thfat-edu-fe`)
 
 ### 3.1 Routing & URL State
+
 - Route: `/leaderboard` (`src/app/leaderboard/page.tsx`)
 - Server Component wrapper with client orchestrator (`leaderboard-client.tsx`).
 - URL synchronization via `nuqs`:
@@ -76,6 +83,7 @@ Following repo standards:
   - `page`: number (default 1)
 
 ### 3.2 Feature Components (`src/features/leaderboard/`)
+
 - `components/leaderboard-podium.tsx`:
   - Visual display for Top 1, 2, and 3.
   - Center: 1st place with gold badge, crown accent, and avatar.
@@ -101,11 +109,13 @@ Following repo standards:
   - Labels, timeframe values, rank styling colors and badges.
 
 ### 3.3 Navigation Integration
+
 - Add "Bảng xếp hạng" (Leaderboard) nav item in the student navigation header / sidebar with trophy icon (`Trophy` from `lucide-react`).
 
 ---
 
 ## 4. Edge Cases & Handling
+
 - **No attempts completed yet**: Display an inspiring empty state ("Chưa có ai hoàn thành bài thi trong khoảng thời gian này. Hãy là người đầu tiên bứt phá!").
 - **Guest users (not logged in)**: Leaderboard renders normally, `myRank` is omitted, and pinned bar shows a "Đăng nhập để xem vị trí của bạn" CTA or is hidden.
 - **Tied scores**: Handled consistently by tie-breaking on total completion duration, followed by submission timestamp.
@@ -114,6 +124,7 @@ Following repo standards:
 ---
 
 ## 5. Testing & Verification Plan
+
 - **Backend Tests**:
   - Unit tests for `leaderboard.service.test.ts` asserting correct DENSE_RANK assignment, score aggregation across distinct quizzes, and tie-breaking.
   - Integration test for `GET /api/v1/leaderboard` with and without auth headers.

@@ -92,7 +92,10 @@ export function SectionEditorMcq({
       orderIndex: nextIdx,
       label: `Câu ${computedNum}`,
     });
-    onUpdateQuestion({ ...question, subItems: [...question.subItems, newItem] });
+    onUpdateQuestion({
+      ...question,
+      subItems: [...question.subItems, newItem],
+    });
   };
 
   const handleRemoveSubItem = (index: number) => {
@@ -151,11 +154,11 @@ export function SectionEditorMcq({
 
           <div className="border-border/40 space-y-2 border-t pt-2">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-foreground text-xs font-semibold">
+              <span className="text-foreground text-sm font-semibold">
                 Danh sách câu hỏi trong chùm:
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground text-xxs font-medium">
+                <span className="text-muted-foreground text-xs font-medium">
                   {question.subItems.length} câu hỏi
                 </span>
                 {editorMode === "edit" && (

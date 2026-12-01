@@ -82,9 +82,9 @@ function renderSectionContent({
           <div key={si.id} id={`subitem-${si.id}`} className="scroll-mt-24 space-y-3">
             {isContentDifferent && (
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2 text-sm leading-relaxed font-medium text-neutral-900">
+                <div className="text-foreground flex items-start gap-2 text-sm leading-relaxed font-medium">
                   {subLabel && (
-                    <span className="shrink-0 font-bold text-neutral-800">{subLabel}</span>
+                    <span className="text-foreground shrink-0 font-bold">{subLabel}</span>
                   )}
                   <ChemRenderer content={si.content} />
                 </div>
@@ -97,8 +97,8 @@ function renderSectionContent({
                     className={cn(
                       "shrink-0 rounded-md p-1.5 transition-colors",
                       isFlagged
-                        ? "bg-warning-100 text-warning-700 hover:bg-warning-200"
-                        : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600",
+                        ? "bg-warning-100 text-warning-700 hover:bg-warning-200 "
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     <Flag className={cn("h-4 w-4", isFlagged && "fill-current")} />
@@ -122,7 +122,7 @@ function renderSectionContent({
                   placeholder="Nhập câu trả lời (số hoặc ký hiệu)..."
                   value={selectedAnswer}
                   onChange={(e) => onAnswerChange(si.id, e.target.value)}
-                  className="max-w-xs bg-white font-medium"
+                  className="bg-card max-w-xs font-medium"
                 />
               )}
             </div>
@@ -154,7 +154,7 @@ export function ExamQuestionViewer({
   return (
     <div
       id={`question-${question.id}`}
-      className="scroll-mt-20 scroll-mb-36 space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-xs"
+      className="border-border bg-card scroll-mt-20 scroll-mb-36 space-y-4 rounded-xl border p-5 shadow-xs"
     >
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
@@ -165,7 +165,7 @@ export function ExamQuestionViewer({
                 : `Câu ${questionNumber}`}
             </span>
             {displayContext && (
-              <div className="prose prose-neutral max-w-none pt-0.5 text-sm font-medium text-neutral-900">
+              <div className="prose prose-neutral text-foreground max-w-none pt-0.5 text-sm font-medium">
                 <ChemRenderer content={displayContext} />
               </div>
             )}
@@ -179,8 +179,8 @@ export function ExamQuestionViewer({
               className={cn(
                 "shrink-0 rounded-md p-1.5 transition-colors",
                 isSingleFlagged
-                  ? "bg-warning-100 text-warning-700 hover:bg-warning-200"
-                  : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600",
+                  ? "bg-warning-100 text-warning-700 hover:bg-warning-200 "
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               <Flag className={cn("h-4 w-4", isSingleFlagged && "fill-current text-warning-500")} />
@@ -189,7 +189,7 @@ export function ExamQuestionViewer({
         </div>
 
         {legacyImageUrl && (
-          <div className="my-2 flex justify-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 p-2">
+          <div className="border-border bg-muted/50 my-2 flex justify-center overflow-hidden rounded-lg border p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={legacyImageUrl}

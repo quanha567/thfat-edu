@@ -13,7 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { AlertCircle, ArrowLeft, Clock, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
+import { useExamCountdown } from "../hooks/use-exam-countdown";
 
 export type TExamRoomHeaderProps = {
   title: string;
@@ -26,14 +28,14 @@ export type TExamRoomHeaderProps = {
 
 function getTimerClassName(isLowTime: boolean, isMediumTime: boolean): string {
   if (isLowTime) {
-    return "bg-error-50 text-error-600 animate-pulse border border-error-200";
+    return "bg-error-50 text-error-600 animate-pulse border border-error-200 ";
   }
 
   if (isMediumTime) {
-    return "bg-warning-50 text-warning-700 border border-warning-200";
+    return "bg-warning-50 text-warning-700 border border-warning-200 ";
   }
 
-  return "bg-neutral-100 text-neutral-800";
+  return "bg-muted text-foreground";
 }
 
 export function ExamRoomHeader({
@@ -45,31 +47,11 @@ export function ExamRoomHeader({
   isSubmitting = false,
 }: TExamRoomHeaderProps) {
   const router = useRouter();
-  const [secondsLeft, setSecondsLeft] = useState(initialRemainingSeconds);
   const [isBackDialogOpen, setIsBackDialogOpen] = useState(false);
-
-  useEffect(() => {
-    if (secondsLeft <= 0) {
-      onTimeout();
-
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          onTimeout();
-
-          return 0;
-        }
-
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [secondsLeft, onTimeout]);
+  const secondsLeft = useExamCountdown({
+    initialSeconds: initialRemainingSeconds,
+    onExpire: onTimeout,
+  });
 
   const handleConfirmBack = () => {
     setIsBackDialogOpen(false);
@@ -93,7 +75,7 @@ export function ExamRoomHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-neutral-200 bg-white/95 shadow-xs backdrop-blur-md">
+      <header className="border-border bg-card/95 sticky top-0 z-40 w-full border-b shadow-xs backdrop-blur-md">
         <div className="container mx-auto flex items-center justify-between px-3 py-4 sm:px-6">
           <div className="flex items-center gap-2 overflow-hidden sm:gap-3">
             <Button
@@ -105,7 +87,7 @@ export function ExamRoomHeader({
               <ArrowLeft className="h-5 w-5" />
             </Button>
 
-            <h1 className="truncate text-sm font-bold text-neutral-900 sm:text-base md:text-lg">
+            <h1 className="text-foreground truncate text-sm font-bold sm:text-base md:text-lg">
               {title}
             </h1>
           </div>
@@ -120,7 +102,7 @@ export function ExamRoomHeader({
               {isLowTime ? (
                 <AlertCircle className="text-error-600 h-4 w-4" />
               ) : (
-                <Clock className="h-4 w-4 text-neutral-500" />
+                <Clock className="text-muted-foreground h-4 w-4" />
               )}
               <span>{formattedTime}</span>
             </div>
@@ -128,7 +110,7 @@ export function ExamRoomHeader({
             <Button
               onClick={onSubmitClick}
               disabled={isSubmitting}
-              className="bg-primary-700 hover:bg-primary-800 gap-2 font-semibold"
+              className="bg-primary-700 hover:bg-primary-800 gap-2 font-semibold text-white"
             >
               <Send className="h-4 w-4" />
               <span className="hidden sm:inline">Nộp bài</span>

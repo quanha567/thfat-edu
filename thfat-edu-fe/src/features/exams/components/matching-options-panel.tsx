@@ -12,14 +12,14 @@ export type TMatchingOptionsPanelProps = {
 
 function getOptionCardStyle(isHighlighted: boolean, isAssigned: boolean): string {
   if (isHighlighted) {
-    return "border-primary-500 bg-primary-50/90 shadow-xs ring-2 ring-primary-500/30";
+    return "border-primary-500 bg-primary-50/90 shadow-xs ring-2 ring-primary-500/30 ";
   }
 
   if (isAssigned) {
-    return "border-primary-200 bg-primary-50/30 hover:border-primary-300";
+    return "border-primary-200 bg-primary-50/30 hover:border-primary-300 ";
   }
 
-  return "border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50/60";
+  return "border-border bg-card hover:border-border hover:bg-muted";
 }
 
 export function MatchingOptionsPanel({
@@ -30,12 +30,12 @@ export function MatchingOptionsPanel({
   onHoverLetter,
 }: TMatchingOptionsPanelProps) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-neutral-50/80 p-3.5 shadow-2xs">
-      <div className="mb-2.5 flex items-center gap-1.5 border-b border-neutral-200/80 pb-2">
+    <div className="border-border bg-muted/50 rounded-xl border p-3.5 shadow-2xs">
+      <div className="border-border mb-2.5 flex items-center gap-1.5 border-b pb-2">
         <span className="bg-primary-700 text-xxs flex h-5 w-5 items-center justify-center rounded-full font-bold text-white">
           B
         </span>
-        <h4 className="text-xs font-bold text-neutral-800">{title}</h4>
+        <h4 className="text-foreground text-xs font-bold">{title}</h4>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -56,13 +56,13 @@ export function MatchingOptionsPanel({
                 className={`text-xxs flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-bold transition-colors ${
                   isHighlighted || isAssigned
                     ? "bg-primary-600 text-white"
-                    : "bg-neutral-100 text-neutral-700"
+                    : "bg-muted text-foreground"
                 }`}
               >
                 {opt.letter}
               </span>
 
-              <div className="min-w-0 flex-1 leading-relaxed text-neutral-800">
+              <div className="text-foreground min-w-0 flex-1 leading-relaxed">
                 <ChemRenderer content={opt.content || opt.raw} />
 
                 {isAssigned && assignedList && (

@@ -4,9 +4,12 @@ import { createFirebaseUser, deleteFirebaseUser } from "../../config/firebase";
 import { createModuleLogger, setRequestUserId } from "../../config/logger";
 import { type Database, db } from "../../db";
 import {
+  classEnrollments,
+  classes,
   inviteCodes,
   sessions,
   studentProfiles,
+  type TClass,
   type TInviteCode,
   type TUser,
   users,
@@ -14,6 +17,7 @@ import {
 import { AppError, BadRequestError, NotFoundError } from "../../middlewares/error-handler";
 import { SESSION_COOKIE_MAX_AGE } from "../auth/auth.cookie";
 import { generateSessionToken, hashSessionToken } from "../auth/auth.service";
+import { issueStudentCode } from "../users/student-code";
 import {
   DEFAULT_EXPIRES_IN_DAYS,
   type TCreateInviteCodesBody,
@@ -51,6 +55,7 @@ export type TInviteCodeRow = {
   inviteCode: TInviteCode;
   usedByEmail: string | null;
   usedByName: string | null;
+  classCode: string | null;
 };
 
 export function generateInviteCode(): string {
@@ -78,6 +83,7 @@ function formatInviteCode({
   inviteCode,
   usedByEmail,
   usedByName,
+  classCode,
 }: TInviteCodeRow): TInviteCodeResponse {
   return {
     id: inviteCode.id,
@@ -90,6 +96,8 @@ function formatInviteCode({
     usedByUserId: inviteCode.usedByUserId,
     usedByEmail,
     usedByName,
+    classId: inviteCode.classId,
+    classCode,
     createdAt: inviteCode.createdAt.toISOString(),
   };
 }
@@ -129,6 +137,7 @@ export class InviteCodesService {
     const expiresAt = new Date(
       Date.now() + (data.expiresInDays ?? DEFAULT_EXPIRES_IN_DAYS) * DAY_MS,
     );
+    const classRecord = data.classId ? await this.requireActiveClass(data.classId) : null;
     const codes = new Set<string>();
 
     while (codes.size < data.count) {
@@ -143,6 +152,7 @@ export class InviteCodesService {
           note: data.note?.trim() || null,
           expiresAt,
           createdById,
+          classId: classRecord?.id ?? null,
         })),
       )
       .returning();
@@ -150,8 +160,43 @@ export class InviteCodesService {
     inviteLogger.info({ count: created.length, createdById }, "invite codes created");
 
     return created.map((inviteCode) =>
-      formatInviteCode({ inviteCode, usedByEmail: null, usedByName: null }),
+      formatInviteCode({
+        inviteCode,
+        usedByEmail: null,
+        usedByName: null,
+        classCode: classRecord?.code ?? null,
+      }),
     );
+  }
+
+  private async requireActiveClass(classId: string): Promise<TClass> {
+    const [classRecord] = await this.database
+      .select()
+      .from(classes)
+      .where(eq(classes.id, classId))
+      .limit(1);
+
+    if (!classRecord) {
+      throw new NotFoundError("Không tìm thấy lớp học.");
+    }
+
+    if (classRecord.status !== "active") {
+      throw new BadRequestError("Lớp học đã đóng, không thể gắn vào mã mời.");
+    }
+
+    return classRecord;
+  }
+
+  private async findClassCode(classId: string | null): Promise<string | null> {
+    if (!classId) return null;
+
+    const [classRecord] = await this.database
+      .select({ code: classes.code })
+      .from(classes)
+      .where(eq(classes.id, classId))
+      .limit(1);
+
+    return classRecord?.code ?? null;
   }
 
   public async list({
@@ -166,9 +211,11 @@ export class InviteCodesService {
         inviteCode: inviteCodes,
         usedByEmail: users.email,
         usedByName: users.fullName,
+        classCode: classes.code,
       })
       .from(inviteCodes)
       .leftJoin(users, eq(users.id, inviteCodes.usedByUserId))
+      .leftJoin(classes, eq(classes.id, inviteCodes.classId))
       .where(where)
       .orderBy(desc(inviteCodes.createdAt))
       .limit(limit)
@@ -202,8 +249,15 @@ export class InviteCodesService {
       throw new BadRequestError("Mã mời đã được sử dụng nên không thể thu hồi.");
     }
 
+    const classCode = await this.findClassCode(existing.classId);
+
     if (existing.revokedAt) {
-      return formatInviteCode({ inviteCode: existing, usedByEmail: null, usedByName: null });
+      return formatInviteCode({
+        inviteCode: existing,
+        usedByEmail: null,
+        usedByName: null,
+        classCode,
+      });
     }
 
     const [revoked] = await this.database
@@ -218,7 +272,12 @@ export class InviteCodesService {
 
     inviteLogger.info({ inviteCodeId: id }, "invite code revoked");
 
-    return formatInviteCode({ inviteCode: revoked, usedByEmail: null, usedByName: null });
+    return formatInviteCode({
+      inviteCode: revoked,
+      usedByEmail: null,
+      usedByName: null,
+      classCode,
+    });
   }
 
   /** Kiểm tra mã còn dùng được. Mọi lý do không hợp lệ đều trả cùng một lỗi để không lộ thông tin. */
@@ -297,7 +356,18 @@ export class InviteCodesService {
           throw new AppError("Không thể khởi tạo người dùng.", 500, "INTERNAL_ERROR");
         }
 
-        await tx.insert(studentProfiles).values({ userId: newUser.id });
+        await tx
+          .insert(studentProfiles)
+          .values({ userId: newUser.id, studentCode: await issueStudentCode(tx) });
+
+        if (inviteCode.classId) {
+          await this.enrollIfClassActive({
+            tx,
+            classId: inviteCode.classId,
+            studentId: newUser.id,
+          });
+        }
+
         await tx
           .update(inviteCodes)
           .set({ usedByUserId: newUser.id })
@@ -325,6 +395,27 @@ export class InviteCodesService {
 
       throw error;
     }
+  }
+
+  /** Lớp đã đóng sau khi phát mã thì bỏ qua việc xếp lớp, Student vẫn đăng ký được. */
+  private async enrollIfClassActive({
+    tx,
+    classId,
+    studentId,
+  }: {
+    tx: Pick<Database, "select" | "insert">;
+    classId: string;
+    studentId: string;
+  }): Promise<void> {
+    const [classRecord] = await tx
+      .select({ status: classes.status })
+      .from(classes)
+      .where(eq(classes.id, classId))
+      .limit(1);
+
+    if (classRecord?.status !== "active") return;
+
+    await tx.insert(classEnrollments).values({ classId, studentId });
   }
 
   private async createFirebaseAccount({

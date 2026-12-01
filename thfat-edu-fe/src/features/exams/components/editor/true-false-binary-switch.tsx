@@ -27,7 +27,7 @@ export function TrueFalseBinarySwitch({
         className={cn(
           "flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer",
           isTrue
-            ? "bg-success-500/20 font-bold text-success-700 shadow-2xs dark:bg-success-500/30 dark:text-success-300"
+            ? "bg-success-500/20 font-bold text-success-700 shadow-2xs "
             : "text-muted-foreground hover:text-foreground hover:bg-background/40",
         )}
       >
@@ -41,7 +41,7 @@ export function TrueFalseBinarySwitch({
         className={cn(
           "flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer",
           !isTrue
-            ? "bg-error-500/20 font-bold text-error-700 shadow-2xs dark:bg-error-500/30 dark:text-error-300"
+            ? "bg-error-500/20 font-bold text-error-700 shadow-2xs "
             : "text-muted-foreground hover:text-foreground hover:bg-background/40",
         )}
       >

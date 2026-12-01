@@ -132,9 +132,9 @@ export function ExamRoomContainer({ params }: TExamRoomContainerProps) {
 
   if (startExamMutation.isPending || !roomData) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-neutral-50">
+      <div className="bg-muted/50 flex min-h-screen flex-col items-center justify-center gap-3">
         <Spinner className="text-primary-600 h-8 w-8" />
-        <p className="text-sm font-medium text-neutral-600">Đang chuẩn bị phòng thi...</p>
+        <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị phòng thi...</p>
       </div>
     );
   }
@@ -146,7 +146,7 @@ export function ExamRoomContainer({ params }: TExamRoomContainerProps) {
   ).length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-100">
+    <div className="bg-muted flex min-h-screen flex-col">
       <ExamRoomHeader
         title={roomData.quiz.title}
         initialRemainingSeconds={roomData.attempt.remainingSeconds}

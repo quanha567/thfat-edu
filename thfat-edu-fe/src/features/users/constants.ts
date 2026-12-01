@@ -1,4 +1,9 @@
-import { type TUserRole, type TUserRoleFilter, type TUserStatusFilter } from "./types";
+import {
+  type TUserGender,
+  type TUserRole,
+  type TUserRoleFilter,
+  type TUserStatusFilter,
+} from "./types";
 
 export const USER_ROLE_LABELS: Record<TUserRole, string> = {
   student: "Học sinh",
@@ -21,3 +26,9 @@ export const USER_STATUS_FILTER_OPTIONS: Array<{ value: TUserStatusFilter; label
 ];
 
 export const DEFAULT_USER_PAGE_SIZE = 10;
+
+export const USER_GENDER_LABELS: Record<TUserGender, string> = {
+  male: "Nam",
+  female: "Nữ",
+  other: "Khác",
+};

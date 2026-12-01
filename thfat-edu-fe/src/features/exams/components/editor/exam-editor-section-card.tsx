@@ -62,16 +62,16 @@ export function ExamEditorSectionCard({
             <SectionIcon className="size-4" />
           </div>
           <div>
-            <h2 className="text-foreground text-sm font-bold">{section.title}</h2>
-            <p className="text-muted-foreground text-xs">{config?.description}</p>
+            <h2 className="text-foreground text-base font-bold">{section.title}</h2>
+            <p className="text-muted-foreground text-sm">{config?.description}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="text-xs font-semibold">
+          <Badge variant="secondary" className="text-sm font-semibold">
             {config?.pointsLabel}
           </Badge>
-          <Badge variant="outline" className="text-xs font-medium">
+          <Badge variant="outline" className="text-sm font-medium">
             {section.sectionType === "group_mcq"
               ? `${section.questions.reduce((acc, q) => acc + (q.subItems?.length || 1), 0)} / ${config?.expectedQuestions ?? 6} câu (${section.questions.length} chùm)`
               : `${section.questions.length} / ${config?.expectedQuestions ?? 0} câu`}
@@ -124,7 +124,10 @@ export function ExamEditorSectionCard({
               <SectionEditorMcq
                 key={itemKey}
                 {...commonProps}
-                groupRange={{ start: currentGroupStartNum, end: currentGroupEndNum }}
+                groupRange={{
+                  start: currentGroupStartNum,
+                  end: currentGroupEndNum,
+                }}
               />
             );
           }

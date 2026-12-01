@@ -25,7 +25,7 @@ function getStatusConfig(
 ): TStatusConfig {
   if (isInProgress) {
     return {
-      badgeClass: "bg-warning-50 text-warning-700 dark:bg-warning-950/50 dark:text-warning-300",
+      badgeClass: "bg-warning-50 text-warning-700 ",
       dotClass: "bg-warning-500 animate-pulse",
       text: "Đang làm",
     };
@@ -33,7 +33,7 @@ function getStatusConfig(
 
   if (isCompleted && !canTakeExam) {
     return {
-      badgeClass: "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
+      badgeClass: "bg-muted text-muted-foreground ",
       dotClass: "bg-neutral-400",
       text: "Hết lượt",
     };
@@ -41,14 +41,14 @@ function getStatusConfig(
 
   if (isCompleted) {
     return {
-      badgeClass: "bg-success-50 text-success-700 dark:bg-success-950/50 dark:text-success-300",
+      badgeClass: "bg-success-50 text-success-700 ",
       dotClass: "bg-success-500",
       text: "Đã nộp",
     };
   }
 
   return {
-    badgeClass: "bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300",
+    badgeClass: "bg-primary-50 text-primary-700 ",
     dotClass: "bg-primary-500",
     text: "Chưa làm",
   };
@@ -100,7 +100,7 @@ type TMetaProps = {
 function Meta({ icon: Icon, text }: TMetaProps) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <Icon className="h-4 w-4 text-neutral-400" />
+      <Icon className="text-muted-foreground h-4 w-4" />
       {text}
     </span>
   );
@@ -120,9 +120,9 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
   const scorePercentage = Math.min(100, Math.max(0, Math.round((scoreNum / totalNum) * 100)));
 
   return (
-    <Card className="flex h-full flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900">
+    <Card className="border-border bg-card flex h-full flex-col gap-5 rounded-2xl border p-6 shadow-xs transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-xs font-medium tracking-wide text-neutral-400">
+        <span className="text-muted-foreground font-mono text-xs font-medium tracking-wide">
           {exam.code}
         </span>
 
@@ -135,11 +135,11 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
       </div>
 
       <div className="space-y-3">
-        <h3 className="line-clamp-2 text-lg leading-snug font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+        <h3 className="text-foreground line-clamp-2 text-lg leading-snug font-bold tracking-tight">
           {exam.title}
         </h3>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
           <Meta icon={Clock} text={`${exam.durationMinutes} phút`} />
           <Meta
             icon={FileText}
@@ -157,12 +157,12 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
         {isCompleted && displayScore !== null && (
           <div className="space-y-2">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-success-700 dark:text-success-400 text-3xl leading-none font-extrabold">
+              <span className="text-success-700 text-3xl leading-none font-extrabold">
                 {displayScore}
               </span>
-              <span className="text-sm text-neutral-400">/ {totalNum} điểm</span>
+              <span className="text-muted-foreground text-sm">/ {totalNum} điểm</span>
             </div>
-            <div className="bg-success-100 dark:bg-success-900/40 h-1.5 w-full overflow-hidden rounded-full">
+            <div className="bg-success-100 h-1.5 w-full overflow-hidden rounded-full">
               <div
                 className="bg-success-600 h-full rounded-full"
                 style={{ width: `${scorePercentage}%` }}
@@ -212,7 +212,7 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
 
 export function ExamCardSkeleton() {
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="border-border bg-card flex flex-col gap-5 rounded-2xl border p-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-20 rounded-md" />
         <Skeleton className="h-6 w-20 rounded-full" />

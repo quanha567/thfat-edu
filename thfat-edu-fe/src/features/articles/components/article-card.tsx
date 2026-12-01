@@ -27,13 +27,13 @@ export function ArticleCard({ article }: TArticleCardProps) {
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         {article.category && (
-          <span className="text-primary-700 dark:text-primary-300 text-xs font-semibold tracking-wide uppercase">
+          <span className="text-primary-700 text-xs font-semibold tracking-wide uppercase">
             {article.category.name}
           </span>
         )}
 
         <Link href={href} className="space-y-2">
-          <h3 className="text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 line-clamp-2 text-lg leading-snug font-bold tracking-tight transition-colors">
+          <h3 className="text-foreground group-hover:text-primary-600 line-clamp-2 text-lg leading-snug font-bold tracking-tight transition-colors">
             {article.title}
           </h3>
 

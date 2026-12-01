@@ -195,6 +195,21 @@ export type TExamRoomData = {
 
 // ── Attempts Service ───────────────────────────────────────────────────
 
+/** Chờ thêm để frontend (đồng hồ đếm ngược) tự nộp trước khi cron thu bài. */
+const EXPIRED_ATTEMPT_GRACE_SECONDS = 120;
+const EXPIRED_ATTEMPT_BATCH_SIZE = 50;
+
+export type TSubmitExpiredAttemptsOptions = {
+  graceSeconds?: number;
+  batchSize?: number;
+};
+
+export type TSubmitExpiredAttemptsResult = {
+  found: number;
+  submitted: number;
+  failed: number;
+};
+
 export class AttemptsService {
   constructor(
     private readonly database: Database = db,
@@ -628,7 +643,18 @@ export class AttemptsService {
 
     await this.upsertGradedAnswers(gradedRows);
 
-    const submittedAt = new Date();
+    // Bài bị thu muộn (tab ngủ, vào lại sau nhiều giờ) vẫn ghi nhận nộp đúng hạn chót, để thời gian
+    // làm bài và bảng xếp hạng không bị phình ra.
+    const now = new Date();
+    const submittedAt =
+      quizWithStructure.durationMinutes === null
+        ? now
+        : new Date(
+            Math.min(
+              now.getTime(),
+              attempt.startedAt.getTime() + quizWithStructure.durationMinutes * 60 * 1000,
+            ),
+          );
     const maxQuizPoints = parseFloat(quizWithStructure.totalPoints || "150.00");
     const clampedScore =
       !isNaN(maxQuizPoints) && maxQuizPoints > 0
@@ -704,6 +730,24 @@ export class AttemptsService {
       .innerJoin(quizSections, eq(quizQuestions.sectionId, quizSections.id))
       .where(eq(quizSections.quizId, quiz.id));
 
+    const sectionRows = await this.database
+      .select({
+        sectionId: quizSections.id,
+        title: quizSections.title,
+        totalSubItems: sql<number>`cast(count(${quizSubItems.id}) as integer)`,
+        correctCount: sql<number>`cast(count(${examAnswers.id}) filter (where ${examAnswers.isCorrect} = true) as integer)`,
+      })
+      .from(quizSections)
+      .innerJoin(quizQuestions, eq(quizQuestions.sectionId, quizSections.id))
+      .innerJoin(quizSubItems, eq(quizSubItems.questionId, quizQuestions.id))
+      .leftJoin(
+        examAnswers,
+        and(eq(examAnswers.subItemId, quizSubItems.id), eq(examAnswers.attemptId, attempt.id)),
+      )
+      .where(eq(quizSections.quizId, quiz.id))
+      .groupBy(quizSections.id, quizSections.title, quizSections.orderIndex)
+      .orderBy(quizSections.orderIndex);
+
     const [userInfo] = await this.database
       .select({
         fullName: users.fullName,
@@ -739,6 +783,8 @@ export class AttemptsService {
       durationMinutes: quiz.durationMinutes,
       timeSpentSeconds,
       showScoreImmediately: effectiveShowScoreImmediately,
+      // Ẩn số câu đúng khi đề không cho xem điểm ngay (tránh lộ điểm gián tiếp).
+      sections: effectiveShowScoreImmediately ? sectionRows : [],
     };
   }
 
@@ -791,6 +837,46 @@ export class AttemptsService {
     const cooldownEnd = lastSubmitted.submittedAt.getTime() + cooldownMinutes * 60 * 1000;
 
     return Math.max(0, Math.ceil((cooldownEnd - Date.now()) / 1000));
+  }
+
+  /**
+   * Thu các lượt `in_progress` đã quá hạn (học sinh đóng tab/mất mạng nên frontend không tự nộp).
+   * Chạy tuần tự để chỉ dùng một kết nối DB; lượt nào lỗi thì bỏ qua và thử lại ở lần cron sau.
+   */
+  public async submitExpiredAttempts(
+    options: TSubmitExpiredAttemptsOptions = {},
+  ): Promise<TSubmitExpiredAttemptsResult> {
+    const graceSeconds = options.graceSeconds ?? EXPIRED_ATTEMPT_GRACE_SECONDS;
+    const batchSize = options.batchSize ?? EXPIRED_ATTEMPT_BATCH_SIZE;
+
+    const expired = await this.database
+      .select({ id: examAttempts.id, userId: examAttempts.userId })
+      .from(examAttempts)
+      .innerJoin(quizzes, eq(quizzes.id, examAttempts.quizId))
+      .where(
+        and(
+          eq(examAttempts.status, "in_progress"),
+          sql`${examAttempts.startedAt}
+            + (${quizzes.durationMinutes} * interval '1 minute')
+            + (${graceSeconds} * interval '1 second') < now()`,
+        ),
+      )
+      .orderBy(examAttempts.startedAt)
+      .limit(batchSize);
+
+    let submitted = 0;
+    let failed = 0;
+
+    for (const attempt of expired) {
+      try {
+        await this.submitAndGradeAttempt(attempt.id, attempt.userId);
+        submitted += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+
+    return { found: expired.length, submitted, failed };
   }
 
   private async getAttemptById(attemptId: string): Promise<TExamAttempt | null> {
@@ -1035,14 +1121,18 @@ export class AttemptsService {
 
   private async loadFullQuizForGrading(quizId: string) {
     const [quiz] = await this.database
-      .select({ totalPoints: quizzes.totalPoints })
+      .select({ totalPoints: quizzes.totalPoints, durationMinutes: quizzes.durationMinutes })
       .from(quizzes)
       .where(eq(quizzes.id, quizId))
       .limit(1);
 
     const sections = await loadQuizStructure(this.database, quizId);
 
-    return { totalPoints: quiz?.totalPoints ?? "150.00", sections };
+    return {
+      totalPoints: quiz?.totalPoints ?? "150.00",
+      durationMinutes: quiz?.durationMinutes ?? null,
+      sections,
+    };
   }
 }
 

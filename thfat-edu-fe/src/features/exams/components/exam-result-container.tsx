@@ -19,7 +19,7 @@ export function ExamResultContainer({ params }: TExamResultContainerProps) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
+      <div className="bg-muted/50 flex min-h-screen items-center justify-center">
         <Spinner className="text-primary-600 h-8 w-8" />
       </div>
     );
@@ -27,10 +27,10 @@ export function ExamResultContainer({ params }: TExamResultContainerProps) {
 
   if (isError || !data) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-50 px-4">
+      <div className="bg-muted/50 flex min-h-screen flex-col items-center justify-center px-4">
         <div className="max-w-md text-center">
-          <p className="text-lg font-bold text-neutral-800">Không tìm thấy kết quả bài thi</p>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="text-foreground text-lg font-bold">Không tìm thấy kết quả bài thi</p>
+          <p className="text-muted-foreground mt-1 text-sm">
             {error?.message || "Bài thi chưa được nộp hoặc chưa có kết quả."}
           </p>
           <Button asChild variant="outline" className="mt-4 gap-2">
@@ -45,7 +45,7 @@ export function ExamResultContainer({ params }: TExamResultContainerProps) {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-100/60 px-4 py-8 sm:px-6 sm:py-12 lg:px-8 print:min-h-0 print:bg-white print:p-0">
+    <div className="bg-muted min-h-screen px-4 py-8 sm:px-6 sm:py-12 lg:px-8 print:min-h-0 print:bg-white print:p-0">
       <ExamResultSummary result={data} />
     </div>
   );

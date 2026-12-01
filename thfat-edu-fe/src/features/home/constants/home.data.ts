@@ -36,16 +36,6 @@ export type TFeatureItem = {
   imageSrc?: string;
 };
 
-export type TLeaderboardStudent = {
-  id: string;
-  rank: 1 | 2 | 3;
-  name: string;
-  school: string;
-  score: number;
-  avatarText: string;
-  avatarUrl?: string;
-};
-
 export type TExamMetric = {
   label: string;
   detail: string;
@@ -54,7 +44,7 @@ export type TExamMetric = {
 
 export const HOME_NAV_LINKS: TNavigationItem[] = [
   { label: "Trang chủ", href: "/", active: true },
-  { label: "Bảng xếp hạng", href: "/leaderboard" },
+  { label: "Bảng vinh danh", href: "/leaderboard" },
   { label: "Thi thử", href: "/exams" },
   {
     label: "Tài nguyên",
@@ -152,41 +142,6 @@ export const HOME_ABOUT_DATA = {
   imageSrc: "/images/home/chemistry-flask-3d.png",
 };
 
-export const HOME_LEADERBOARD_DATA = {
-  title: "Bảng vinh danh",
-  subtitle: "Những gương mặt xuất sắc trong kỳ thi V-SAT",
-  viewAllHref: "/leaderboard",
-  students: [
-    {
-      id: "std-1",
-      rank: 1,
-      name: "Nguyễn Minh Anh",
-      school: "THPT Chuyên Lý Tự Trọng",
-      score: 29.8,
-      avatarText: "MA",
-      avatarUrl: "/images/home/avatar-student-1.png",
-    },
-    {
-      id: "std-2",
-      rank: 2,
-      name: "Trần Gia Huy",
-      school: "THPT Phan Ngọc Hiển",
-      score: 29.6,
-      avatarText: "GH",
-      avatarUrl: "/images/home/avatar-student-2.png",
-    },
-    {
-      id: "std-3",
-      rank: 3,
-      name: "Lê Thảo Vy",
-      school: "THPT Châu Văn Liêm",
-      score: 29.4,
-      avatarText: "TV",
-      avatarUrl: "/images/home/avatar-student-3.png",
-    },
-  ] satisfies TLeaderboardStudent[],
-};
-
 export const HOME_EXAM_INFO_DATA = {
   tagline: "Thông tin kỳ thi V-SAT",
   title: "Cấu trúc đề thi đánh giá đầu vào V-SAT",
@@ -226,7 +181,7 @@ export const HOME_CTA_DATA = {
 
 export const HOME_FOOTER_LINKS = [
   { label: "Trang chủ", href: "/" },
-  { label: "Bảng xếp hạng", href: "/leaderboard" },
+  { label: "Bảng vinh danh", href: "/leaderboard" },
   { label: "Thi thử", href: "/exams" },
   { label: "Tài nguyên", href: "/articles" },
   { label: "Liên hệ", href: "/contact" },

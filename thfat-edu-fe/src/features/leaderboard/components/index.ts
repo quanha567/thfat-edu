@@ -1,4 +1,3 @@
-export * from "./leaderboard-filters";
 export * from "./leaderboard-hero";
 export * from "./leaderboard-pagination";
 export * from "./leaderboard-pedestal";
@@ -8,3 +7,4 @@ export * from "./leaderboard-ribbons";
 export * from "./leaderboard-skeleton";
 export * from "./leaderboard-table";
 export * from "./leaderboard-wreath";
+export * from "./leaderboard-quiz-select";

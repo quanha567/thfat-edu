@@ -46,7 +46,7 @@ const PODIUM_CONFIGS: Record<TRank, TPodiumConfig> = {
     cardPadding: "px-3 py-3 sm:px-4 sm:py-4",
     nameSize: "text-xs sm:text-sm font-bold",
     scoreSize: "text-base sm:text-xl",
-    cardBorder: "border-neutral-200 shadow-lg",
+    cardBorder: "border-border shadow-lg",
   },
   3: {
     rank: 3,
@@ -136,7 +136,7 @@ export function LeaderboardPodium({ topItems }: TLeaderboardPodiumProps) {
 
               {/* Glassmorphic Info Card */}
               <div
-                className={`relative z-10 ${cfg.cardWidth} ${cfg.cardPadding} rounded-2xl border bg-white/95 text-center shadow-md backdrop-blur-md transition-shadow hover:shadow-xl ${cfg.cardBorder}`}
+                className={`relative z-10 ${cfg.cardWidth} ${cfg.cardPadding} bg-card/95 rounded-2xl border text-center shadow-md backdrop-blur-md transition-shadow hover:shadow-xl ${cfg.cardBorder}`}
               >
                 <p className={`text-foreground truncate ${cfg.nameSize}`}>{item.fullName}</p>
                 <p className="text-muted-foreground text-xxs mt-0.5 truncate sm:text-xs">

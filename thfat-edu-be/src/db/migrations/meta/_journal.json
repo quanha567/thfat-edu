@@ -64,6 +64,20 @@
       "when": 1795840121517,
       "tag": "0008_add_quiz_code",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796133668776,
+      "tag": "0009_add_classes_and_student_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796135195440,
+      "tag": "0010_add_class_teachers_and_sessions",
+      "breakpoints": true
     }
   ]
 }

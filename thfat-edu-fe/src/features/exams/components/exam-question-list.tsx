@@ -40,7 +40,7 @@ export function ExamQuestionList({
     <div className="space-y-6">
       {numberedSections.map((section) => (
         <div key={section.id} className="space-y-4">
-          <div className="rounded-lg bg-neutral-200/80 px-4 py-2 text-sm font-bold text-neutral-800">
+          <div className="bg-muted text-foreground rounded-lg px-4 py-2 text-sm font-bold">
             {section.title}
           </div>
 

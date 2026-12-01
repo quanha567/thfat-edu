@@ -14,12 +14,11 @@ import {
   formatLeaderboardDuration,
   formatLeaderboardScore,
 } from "../constants/leaderboard.constants";
-import { type TLeaderboardItem, type TTimeframe } from "../types/leaderboard.types";
+import { type TLeaderboardItem } from "../types/leaderboard.types";
 
 export type TLeaderboardTableProps = {
   items: TLeaderboardItem[];
   currentUserId?: string;
-  timeframe?: TTimeframe;
 };
 
 function RankBadge({ rank }: { rank: number }) {
@@ -62,7 +61,7 @@ export function LeaderboardTable({ items, currentUserId }: TLeaderboardTableProp
     return (
       <div className="border-border bg-card rounded-2xl border p-12 text-center shadow-md">
         <p className="text-muted-foreground text-sm font-medium">
-          Chưa có bảng xếp hạng cho khoảng thời gian này.
+          Chưa có thí sinh nào hoàn thành đề này.
         </p>
       </div>
     );

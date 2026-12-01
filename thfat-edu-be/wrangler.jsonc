@@ -28,6 +28,9 @@
   //   JWT_SECRET, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, IMAGEKIT_PRIVATE_KEY,
   //   NVIDIA_API_KEY, ADMIN_EMAIL
 
+  // Cron (UTC): mỗi 5 phút thu các bài thi quá hạn mà học sinh bỏ dở (xem `scheduled` trong worker.ts).
+  "triggers": { "crons": ["*/5 * * * *"] },
+
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ff5f42fea5034961b65fe0172c0c96a9" }],
 
   // Rate Limiting binding chỉ hỗ trợ cửa sổ 10s hoặc 60s. Bucket "register" trước đây là 5 lần

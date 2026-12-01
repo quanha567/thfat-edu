@@ -59,9 +59,9 @@ export function MatchingTable({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
         {/* Cột A: Bảng câu hỏi & slot ghép phương án */}
         <div className={hasDescriptiveOptions ? "lg:col-span-7" : "lg:col-span-12"}>
-          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-2xs">
+          <div className="border-border bg-card overflow-x-auto rounded-xl border shadow-2xs">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-neutral-50/90 text-xs font-semibold text-neutral-600">
+              <thead className="border-border bg-muted/60 text-muted-foreground border-b text-xs font-semibold">
                 <tr>
                   <th scope="col" className="w-10 px-3 py-2.5 text-center">
                     Ý
@@ -73,11 +73,11 @@ export function MatchingTable({
                     Ghép
                   </th>
                   <th scope="col" className="w-10 px-2 py-2.5 text-center">
-                    <Flag className="mx-auto h-3.5 w-3.5 text-neutral-400" />
+                    <Flag className="text-muted-foreground mx-auto h-3.5 w-3.5" />
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100 bg-white">
+              <tbody className="divide-border/60 bg-card divide-y">
                 {subItems.map((si, sIdx) => {
                   const state = answersMap[si.id];
                   const selectedAnswer = state?.selectedAnswer ?? "";
@@ -98,14 +98,14 @@ export function MatchingTable({
                       key={si.id}
                       id={`subitem-${si.id}`}
                       className={`scroll-mt-24 transition-colors ${
-                        isRowHighlighted ? "bg-primary-50/50" : "hover:bg-neutral-50/70"
+                        isRowHighlighted ? "bg-primary-50/50 " : "hover:bg-muted"
                       }`}
                     >
-                      <td className="px-3 py-3 text-center align-middle text-xs font-bold text-neutral-800">
+                      <td className="text-foreground px-3 py-3 text-center align-middle text-xs font-bold">
                         {si.label || `${sIdx + 1}`}
                       </td>
 
-                      <td className="px-3 py-3 align-middle text-sm leading-relaxed text-neutral-900">
+                      <td className="text-foreground px-3 py-3 align-middle text-sm leading-relaxed">
                         <ChemRenderer content={si.content} />
                       </td>
 
@@ -128,8 +128,8 @@ export function MatchingTable({
                           title={isFlagged ? "Bỏ đánh dấu" : "Đánh dấu ý này"}
                           className={`rounded-md p-1.5 transition-colors ${
                             isFlagged
-                              ? "bg-warning-100 text-warning-700 hover:bg-warning-200"
-                              : "text-neutral-300 hover:bg-neutral-100 hover:text-neutral-500"
+                              ? "bg-warning-100 text-warning-700 hover:bg-warning-200 "
+                              : "text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground"
                           }`}
                         >
                           <Flag

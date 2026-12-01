@@ -12,10 +12,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { type Nullable } from "@thfat-edu/shared";
 import { Sparkles } from "lucide-react";
 
-import { USER_ROLE_LABELS } from "../constants";
-import { type TUserRole } from "../types";
+import { USER_GENDER_LABELS, USER_ROLE_LABELS } from "../constants";
+import { type TUserGender, type TUserRole } from "../types";
+import { UserFormSection } from "./user-form-section";
+
+const GENDER_UNSET = "unset";
 
 export type TUserAccountFieldsProps = {
   isEdit: boolean;
@@ -23,6 +27,10 @@ export type TUserAccountFieldsProps = {
   onFullNameChange: (val: string) => void;
   email: string;
   onEmailChange: (val: string) => void;
+  gender: Nullable<TUserGender>;
+  onGenderChange: (val: Nullable<TUserGender>) => void;
+  avatarUrl: string;
+  onAvatarUrlChange: (val: string) => void;
   role: TUserRole;
   onRoleChange: (val: TUserRole) => void;
   isActive: boolean;
@@ -39,6 +47,10 @@ export function UserAccountFields({
   onFullNameChange,
   email,
   onEmailChange,
+  gender,
+  onGenderChange,
+  avatarUrl,
+  onAvatarUrlChange,
   role,
   onRoleChange,
   isActive,
@@ -49,7 +61,7 @@ export function UserAccountFields({
   onSendResetEmailChange,
 }: TUserAccountFieldsProps) {
   return (
-    <>
+    <UserFormSection title="Tài khoản">
       <div className="space-y-1.5">
         <Label htmlFor="user-fullName" className="text-xs">
           Họ và tên *
@@ -76,74 +88,100 @@ export function UserAccountFields({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label className="text-xs">Vai trò</Label>
-          <Select value={role} onValueChange={(val) => onRoleChange(val as TUserRole)}>
-            <SelectTrigger className="text-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="student">{USER_ROLE_LABELS.student}</SelectItem>
-              <SelectItem value="teacher">{USER_ROLE_LABELS.teacher}</SelectItem>
-              <SelectItem value="admin">{USER_ROLE_LABELS.admin}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {isEdit ? (
-          <div className="flex flex-col justify-end space-y-2">
-            <div className="flex items-center justify-between rounded-lg border p-2">
-              <Label htmlFor="user-active" className="text-xs">
-                Kích hoạt
-              </Label>
-              <Switch id="user-active" checked={isActive} onCheckedChange={onActiveChange} />
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="user-pass" className="text-xs">
-                Mật khẩu ban đầu *
-              </Label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  onPasswordChange(`Hocsinh@${Math.floor(1000 + Math.random() * 9000)}`)
-                }
-                className="text-primary h-6 px-1.5 text-xs"
-              >
-                <Sparkles className="mr-1 h-3 w-3" />
-                Sinh
-              </Button>
-            </div>
-            <Input
-              id="user-pass"
-              type="text"
-              value={password}
-              onChange={(e) => onPasswordChange(e.target.value)}
-            />
-          </div>
-        )}
+      <div className="space-y-1.5">
+        <Label className="text-xs">Vai trò</Label>
+        <Select value={role} onValueChange={(val) => onRoleChange(val as TUserRole)}>
+          <SelectTrigger className="w-full text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="student">{USER_ROLE_LABELS.student}</SelectItem>
+            <SelectItem value="teacher">{USER_ROLE_LABELS.teacher}</SelectItem>
+            <SelectItem value="admin">{USER_ROLE_LABELS.admin}</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      {!isEdit && (
-        <div className="flex items-center space-x-2 pt-1">
-          <Checkbox
-            id="sendReset"
-            checked={sendResetEmail}
-            onCheckedChange={(checked) => onSendResetEmailChange(Boolean(checked))}
+      <div className="space-y-1.5">
+        <Label className="text-xs">Giới tính</Label>
+        <Select
+          value={gender ?? GENDER_UNSET}
+          onValueChange={(val) =>
+            onGenderChange(val === GENDER_UNSET ? null : (val as TUserGender))
+          }
+        >
+          <SelectTrigger className="w-full text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={GENDER_UNSET}>Chưa chọn</SelectItem>
+            <SelectItem value="male">{USER_GENDER_LABELS.male}</SelectItem>
+            <SelectItem value="female">{USER_GENDER_LABELS.female}</SelectItem>
+            <SelectItem value="other">{USER_GENDER_LABELS.other}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor="user-avatar" className="text-xs">
+          Ảnh đại diện (đường dẫn https)
+        </Label>
+        <Input
+          id="user-avatar"
+          type="url"
+          placeholder="https://..."
+          value={avatarUrl}
+          onChange={(e) => onAvatarUrlChange(e.target.value)}
+        />
+      </div>
+
+      {isEdit ? (
+        <div className="flex items-center justify-between sm:col-span-2">
+          <div>
+            <Label htmlFor="user-active" className="text-sm">
+              Kích hoạt tài khoản
+            </Label>
+            <p className="text-muted-foreground text-xs">
+              Tắt để khóa, người dùng không đăng nhập được.
+            </p>
+          </div>
+          <Switch id="user-active" checked={isActive} onCheckedChange={onActiveChange} />
+        </div>
+      ) : (
+        <div className="space-y-1.5 sm:col-span-2">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="user-pass" className="text-xs">
+              Mật khẩu ban đầu *
+            </Label>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onPasswordChange(`Hocsinh@${Math.floor(1000 + Math.random() * 9000)}`)}
+              className="text-primary h-6 px-1.5 text-xs"
+            >
+              <Sparkles className="mr-1 h-3 w-3" />
+              Sinh
+            </Button>
+          </div>
+          <Input
+            id="user-pass"
+            type="text"
+            value={password}
+            onChange={(e) => onPasswordChange(e.target.value)}
           />
-          <Label
-            htmlFor="sendReset"
-            className="text-xs font-normal text-neutral-600 dark:text-neutral-400"
-          >
-            Gửi liên kết đặt lại mật khẩu của Firebase cho người dùng
-          </Label>
+          <div className="flex items-center space-x-2 pt-1">
+            <Checkbox
+              id="sendReset"
+              checked={sendResetEmail}
+              onCheckedChange={(checked) => onSendResetEmailChange(Boolean(checked))}
+            />
+            <Label htmlFor="sendReset" className="text-xs font-normal text-neutral-600">
+              Gửi liên kết đặt lại mật khẩu của Firebase cho người dùng
+            </Label>
+          </div>
         </div>
       )}
-    </>
+    </UserFormSection>
   );
 }

@@ -13,7 +13,6 @@ describe("LeaderboardTable", () => {
       avatarUrl: null,
       schoolName: "THPT Chuyên Lý Tự Trọng",
       totalScore: 149.25,
-      totalExams: 15,
       totalDurationSeconds: 1712,
     },
     {
@@ -23,13 +22,12 @@ describe("LeaderboardTable", () => {
       avatarUrl: null,
       schoolName: "THPT Thực hành Sư phạm",
       totalScore: 146.5,
-      totalExams: 12,
       totalDurationSeconds: 1992,
     },
   ];
 
   it("renders rank, student name, school and score with 2 decimals", () => {
-    const html = renderToStaticMarkup(<LeaderboardTable items={mockItems} timeframe="this_week" />);
+    const html = renderToStaticMarkup(<LeaderboardTable items={mockItems} />);
     expect(html).toContain("Nguyễn Văn A");
     expect(html).toContain("THPT Chuyên Lý Tự Trọng");
     expect(html).toContain("149.25");
@@ -42,6 +40,6 @@ describe("LeaderboardTable", () => {
 
   it("renders empty state when items list is empty", () => {
     const html = renderToStaticMarkup(<LeaderboardTable items={[]} />);
-    expect(html).toContain("Chưa có bảng xếp hạng cho khoảng thời gian này.");
+    expect(html).toContain("Chưa có thí sinh nào hoàn thành đề này.");
   });
 });

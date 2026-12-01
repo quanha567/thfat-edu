@@ -38,7 +38,7 @@ export function ArticlePublicFilters({
                 "inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors",
                 isActive
                   ? "border-primary-600 bg-primary-600 text-white shadow-xs"
-                  : "text-muted-foreground hover:border-primary-300 hover:text-foreground bg-background border-neutral-200 dark:border-neutral-800",
+                  : "text-muted-foreground hover:border-primary-300 hover:text-foreground bg-background border-neutral-200 ",
               )}
             >
               {tab.name}

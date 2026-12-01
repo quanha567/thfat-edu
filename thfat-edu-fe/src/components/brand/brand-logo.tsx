@@ -28,12 +28,10 @@ export function BrandLogo({
 }: TBrandLogoProps) {
   const emblemSizeClass = EMBLEM_SIZE_MAP[size];
 
-  const titleColorClass = theme === "light" ? "text-neutral-900 dark:text-white" : "text-white";
+  const titleColorClass = theme === "light" ? "text-neutral-900 " : "text-white";
 
   const sloganColorClass =
-    theme === "light"
-      ? "text-primary-700 dark:text-cyan-300 font-semibold"
-      : "text-cyan-200/90 font-medium";
+    theme === "light" ? "text-primary-700 font-semibold" : "text-cyan-200/90 font-medium";
 
   const content = (
     <div className={`group flex items-center gap-2.5 sm:gap-3 ${className}`}>

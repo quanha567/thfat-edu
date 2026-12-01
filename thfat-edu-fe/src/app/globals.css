@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
 /* ============================================================
    THFAT EDU — Design System Token Layer
    Brand: Electric Royal Cobalt Blue & Radiant Gold
@@ -14,6 +12,9 @@
    Vibrant Royal Cobalt Blue maps to --primary-700
    ------------------------------------------------------------ */
 :root {
+  /* Light only: stops browsers' auto-dark / OS dark preference from restyling the page. */
+  color-scheme: only light;
+
   --primary-50: oklch(0.975 0.012 258);
   --primary-100: oklch(0.945 0.028 258);
   --primary-200: oklch(0.89 0.062 258);
@@ -477,53 +478,6 @@ body {
     "calt" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Dark theme is designed, not inverted: navy-tinted surfaces, elevation by
-   lighter surface, primary lifted to primary-400 for contrast. */
-.dark {
-  --background: oklch(0.16 0.03 258);
-  --foreground: var(--neutral-50);
-
-  --card: oklch(0.2 0.035 258);
-  --card-foreground: var(--neutral-50);
-
-  --popover: oklch(0.23 0.04 258);
-  --popover-foreground: var(--neutral-50);
-
-  --primary: var(--primary-400);
-  --primary-foreground: var(--primary-950);
-
-  --secondary: var(--primary-900);
-  --secondary-foreground: var(--primary-100);
-
-  --muted: oklch(0.24 0.03 258);
-  --muted-foreground: oklch(0.74 0.02 258);
-
-  --accent: oklch(0.28 0.06 258);
-  --accent-foreground: var(--primary-50);
-
-  --destructive: var(--error-400);
-  --destructive-foreground: var(--error-950);
-
-  --border: oklch(0.32 0.04 258);
-  --input: oklch(0.32 0.04 258);
-  --ring: var(--primary-400);
-
-  --elevation-1: 0 1px 2px oklch(0 0 0 / 0.3);
-  --elevation-2: 0 4px 12px -2px oklch(0 0 0 / 0.35);
-  --elevation-3: 0 12px 28px -8px oklch(0 0 0 / 0.45);
-
-  --highlight: oklch(0.85 0.17 205);
-  --highlight-foreground: var(--primary-950);
-  --sidebar: var(--primary-950);
-  --sidebar-foreground: var(--neutral-200);
-  --sidebar-primary: var(--primary-400);
-  --sidebar-primary-foreground: var(--primary-950);
-  --sidebar-accent: var(--primary-900);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: var(--primary-900);
-  --sidebar-ring: var(--primary-400);
 }
 
 /* ============================================================

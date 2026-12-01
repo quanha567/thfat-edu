@@ -13,7 +13,6 @@ describe("LeaderboardPodium", () => {
       avatarUrl: null,
       schoolName: "THPT Chuyên Hà Nội",
       totalScore: 99.5,
-      totalExams: 12,
       totalDurationSeconds: 4200,
     },
     {
@@ -23,7 +22,6 @@ describe("LeaderboardPodium", () => {
       avatarUrl: null,
       schoolName: "THPT Lê Hồng Phong",
       totalScore: 95.0,
-      totalExams: 10,
       totalDurationSeconds: 4500,
     },
   ];

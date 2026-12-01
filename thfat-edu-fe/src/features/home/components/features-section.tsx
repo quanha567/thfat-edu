@@ -28,12 +28,12 @@ export function FeaturesSection() {
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <div className="mb-3 flex items-center justify-center gap-4">
             <span className="bg-primary-600 h-0.5 w-12 rounded-full sm:w-16" />
-            <h2 className="text-h2 sm:text-h1 font-bold tracking-tight text-neutral-900 dark:text-white">
+            <h2 className="text-h2 sm:text-h1 text-foreground font-bold tracking-tight">
               Tính năng nổi bật
             </h2>
             <span className="bg-primary-600 h-0.5 w-12 rounded-full sm:w-16" />
           </div>
-          <p className="text-body font-medium text-neutral-600 dark:text-neutral-300">
+          <p className="text-body text-muted-foreground font-medium">
             Công cụ luyện thi toàn diện, giúp bạn tiến bộ vượt bậc
           </p>
         </div>

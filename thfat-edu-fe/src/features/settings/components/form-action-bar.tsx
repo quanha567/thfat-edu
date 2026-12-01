@@ -27,9 +27,7 @@ export function FormActionBar({ meta, isDirty, isPending, onReset }: TFormAction
     <div className="border-border/80 bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
       <div className="space-y-0.5">
         <p className="text-muted-foreground text-xs">{formatLastUpdated(meta)}</p>
-        {isDirty && (
-          <p className="text-warning-600 dark:text-warning-400 text-xs">Có thay đổi chưa lưu</p>
-        )}
+        {isDirty && <p className="text-warning-600 text-xs">Có thay đổi chưa lưu</p>}
       </div>
       <div className="flex items-center gap-2.5">
         <Button

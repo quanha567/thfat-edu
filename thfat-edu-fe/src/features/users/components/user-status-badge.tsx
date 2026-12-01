@@ -25,7 +25,7 @@ export function UserStatusBadge({ isActive, deletedAt, className }: TUserStatusB
     return (
       <div
         className={cn(
-          "border-border bg-muted/40 inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium text-error-600 dark:text-error-400",
+          "border-border bg-muted/40 inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium text-error-600 ",
           className,
         )}
       >
