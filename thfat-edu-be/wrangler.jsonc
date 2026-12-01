@@ -31,6 +31,12 @@
   // Cron (UTC): mỗi 5 phút thu các bài thi quá hạn mà học sinh bỏ dở (xem `scheduled` trong worker.ts).
   "triggers": { "crons": ["*/5 * * * *"] },
 
+  // Email Service (gói Workers Paid): gửi Welcome Email. Domain gửi `thfat-edu.vn` phải được
+  // onboard ở dashboard (Compute > Email Service > Email Sending) trước khi deploy.
+  // Hạn mức hiện tại 200 mail/ngày tới địa chỉ bất kỳ; vượt thì mail bị bỏ qua và chỉ ghi log.
+  // Local: `wrangler dev` chỉ mô phỏng (ghi ra console). Đặt "remote": true để gửi thật.
+  "send_email": [{ "name": "EMAIL" }],
+
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ff5f42fea5034961b65fe0172c0c96a9" }],
 
   // Rate Limiting binding chỉ hỗ trợ cửa sổ 10s hoặc 60s. Bucket "register" trước đây là 5 lần

@@ -4,6 +4,7 @@ import { createApp } from "./app";
 import { logger } from "./config/logger";
 import { createDatabase } from "./db";
 import { AttemptsService } from "./modules/attempts/attempts.service";
+import type { TMailBinding } from "./modules/mail/mail.model";
 import { withBodyCleanup } from "./runtime/body-cleanup";
 import { runWithWorkerContext, type TRateLimiterBinding } from "./runtime/worker-context";
 
@@ -14,6 +15,7 @@ export type TWorkerEnv = {
   RL_EXPENSIVE?: TRateLimiterBinding;
   RL_WRITE?: TRateLimiterBinding;
   RL_READ?: TRateLimiterBinding;
+  EMAIL?: TMailBinding;
 };
 
 export type TExecutionContext = {
@@ -43,6 +45,8 @@ export default {
           write: env.RL_WRITE,
           read: env.RL_READ,
         },
+        mailBinding: env.EMAIL,
+        waitUntil: (promise) => ctx.waitUntil(promise),
       },
       () => app.fetch(request),
     );

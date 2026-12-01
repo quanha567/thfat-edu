@@ -85,7 +85,7 @@ export type TCreateUserInput = {
   fullName: string;
   role: TUserRole;
   password: string;
-  sendResetEmail?: boolean;
+  sendWelcomeEmail?: boolean;
   avatarUrl?: string | null;
   gender?: TUserGender | null;
   studentProfile?: TStudentProfileInput | null;

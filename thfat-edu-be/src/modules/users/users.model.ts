@@ -115,7 +115,8 @@ export const CreateUserBodySchema = t.Object({
   fullName: t.String({ minLength: 1 }),
   role: UserRoleSchema,
   password: t.String({ minLength: 6 }),
-  sendResetEmail: t.Optional(t.Boolean()),
+  /** Gửi Welcome Email (mặc định có). Mail không chứa mật khẩu, chỉ có nút đặt mật khẩu. */
+  sendWelcomeEmail: t.Optional(t.Boolean()),
   avatarUrl: t.Optional(t.Nullable(AvatarUrlSchema)),
   gender: t.Optional(t.Nullable(UserGenderSchema)),
   studentProfile: t.Optional(t.Nullable(StudentProfileInputSchema)),
