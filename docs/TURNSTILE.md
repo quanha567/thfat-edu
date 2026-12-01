@@ -20,7 +20,7 @@ Bật cả hai đầu **cùng lúc**, nếu chỉ bật một đầu thì không
 - Chỉ đặt secret ở BE mà FE chưa có site key: BE đòi token nhưng FE không gửi, mọi lần đăng nhập và đăng ký đều bị `403`.
 - Chỉ đặt site key ở FE: widget hiện nhưng BE không kiểm tra, không có tác dụng bảo vệ.
 
-1. Cloudflare Dashboard, **Turnstile**, **Add widget**. Hostname: thêm hostname của FE (ví dụ `thfat.<subdomain>.workers.dev` hoặc domain riêng). Mode: **Managed**.
+1. Cloudflare Dashboard, **Turnstile**, **Add widget**. Hostname: thêm hostname của FE (`thfat-edu.vn`). Mode: **Managed**.
 2. Lấy **Site Key** và **Secret Key**.
 3. Site key (công khai): GitHub, Settings, Secrets and variables, Actions, tab **Variables**, tạo `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 4. Secret key (bí mật), trong thư mục `thfat-edu-be`:

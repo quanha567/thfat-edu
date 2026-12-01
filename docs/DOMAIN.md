@@ -30,9 +30,9 @@ Thêm các quyền này **trước khi merge**, nếu không bước deploy FE t
 1. Cloudflare Dashboard, zone `thfat-edu.vn`, **DNS**, thêm record `A` tên `www`, nội dung `192.0.2.1`, bật **Proxied** (record giả để Cloudflare nhận request).
 2. **Rules**, **Redirect Rules**, tạo rule: nếu hostname bằng `www.thfat-edu.vn` thì chuyển hướng động (301) tới `concat("https://thfat-edu.vn", http.request.uri.path)`, giữ query string.
 
-## Tắt URL `workers.dev` (tuỳ chọn)
+## `workers.dev`
 
-Khi đã chắc domain ổn định, đặt `"workers_dev": false` và `"preview_urls": false` trong `thfat-edu-fe/wrangler.jsonc` để chỉ còn một origin công khai. Firebase Authorized domains không có `workers.dev`, nên đăng nhập trên URL đó vốn đã không dùng được.
+URL `workers.dev` và URL preview của từng phiên bản đã tắt (`workers_dev: false`, `preview_urls: false` trong `thfat-edu-fe/wrangler.jsonc`), nên domain riêng là origin công khai duy nhất. Nếu cần bật lại để gỡ lỗi khi domain gặp sự cố, đặt `workers_dev` thành `true` rồi deploy.
 
 ## Nếu người dùng chưa vào được ngay sau khi đổi nameserver
 

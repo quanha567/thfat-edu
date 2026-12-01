@@ -19,4 +19,4 @@
 - **Rate limit dùng Rate Limiting binding** (cửa sổ 10s hoặc 60s), nên bucket `register` đổi từ 5 lần/15 phút thành 3 lần/phút. Ngoài Workers vẫn đếm trong bộ nhớ.
 - **BE không có URL public.** `FRONTEND_URL` của BE phải khớp chính xác URL FE vì CORS so khớp chính xác.
 - **FE chỉ build được trên Linux** (OpenNext cần quyền tạo symlink). CI có job `cloudflare-build` để kiểm tra mỗi PR.
-- Chưa có domain riêng nên dùng `*.workers.dev`. Khi có domain, chỉ cần gắn custom domain cho FE Worker và cập nhật `FRONTEND_URL`, `NEXT_PUBLIC_SITE_URL` và Firebase Authorized domains.
+- FE phục vụ ở domain riêng `thfat-edu.vn` (`custom_domain` trong `wrangler.jsonc`); `workers.dev` và URL preview đã tắt để chỉ có một origin công khai. Đổi domain thì phải cập nhật `FRONTEND_URL`, `NEXT_PUBLIC_SITE_URL`, Firebase Authorized domains và hostname của Turnstile (xem `docs/DOMAIN.md`).

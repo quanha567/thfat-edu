@@ -1,5 +1,5 @@
-// Production luôn đặt NEXT_PUBLIC_SITE_URL lúc build (CD kiểm tra biến này); mặc định chỉ cho dev.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+// CD luôn đặt NEXT_PUBLIC_SITE_URL lúc build và kiểm tra biến này; mặc định là domain production.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://thfat-edu.vn";
 
 export const siteConfig = {
   name: "TH FAT EDU",

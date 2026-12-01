@@ -64,13 +64,13 @@ Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux
 
 **`thfat-edu-be/wrangler.jsonc`** — thay các giá trị `REPLACE_ME`:
 
-| Khoá                         | Giá trị                                                                                  |
-| :--------------------------- | :--------------------------------------------------------------------------------------- |
-| `hyperdrive[0].id`           | ID Hyperdrive ở bước 1                                                                   |
-| `vars.FRONTEND_URL`          | URL FE, `https://thfat.edu.workers.dev` (Worker FE tên `thfat`, subdomain account `edu`) |
-| `vars.FIREBASE_PROJECT_ID`   | Project ID Firebase                                                                      |
-| `vars.IMAGEKIT_PUBLIC_KEY`   | Public key ImageKit                                                                      |
-| `vars.IMAGEKIT_URL_ENDPOINT` | URL endpoint ImageKit                                                                    |
+| Khoá                         | Giá trị                                                      |
+| :--------------------------- | :----------------------------------------------------------- |
+| `hyperdrive[0].id`           | ID Hyperdrive ở bước 1                                       |
+| `vars.FRONTEND_URL`          | `https://thfat-edu.vn` (domain của FE, xem `docs/DOMAIN.md`) |
+| `vars.FIREBASE_PROJECT_ID`   | Project ID Firebase                                          |
+| `vars.IMAGEKIT_PUBLIC_KEY`   | Public key ImageKit                                          |
+| `vars.IMAGEKIT_URL_ENDPOINT` | URL endpoint ImageKit                                        |
 
 **`thfat-edu-fe/wrangler.jsonc`** — thay `d1_databases[0].database_id` bằng ID D1 ở bước 1 (và tên bucket R2 nếu bạn đặt khác).
 
@@ -112,7 +112,7 @@ bunx wrangler secret put ADMIN_EMAIL
 
 FE không build được trên Windows nên lần deploy đầu của FE do CD làm: khi PR được merge vào `main` và CI xanh, CD tự deploy BE rồi FE (BE luôn lên trước). Nút **Run workflow** thủ công chỉ xuất hiện sau khi `cd.yml` đã nằm trên `main`. Vì vậy hãy hoàn tất bước 2 đến 3 và đặt secrets ở trên **trước khi merge**.
 
-**URL FE** là `https://thfat.<subdomain-account>.workers.dev` (Worker FE tên `thfat`) hoặc domain riêng nếu đã gắn. Xem chính xác ở Dashboard, Worker `thfat`, Settings, Domains & Routes (subdomain account không đổi được tuỳ ý và không nhất thiết là `edu`). Hãy làm **trước khi merge**:
+**URL FE** là `https://thfat-edu.vn` (Worker FE tên `thfat`; URL `workers.dev` đã tắt, xem `docs/DOMAIN.md`). Hãy làm **trước khi merge**:
 
 1. Đặt `FRONTEND_URL` trong `thfat-edu-be/wrangler.jsonc` đúng bằng URL này (khớp chính xác, không dấu `/` cuối) và `NEXT_PUBLIC_SITE_URL` (GitHub variable) bằng cùng giá trị. Nếu `FRONTEND_URL` sai, ứng dụng vẫn chạy vì trình duyệt gọi `/api` cùng origin, nhưng mọi request cross-origin vào BE sẽ bị CORS chặn.
 2. Thêm domain FE vào **Firebase Console $\rightarrow$ Authentication $\rightarrow$ Settings $\rightarrow$ Authorized domains**, nếu không đăng nhập sẽ bị chặn.
@@ -154,7 +154,7 @@ Không đổi: `bun run db:up` (Postgres), `bun run dev:be` (`:3001`) và `bun r
 Chưa có user thật nên cắt chuyển một lần, không chạy song song. Thứ tự:
 
 1. **Hoàn tất mục 2 đến 5** (tài nguyên Cloudflare, `wrangler.jsonc`, secrets, deploy lần đầu).
-2. **Kiểm tra theo mục 7** trên URL `*.workers.dev`. Chưa gỡ gì của Vercel trước khi checklist đạt hết.
+2. **Kiểm tra theo mục 7** trên `https://thfat-edu.vn`. Chưa gỡ gì của Vercel trước khi checklist đạt hết.
 3. **Merge PR gỡ Vercel** (xoá `vercel.json`, các nhánh code `VERCEL`). Từ lúc này `main` chỉ deploy lên Cloudflare.
 4. **Dọn phía Vercel và GitHub** (làm tay, sau khi ổn định 1 đến 2 tuần):
    - Xoá các secret `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` trong GitHub.
@@ -166,7 +166,7 @@ Bản Vercel hiện tại vẫn chạy nguyên trạng cho đến khi bạn xoá
 
 ### Việc còn lại sau khi chuyển
 
-- Đặt `NEXT_PUBLIC_SITE_URL` (GitHub variable) đúng bằng URL FE mới. Giá trị mặc định trong `thfat-edu-fe/src/config/site.config.ts` vẫn là `https://thfat-edu.vercel.app`, nên nếu quên đặt, sitemap, robots và metadata sẽ trỏ về địa chỉ Vercel cũ.
+- Đặt `NEXT_PUBLIC_SITE_URL` (GitHub variable) đúng bằng URL FE mới. Giá trị mặc định trong `thfat-edu-fe/src/config/site.config.ts` là `https://thfat-edu.vn`, và CD báo lỗi nếu thiếu biến này.
 - Khi mua domain riêng: gắn custom domain cho FE Worker, rồi cập nhật `FRONTEND_URL` (BE), `NEXT_PUBLIC_SITE_URL` và Firebase Authorized domains.
 
 ---
