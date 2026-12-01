@@ -61,6 +61,7 @@ export const RegisterBodySchema = t.Object({
   fullName: t.String({ minLength: 1, maxLength: 255 }),
   email: t.String({ format: "email", maxLength: 255 }),
   password: t.String({ minLength: 6, maxLength: 128 }),
+  turnstileToken: t.Optional(t.String({ maxLength: 2048 })),
 });
 export type TRegisterBody = Static<typeof RegisterBodySchema>;
 

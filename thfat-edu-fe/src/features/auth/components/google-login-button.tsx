@@ -14,12 +14,18 @@ export type TGoogleLoginButtonProps = {
   onSuccess: (user: TAuthUser) => void;
   disabled?: boolean;
   onLoadingChange?: (isLoading: boolean) => void;
+  turnstileToken?: string | null;
+  isTurnstileBlocking?: boolean;
+  onAttemptFinished?: () => void;
 };
 
 export function GoogleLoginButton({
   onSuccess,
   disabled,
   onLoadingChange,
+  turnstileToken,
+  isTurnstileBlocking = false,
+  onAttemptFinished,
 }: TGoogleLoginButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { mutateAsync: loginMutation } = useLogin();
@@ -32,13 +38,14 @@ export function GoogleLoginButton({
     setIsLoading(true);
     try {
       const idToken = await loginWithGoogle();
-      const result = await loginMutation({ idToken });
+      const result = await loginMutation({ idToken, turnstileToken });
       toast.success("Đăng nhập thành công!");
       onSuccess(result.user);
     } catch (error) {
       toast.error((error as Error).message || "Đăng nhập với Google thất bại.");
     } finally {
       setIsLoading(false);
+      onAttemptFinished?.();
     }
   }
 
@@ -48,7 +55,7 @@ export function GoogleLoginButton({
       variant="outline"
       className="text-body-sm h-10 w-full gap-2.5 rounded-lg font-medium shadow-xs transition-all"
       onClick={handleGoogleLogin}
-      disabled={disabled || isLoading}
+      disabled={disabled || isLoading || isTurnstileBlocking}
     >
       {isLoading ? (
         <Loader2 className="text-muted-foreground size-4 animate-spin" />

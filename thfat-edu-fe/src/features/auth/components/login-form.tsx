@@ -26,9 +26,19 @@ export type TLoginFormProps = {
   onSuccess: (user: TAuthUser) => void;
   disabled?: boolean;
   onLoadingChange?: (isLoading: boolean) => void;
+  turnstileToken?: string | null;
+  isTurnstileBlocking?: boolean;
+  onAttemptFinished?: () => void;
 };
 
-export function LoginForm({ onSuccess, disabled, onLoadingChange }: TLoginFormProps) {
+export function LoginForm({
+  onSuccess,
+  disabled,
+  onLoadingChange,
+  turnstileToken,
+  isTurnstileBlocking = false,
+  onAttemptFinished,
+}: TLoginFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { mutateAsync: loginMutation, isPending: isMutating } = useLogin();
 
@@ -49,15 +59,24 @@ export function LoginForm({ onSuccess, disabled, onLoadingChange }: TLoginFormPr
 
   async function onSubmit(data: TLoginFormData) {
     setErrorMessage(null);
+
+    if (isTurnstileBlocking) {
+      setErrorMessage("Đang xác minh chống bot, vui lòng đợi vài giây rồi thử lại.");
+
+      return;
+    }
+
     try {
       const idToken = await loginWithEmail(data.email, data.password);
-      const result = await loginMutation({ idToken });
+      const result = await loginMutation({ idToken, turnstileToken });
       toast.success("Đăng nhập thành công!");
       onSuccess(result.user);
     } catch (error) {
       const msg = (error as Error).message || "Đăng nhập thất bại. Vui lòng kiểm tra lại.";
       setErrorMessage(msg);
       toast.error(msg);
+    } finally {
+      onAttemptFinished?.();
     }
   }
 
@@ -120,7 +139,7 @@ export function LoginForm({ onSuccess, disabled, onLoadingChange }: TLoginFormPr
         type="submit"
         size="lg"
         className="mt-2 w-full gap-2 font-semibold shadow-xs transition-all"
-        disabled={disabled || isLoading}
+        disabled={disabled || isLoading || isTurnstileBlocking}
       >
         {isLoading ? (
           <Loader2 className="size-4 animate-spin" />

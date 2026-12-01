@@ -46,6 +46,7 @@ export type TRegisterInput = {
   fullName: string;
   email: string;
   password: string;
+  turnstileToken?: string;
 };
 
 export type TRegisterResponse = {
