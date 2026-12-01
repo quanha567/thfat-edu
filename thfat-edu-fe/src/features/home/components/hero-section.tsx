@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export function HeroSection() {
   return (
-    <section className="from-surface-dark-mid via-surface-dark-high to-primary-700 relative overflow-hidden bg-gradient-to-b pt-24 pb-36 text-white sm:pt-28 md:pt-32 md:pb-44">
+    <section className="from-surface-dark-mid via-surface-dark-high to-primary-700 relative overflow-hidden bg-gradient-to-b pt-28 pb-16 text-white sm:pt-32 md:pt-36 md:pb-20 lg:min-h-[640px] lg:pb-24">
       {/* Integrated Hero Teacher/Student Visual (Seamless blend with Alpha Masking) */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         {/* The Visual Image with CSS Alpha Mask for zero-seam feathering */}
@@ -67,7 +67,7 @@ export function HeroSection() {
 
       {/* Main Content (Z-10 over the integrated background) */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:min-h-[440px] lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Heading, Badge, and CTAs */}
           <FadeInView duration={0.6} className="flex flex-col items-start space-y-6 lg:col-span-7">
             {/* Main Headline */}

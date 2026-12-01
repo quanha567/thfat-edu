@@ -1,13 +1,11 @@
 export { AboutPreviewSection } from "./about-preview-section";
-export { AnimatedCounter } from "./animated-counter";
 export { ArticlesPreviewSection } from "./articles-preview-section";
 export { CtaSection } from "./cta-section";
 export { ExamInfoSection } from "./exam-info-section";
 export { FeatureCard } from "./feature-card";
 export { FeaturesSection } from "./features-section";
 export { HeroSection } from "./hero-section";
+export { HeroWave } from "./hero-wave";
 export { LeaderboardPreviewSection } from "./leaderboard-preview-section";
 export { MetricCard } from "./metric-card";
-export { StatItem } from "./stat-item";
-export { StatsBar } from "./stats-bar";
 export { StudentRow } from "./student-row";

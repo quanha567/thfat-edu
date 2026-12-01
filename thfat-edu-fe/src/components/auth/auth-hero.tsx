@@ -1,5 +1,4 @@
 import { BrandLogo } from "@/components/brand";
-import { GraduationCap, Users } from "lucide-react";
 
 export function AuthHero() {
   return (
@@ -29,29 +28,6 @@ export function AuthHero() {
           Nền tảng thi thử trực tuyến mô phỏng sát đề thi V-SAT, hỗ trợ theo dõi tiến độ và chấm
           điểm tức thì.
         </p>
-      </div>
-
-      {/* Bottom Glassmorphic Stats */}
-      <div className="relative z-10 grid grid-cols-2 gap-4 pt-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 shadow-lg backdrop-blur-md">
-          <div className="bg-highlight/20 text-highlight flex size-11 shrink-0 items-center justify-center rounded-xl">
-            <GraduationCap className="size-6" />
-          </div>
-          <div>
-            <div className="text-h2 font-bold text-white">96.8%</div>
-            <div className="text-caption text-primary-200/90">Học viên đạt điểm 8 trở lên</div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 shadow-lg backdrop-blur-md">
-          <div className="bg-highlight/20 text-highlight flex size-11 shrink-0 items-center justify-center rounded-xl">
-            <Users className="size-6" />
-          </div>
-          <div>
-            <div className="text-h2 font-bold text-white">15.000+</div>
-            <div className="text-caption text-primary-200/90">Lượt làm bài thi thử</div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -9,23 +9,6 @@ export type TNavigationItem = {
   }>;
 };
 
-export type THomeStat = {
-  value: string;
-  label: string;
-  subLabel?: string;
-  iconName: "GraduationCap" | "Users" | "Trophy";
-  iconSrc?: string;
-  countUp?: {
-    end: number;
-    decimals?: number;
-    suffix?: string;
-    prefix?: string;
-    useDotSeparator?: boolean;
-    countdownFrom?: number;
-    finalText?: string;
-  };
-};
-
 export type TFeatureItem = {
   id: string;
   title: string;
@@ -50,45 +33,6 @@ export const HOME_NAV_LINKS: TNavigationItem[] = [
     label: "Tài nguyên",
     href: "/articles",
     isResourceDropdown: true,
-  },
-];
-
-export const HOME_STATS: THomeStat[] = [
-  {
-    value: "96.8%",
-    label: "Học viên đạt điểm",
-    subLabel: "8+ sau 3 tháng",
-    iconName: "GraduationCap",
-    iconSrc: "/images/home/stat-cap-3d.png",
-    countUp: {
-      end: 96.8,
-      decimals: 1,
-      suffix: "%",
-    },
-  },
-  {
-    value: "15.000+",
-    label: "Học sinh tin tưởng",
-    iconName: "Users",
-    iconSrc: "/images/home/stat-users-3d.png",
-    countUp: {
-      end: 15000,
-      decimals: 0,
-      suffix: "+",
-      useDotSeparator: true,
-    },
-  },
-  {
-    value: "Top đầu",
-    label: "Thí sinh đạt điểm cao",
-    iconName: "Trophy",
-    iconSrc: "/images/home/stat-trophy-3d.png",
-    countUp: {
-      end: 1,
-      prefix: "Top ",
-      countdownFrom: 50,
-      finalText: "Top đầu",
-    },
   },
 ];
 

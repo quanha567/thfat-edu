@@ -7,8 +7,8 @@ import {
   CtaSection,
   FeaturesSection,
   HeroSection,
+  HeroWave,
   LeaderboardPreviewSection,
-  StatsBar,
 } from "@/features/home/components";
 
 const homeSchemas = {
@@ -46,8 +46,8 @@ export default function HomePage() {
         {/* Hero Banner with Teacher Visual & Molecular Effects */}
         <HeroSection />
 
-        {/* Floating Metrics Bar with Giant Organic Wave Transition */}
-        <StatsBar />
+        {/* Organic wave transition into the page body */}
+        <HeroWave />
 
         {/* 4 Feature Highlights */}
         <FeaturesSection />
