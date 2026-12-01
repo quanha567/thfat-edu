@@ -3,6 +3,9 @@
   "name": "thfat",
   // Entry tùy chỉnh bọc OpenNext: chuyển /api/* sang BE qua service binding.
   "main": "cloudflare/worker.ts",
+
+  // Domain riêng (zone nằm trên Cloudflare). Cloudflare tự tạo bản ghi DNS và chứng chỉ SSL.
+  "routes": [{ "pattern": "thfat-edu.vn", "custom_domain": true }],
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 
