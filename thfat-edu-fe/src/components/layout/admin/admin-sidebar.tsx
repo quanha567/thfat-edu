@@ -41,7 +41,7 @@ export function AdminSidebar() {
               className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors group-data-[collapsible=icon]:p-0"
             >
               <Link href="/admin" className="flex items-center gap-3">
-                <div className="ring-primary-500/20 dark:ring-primary-400/30 relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-2xs ring-2">
+                <div className="ring-primary-500/20 relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-2xs ring-2">
                   <Image
                     src="/brand/logo-icon.png"
                     alt="ThFat Edu"

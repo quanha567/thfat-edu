@@ -2,174 +2,120 @@ import { describe, expect, it } from "bun:test";
 
 import { LeaderboardService } from "./leaderboard.service";
 
+function createMockDb(options: { rows: unknown[]; count: string }) {
+  const queries: string[] = [];
+
+  return {
+    queries,
+    db: {
+      execute: async (queryObj: unknown) => {
+        const sqlText = JSON.stringify(queryObj);
+        queries.push(sqlText);
+        if (sqlText.includes("COUNT(*)")) {
+          return [{ count: options.count }];
+        }
+
+        return options.rows;
+      },
+    },
+  };
+}
+
 describe("LeaderboardService", () => {
-  describe("getCutoffDate", () => {
-    const service = new LeaderboardService({} as never);
+  describe("getQuizLeaderboard", () => {
+    const row = {
+      rank: "1",
+      user_id: "user-1",
+      full_name: "Nguyen Van A",
+      avatar_url: null,
+      school_name: "THPT Chuyen",
+      total_score: "10.00",
+      total_duration_seconds: 600,
+    };
 
-    it("calculates date cutoff correctly for timeframes", () => {
-      const now = new Date("2026-11-16T12:00:00Z");
-
-      const weekCutoff = service.getCutoffDate("this_week", now);
-      expect(weekCutoff).toBeDefined();
-
-      const monthCutoff = service.getCutoffDate("this_month", now);
-      expect(monthCutoff).toBeDefined();
-
-      const allTimeCutoff = service.getCutoffDate("all_time", now);
-      expect(allTimeCutoff).toBeNull();
-    });
-
-    it("calculates this_week cutoff as Monday 00:00:00", () => {
-      // 2026-11-18 is Wednesday
-      const wednesday = new Date("2026-11-18T15:30:00.000Z");
-      const mondayCutoff = service.getCutoffDate("this_week", wednesday);
-
-      expect(mondayCutoff).not.toBeNull();
-      if (mondayCutoff) {
-        expect(mondayCutoff.getDay()).toBe(1); // Monday
-        expect(mondayCutoff.getHours()).toBe(0);
-        expect(mondayCutoff.getMinutes()).toBe(0);
-        expect(mondayCutoff.getSeconds()).toBe(0);
-      }
-    });
-
-    it("calculates this_week cutoff on Sunday as previous Monday", () => {
-      // 2026-11-22 is Sunday
-      const sunday = new Date("2026-11-22T20:00:00.000Z");
-      const mondayCutoff = service.getCutoffDate("this_week", sunday);
-
-      expect(mondayCutoff).not.toBeNull();
-      if (mondayCutoff) {
-        expect(mondayCutoff.getDay()).toBe(1); // Monday
-      }
-    });
-
-    it("calculates this_month cutoff as 1st of month 00:00:00", () => {
-      const date = new Date("2026-11-16T12:00:00.000Z");
-      const monthCutoff = service.getCutoffDate("this_month", date);
-
-      expect(monthCutoff).not.toBeNull();
-      if (monthCutoff) {
-        expect(monthCutoff.getDate()).toBe(1);
-        expect(monthCutoff.getMonth()).toBe(10); // November (0-indexed)
-        expect(monthCutoff.getFullYear()).toBe(2026);
-      }
-    });
-  });
-
-  describe("getGlobalLeaderboard", () => {
-    it("returns paginated leaderboard items and total count", async () => {
-      const mockRows = [
-        {
-          rank: "1",
-          user_id: "user-1",
-          full_name: "Nguyen Van A",
-          avatar_url: "https://avatar.test/1.png",
-          school_name: "THPT Chuyen",
-          total_score: "95.50",
-          total_exams: 5,
-          total_duration_seconds: 1200,
-        },
-      ];
-
-      const mockDb = {
-        execute: async (queryObj: unknown) => {
-          const sqlText = JSON.stringify(queryObj);
-          if (sqlText.includes("COUNT(*)")) {
-            return [{ count: "1" }];
-          }
-
-          return mockRows;
-        },
-      };
-
-      const service = new LeaderboardService(mockDb as never);
-      const res = await service.getGlobalLeaderboard({ page: 1, limit: 10 });
+    it("returns paginated quiz leaderboard items", async () => {
+      const { db } = createMockDb({ rows: [row], count: "1" });
+      const service = new LeaderboardService(db as never);
+      const res = await service.getQuizLeaderboard("quiz-uuid-1", { page: 1, limit: 10 });
 
       expect(res.total).toBe(1);
       expect(res.page).toBe(1);
       expect(res.limit).toBe(10);
-      expect(res.items.length).toBe(1);
       expect(res.items[0]?.rank).toBe(1);
-      expect(res.items[0]?.fullName).toBe("Nguyen Van A");
-      expect(res.items[0]?.totalScore).toBe(95.5);
-      expect(res.items[0]?.totalExams).toBe(5);
-      expect(res.items[0]?.totalDurationSeconds).toBe(1200);
+      expect(res.items[0]?.totalScore).toBe(10);
+      expect(res.items[0]?.totalDurationSeconds).toBe(600);
       expect(res.myRank).toBeNull();
     });
 
-    it("fetches myRank when currentUserId is provided", async () => {
-      const mockRows = [
-        {
-          rank: "2",
-          user_id: "my-user-id",
-          full_name: "Current User",
-          avatar_url: null,
-          school_name: null,
-          total_score: "80.00",
-          total_exams: 3,
-          total_duration_seconds: 900,
-        },
-      ];
+    it("fetches myRank only when currentUserId is provided", async () => {
+      const { db, queries } = createMockDb({ rows: [row], count: "1" });
+      const service = new LeaderboardService(db as never);
 
-      const mockDb = {
-        execute: async (queryObj: unknown) => {
-          const sqlText = JSON.stringify(queryObj);
-          if (sqlText.includes("COUNT(*)")) {
-            return [{ count: "2" }];
-          }
+      await service.getQuizLeaderboard("quiz-uuid-1", {});
+      expect(queries.length).toBe(2);
 
-          return mockRows;
-        },
-      };
+      const res = await service.getQuizLeaderboard("quiz-uuid-1", {}, "user-1");
+      expect(res.myRank?.userId).toBe("user-1");
+    });
 
-      const service = new LeaderboardService(mockDb as never);
-      const res = await service.getGlobalLeaderboard({ timeframe: "this_week" }, "my-user-id");
+    it("ranks students only, with a stable tie-break, over eligible quizzes", async () => {
+      const { db, queries } = createMockDb({ rows: [], count: "0" });
+      const service = new LeaderboardService(db as never);
+      await service.getQuizLeaderboard("quiz-uuid-1", {});
+      const sqlText = queries.join(" ");
 
-      expect(res.myRank).not.toBeNull();
-      expect(res.myRank?.userId).toBe("my-user-id");
-      expect(res.myRank?.rank).toBe(2);
-      expect(res.myRank?.totalScore).toBe(80);
+      expect(sqlText).toContain("ROW_NUMBER()");
+      expect(sqlText).toContain("u.role = 'student'");
+      expect(sqlText).toContain("deleted_at IS NULL");
+      expect(sqlText).toContain("'published', 'archived'");
+      expect(sqlText).toContain("total_answered > 0");
+      expect(sqlText).toContain("ba.submitted_at ASC");
+      expect(sqlText).not.toContain("DENSE_RANK");
+    });
+
+    it("clamps page size to 50", async () => {
+      const { db } = createMockDb({ rows: [], count: "0" });
+      const service = new LeaderboardService(db as never);
+      const res = await service.getQuizLeaderboard("quiz-uuid-1", { page: 0, limit: 999 });
+
+      expect(res.page).toBe(1);
+      expect(res.limit).toBe(50);
     });
   });
 
-  describe("getQuizLeaderboard", () => {
-    it("returns quiz leaderboard items", async () => {
-      const mockRows = [
-        {
-          rank: "1",
-          user_id: "user-1",
-          full_name: "Nguyen Van A",
-          avatar_url: null,
-          school_name: "THPT Chuyen",
-          total_score: "10.00",
-          total_exams: 1,
-          total_duration_seconds: 600,
-        },
-      ];
-
-      const mockDb = {
-        execute: async (queryObj: unknown) => {
-          const sqlText = JSON.stringify(queryObj);
-          if (sqlText.includes("COUNT(*)")) {
-            return [{ count: "1" }];
-          }
-
-          return mockRows;
-        },
-      };
-
-      const service = new LeaderboardService(mockDb as never);
-      const res = await service.getQuizLeaderboard(
-        "quiz-uuid-1",
-        { timeframe: "all_time", page: 1, limit: 20 },
-        "user-1",
-      );
+  describe("listQuizzes", () => {
+    it("maps quiz rows with participant counts", async () => {
+      const { db } = createMockDb({
+        rows: [{ id: "q1", code: "VSAT01", title: "Đề 1", participant_count: "12" }],
+        count: "1",
+      });
+      const service = new LeaderboardService(db as never);
+      const res = await service.listQuizzes({});
 
       expect(res.total).toBe(1);
-      expect(res.items[0]?.rank).toBe(1);
-      expect(res.items[0]?.totalScore).toBe(10);
-      expect(res.myRank?.userId).toBe("user-1");
+      expect(res.items).toEqual([
+        { id: "q1", code: "VSAT01", title: "Đề 1", participantCount: 12 },
+      ]);
+    });
+
+    it("only lists eligible quizzes with real participants", async () => {
+      const { db, queries } = createMockDb({ rows: [], count: "0" });
+      const service = new LeaderboardService(db as never);
+      await service.listQuizzes({});
+      const sqlText = queries.join(" ");
+
+      expect(sqlText).toContain("'published', 'archived'");
+      expect(sqlText).toContain("deleted_at IS NULL");
+      expect(sqlText).toContain("u.role = 'student'");
+      expect(sqlText).toContain("total_answered > 0");
+    });
+
+    it("orders newest first", async () => {
+      const { db, queries } = createMockDb({ rows: [], count: "0" });
+      const service = new LeaderboardService(db as never);
+      await service.listQuizzes({});
+
+      expect(queries.join(" ")).toContain("ORDER BY created_at DESC");
     });
   });
 });

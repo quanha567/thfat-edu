@@ -56,7 +56,7 @@ export function MatchingSlot({
             type="button"
             onClick={handleClear}
             title="Bỏ chọn"
-            className="rounded-md p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-md p-1"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -68,7 +68,7 @@ export function MatchingSlot({
       <button
         type="button"
         onClick={onOpenMobileDrawer}
-        className="hover:border-primary-400 hover:bg-primary-50/30 hover:text-primary-700 inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-600 shadow-2xs transition-all active:scale-95"
+        className="hover:border-primary-400 hover:bg-primary-50/30 hover:text-primary-700 border-border bg-card text-muted-foreground inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed px-2.5 text-xs font-medium shadow-2xs transition-all active:scale-95"
       >
         <span>Chọn</span>
         <ChevronDown className="h-3.5 w-3.5 opacity-60" />
@@ -96,7 +96,7 @@ export function MatchingSlot({
               type="button"
               onClick={handleClear}
               title="Bỏ chọn phương án"
-              className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-md p-1 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -104,7 +104,7 @@ export function MatchingSlot({
         ) : (
           <button
             type="button"
-            className="hover:border-primary-400 hover:bg-primary-50/30 hover:text-primary-700 inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-600 shadow-2xs transition-all"
+            className="hover:border-primary-400 hover:bg-primary-50/30 hover:text-primary-700 border-border bg-card text-muted-foreground inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed px-2.5 text-xs font-medium shadow-2xs transition-all"
           >
             <span>Chọn</span>
             <ChevronDown className="h-3.5 w-3.5 opacity-60" />
@@ -113,7 +113,7 @@ export function MatchingSlot({
       </PopoverTrigger>
 
       <PopoverContent align="start" className="max-h-72 w-80 overflow-y-auto p-2 sm:w-96">
-        <div className="mb-2 px-2 py-1 text-xs font-semibold text-neutral-500">
+        <div className="text-muted-foreground mb-2 px-2 py-1 text-xs font-semibold">
           Chọn phương án đối chiếu:
         </div>
 
@@ -131,12 +131,12 @@ export function MatchingSlot({
                 className={`flex w-full items-start gap-2.5 rounded-lg p-2 text-left text-xs transition-colors ${
                   isSelected
                     ? "bg-primary-50 text-primary-950 ring-primary-500 ring-1"
-                    : "text-neutral-800 hover:bg-neutral-100"
+                    : "text-foreground hover:bg-muted"
                 }`}
               >
                 <span
                   className={`text-xxs flex h-5 w-5 shrink-0 items-center justify-center rounded font-bold ${
-                    isSelected ? "bg-primary-600 text-white" : "bg-neutral-200 text-neutral-700"
+                    isSelected ? "bg-primary-600 text-white" : "bg-muted text-foreground"
                   }`}
                 >
                   {opt.letter}
@@ -153,11 +153,11 @@ export function MatchingSlot({
         </div>
 
         {selectedUpper && (
-          <div className="mt-2 border-t border-neutral-100 pt-2">
+          <div className="border-border/60 mt-2 border-t pt-2">
             <button
               type="button"
               onClick={() => handleSelect("")}
-              className="w-full rounded-md py-1.5 text-center text-xs text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800"
+              className="text-muted-foreground hover:bg-muted w-full rounded-md py-1.5 text-center text-xs transition-colors hover:text-neutral-800"
             >
               Bỏ chọn phương án
             </button>

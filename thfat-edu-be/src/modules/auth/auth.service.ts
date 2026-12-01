@@ -7,6 +7,8 @@ import { createModuleLogger, setRequestUserId } from "../../config/logger";
 import { type Database, db } from "../../db";
 import { sessions, studentProfiles, teacherProfiles, users } from "../../db/schema";
 import { ForbiddenError, UnauthorizedError } from "../../middlewares/error-handler";
+import { findCurrentClasses } from "../classes/classes.service";
+import { issueStudentCode } from "../users/student-code";
 import { SESSION_COOKIE_MAX_AGE } from "./auth.cookie";
 import { type TUpdateMeBody, type TUserResponse } from "./auth.model";
 
@@ -174,8 +176,16 @@ export class AuthService {
   private async buildUserResponse(user: typeof users.$inferSelect): Promise<TUserResponse> {
     let studentProfile = null;
     let teacherProfile = null;
+    let currentClass = null;
 
     if (user.role === "student") {
+      const currentClasses = await findCurrentClasses({
+        database: this.database,
+        userIds: [user.id],
+      });
+
+      currentClass = currentClasses.get(user.id) ?? null;
+
       const [profile] = await this.database
         .select()
         .from(studentProfiles)
@@ -217,6 +227,7 @@ export class AuthService {
       isActive: user.isActive,
       studentProfile,
       teacherProfile,
+      currentClass,
     };
   }
 
@@ -276,7 +287,6 @@ export class AuthService {
         await this.database
           .update(studentProfiles)
           .set({
-            ...(sp.studentCode !== undefined ? { studentCode: sp.studentCode } : {}),
             ...(sp.grade !== undefined ? { grade: sp.grade } : {}),
             ...(sp.schoolName !== undefined ? { schoolName: sp.schoolName } : {}),
             ...(sp.dateOfBirth !== undefined ? { dateOfBirth: sp.dateOfBirth } : {}),
@@ -287,7 +297,7 @@ export class AuthService {
       } else {
         await this.database.insert(studentProfiles).values({
           userId,
-          studentCode: sp.studentCode ?? null,
+          studentCode: await issueStudentCode(this.database),
           grade: sp.grade ?? null,
           schoolName: sp.schoolName ?? null,
           dateOfBirth: sp.dateOfBirth ?? null,

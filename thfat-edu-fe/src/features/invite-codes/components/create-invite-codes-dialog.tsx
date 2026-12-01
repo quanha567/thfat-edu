@@ -11,6 +11,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { formatAcademicYear } from "@/features/classes/constants";
+import { useClasses } from "@/features/classes/hooks/use-classes";
 import { type Nullable } from "@thfat-edu/shared";
 import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -29,9 +32,11 @@ export function CreateInviteCodesDialog({ isOpen, onClose }: TCreateInviteCodesD
   const [count, setCount] = useState("10");
   const [note, setNote] = useState("");
   const [expiresInDays, setExpiresInDays] = useState(String(DEFAULT_INVITE_CODE_EXPIRES_IN_DAYS));
+  const [classId, setClassId] = useState("");
   const [created, setCreated] = useState<Nullable<TInviteCode[]>>(null);
 
   const createMutation = useCreateInviteCodes();
+  const { data: classOptions } = useClasses({ status: "active", limit: 100 });
 
   const countValue = Number(count);
   const daysValue = Number(expiresInDays);
@@ -54,6 +59,7 @@ export function CreateInviteCodesDialog({ isOpen, onClose }: TCreateInviteCodesD
       count: countValue,
       note: note.trim() || null,
       expiresInDays: daysValue,
+      classId: classId || null,
     });
 
     setCreated(result.items);
@@ -116,6 +122,22 @@ export function CreateInviteCodesDialog({ isOpen, onClose }: TCreateInviteCodesD
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-class">Xếp vào lớp (tùy chọn)</Label>
+              <NativeSelect
+                id="invite-class"
+                className="w-full"
+                value={classId}
+                onChange={(e) => setClassId(e.target.value)}
+              >
+                <NativeSelectOption value="">Chưa xếp lớp</NativeSelectOption>
+                {classOptions?.items.map((item) => (
+                  <NativeSelectOption key={item.id} value={item.id}>
+                    {item.code} · {item.name} ({formatAcademicYear(item.academicYear)})
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleClose}>

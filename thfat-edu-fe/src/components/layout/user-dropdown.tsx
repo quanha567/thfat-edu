@@ -15,7 +15,15 @@ import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import type { TAuthUser, TUserRole } from "@/features/auth/types";
 import { cn } from "cn";
-import { ChevronDown, ChevronsUpDown, Home, LogOut, ShieldCheck, User } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronsUpDown,
+  Home,
+  LogOut,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -46,7 +54,7 @@ function renderRoleBadge(role: TUserRole): ReactNode {
     return (
       <Badge
         variant="outline"
-        className="border-primary-200/80 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-300 text-xxs font-semibold tracking-wide"
+        className="border-primary-200/80 bg-primary-50 text-primary-700 text-xxs font-semibold tracking-wide"
       >
         Quản trị viên
       </Badge>
@@ -57,7 +65,7 @@ function renderRoleBadge(role: TUserRole): ReactNode {
     return (
       <Badge
         variant="outline"
-        className="border-primary-200/80 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-300 text-xxs font-semibold tracking-wide"
+        className="border-primary-200/80 bg-primary-50 text-primary-700 text-xxs font-semibold tracking-wide"
       >
         Giáo viên
       </Badge>
@@ -67,7 +75,7 @@ function renderRoleBadge(role: TUserRole): ReactNode {
   return (
     <Badge
       variant="outline"
-      className="border-muted bg-muted text-muted-foreground dark:border-border text-xxs font-semibold tracking-wide dark:bg-neutral-800 dark:text-neutral-300"
+      className="border-muted bg-muted text-muted-foreground text-xxs font-semibold tracking-wide"
     >
       Học viên
     </Badge>
@@ -88,7 +96,7 @@ function renderTrigger(
           className,
         )}
       >
-        <div className="ring-primary-500/20 dark:ring-primary-400/30 relative flex size-8 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
+        <div className="ring-primary-500/20 relative flex size-8 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
           <BaseAvatar
             src={user.avatarUrl}
             name={user.fullName ?? undefined}
@@ -146,7 +154,7 @@ function renderTrigger(
         className,
       )}
     >
-      <div className="ring-primary-500/20 dark:ring-primary-400/30 relative flex size-7.5 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
+      <div className="ring-primary-500/20 relative flex size-7.5 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
         <BaseAvatar
           src={user.avatarUrl}
           name={user.fullName ?? undefined}
@@ -158,7 +166,7 @@ function renderTrigger(
         <span className="text-foreground text-xs leading-tight font-semibold">
           {user.fullName || "Admin"}
         </span>
-        <span className="text-primary-700 dark:text-primary-300 text-xxs leading-tight font-medium">
+        <span className="text-primary-700 text-xxs leading-tight font-medium">
           {getRoleLabel(user.role)}
         </span>
       </div>
@@ -195,7 +203,7 @@ export function UserDropdown({
       >
         <DropdownMenuLabel className="p-2 font-normal">
           <div className="flex items-center gap-3">
-            <div className="ring-primary-500/20 dark:ring-primary-400/30 relative flex size-9 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
+            <div className="ring-primary-500/20 relative flex size-9 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
               <BaseAvatar
                 src={user.avatarUrl}
                 name={user.fullName ?? undefined}
@@ -241,6 +249,15 @@ export function UserDropdown({
             <span>Thông tin cá nhân</span>
           </Link>
         </DropdownMenuItem>
+
+        {user.role !== "admin" && (
+          <DropdownMenuItem asChild className="cursor-pointer gap-2.5 px-2.5 py-2 text-sm">
+            <Link href="/schedule" className="flex w-full items-center gap-2.5">
+              <CalendarDays className="text-muted-foreground size-4" />
+              <span>Lịch học</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuSeparator className="my-1" />
 

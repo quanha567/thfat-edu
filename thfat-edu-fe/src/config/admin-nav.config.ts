@@ -1,6 +1,7 @@
 import {
   FileQuestion,
   FolderTree,
+  GraduationCap,
   LayoutDashboard,
   Newspaper,
   Settings,
@@ -70,6 +71,11 @@ export const ADMIN_NAV_GROUPS: TAdminNavGroup[] = [
         icon: Users,
       },
       {
+        title: "Lớp học",
+        href: "/admin/classes",
+        icon: GraduationCap,
+      },
+      {
         title: "Mã mời",
         href: "/admin/invite-codes",
         icon: Ticket,
@@ -91,6 +97,7 @@ export const ADMIN_ROUTE_LABELS: Record<string, string> = {
   "/admin/articles/create": "Tạo bài viết mới",
   "/admin/categories": "Chuyên mục",
   "/admin/users": "Người dùng",
+  "/admin/classes": "Lớp học",
   "/admin/invite-codes": "Mã mời",
   "/admin/settings": "Cấu hình",
 };

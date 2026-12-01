@@ -7,7 +7,6 @@ describe("profileSchema", () => {
     const result = profileSchema.safeParse({
       fullName: "Nguyễn Văn A",
       avatarUrl: "https://example.com/avatar.png",
-      studentCode: "HS001",
       grade: "12A1",
     });
 

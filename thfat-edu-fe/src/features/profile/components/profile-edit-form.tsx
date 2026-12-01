@@ -24,6 +24,7 @@ import { useForm } from "react-hook-form";
 
 import { useUpdateProfile } from "../hooks/use-update-profile";
 import { profileSchema, type TProfileFormValues } from "../schemas/profile.schema";
+import { ProfileFormSection } from "./profile-form-section";
 import { ProfileStudentFields } from "./profile-student-fields";
 import { ProfileTeacherFields } from "./profile-teacher-fields";
 
@@ -49,7 +50,6 @@ function buildDefaultValues(user: TAuthUser): TProfileFormValues {
     avatarUrl: user.avatarUrl ?? "",
     gender: user.gender ?? null,
     // Student
-    studentCode: user.studentProfile?.studentCode ?? null,
     grade: user.studentProfile?.grade ?? null,
     schoolName: user.studentProfile?.schoolName ?? null,
     dateOfBirth: formatInitialDateOfBirth(user.studentProfile?.dateOfBirth),
@@ -81,14 +81,13 @@ export function ProfileEditForm({ user }: TProfileEditFormProps) {
 
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            {/* Common fields */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <ProfileFormSection title="Thông tin chung">
               <FormField
                 control={form.control}
                 name="fullName"
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
+                  <FormItem>
                     <FormLabel>
                       Họ và tên <span className="text-destructive">*</span>
                     </FormLabel>
@@ -104,7 +103,7 @@ export function ProfileEditForm({ user }: TProfileEditFormProps) {
                 control={form.control}
                 name="gender"
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
+                  <FormItem>
                     <FormLabel>Giới tính</FormLabel>
                     <Select
                       value={field.value ?? "unspecified"}
@@ -128,13 +127,13 @@ export function ProfileEditForm({ user }: TProfileEditFormProps) {
                   </FormItem>
                 )}
               />
-            </div>
+            </ProfileFormSection>
 
             {/* Role-specific fields */}
             {user.role === "student" && <ProfileStudentFields />}
             {user.role === "teacher" && <ProfileTeacherFields />}
             {user.role === "admin" && (
-              <div className="bg-muted/50 rounded-lg p-3 text-sm text-neutral-500 dark:text-neutral-400">
+              <div className="bg-muted/50 rounded-lg p-3 text-sm text-neutral-500">
                 Vai trò Quản trị viên không yêu cầu bổ sung thông tin hồ sơ.
               </div>
             )}

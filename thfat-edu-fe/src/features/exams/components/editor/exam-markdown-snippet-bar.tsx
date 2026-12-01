@@ -1,60 +1,87 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { ImagePlus, Loader2 } from "lucide-react";
 
-import { MATH_SNIPPETS } from "../../constants/exam-editor.constants";
+import {
+  CHEM_SNIPPETS,
+  MATH_SNIPPETS,
+  type TMathSnippet,
+} from "../../constants/exam-editor.constants";
 
 export type TExamMarkdownSnippetBarProps = {
-  onInsertSnippet: (snippet: string) => void;
+  onInsertSnippet: (snippet: TMathSnippet) => void;
   onRequestImage?: () => void;
   isUploadingImage?: boolean;
+  className?: string;
 };
+
+const BUTTON_CLASS =
+  "bg-background text-foreground/80 hover:bg-primary/10 hover:text-primary border-border/60 inline-flex h-7 min-w-8 cursor-pointer items-center justify-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+
+type TSnippetGroupProps = {
+  label: string;
+  snippets: TMathSnippet[];
+  onInsert: (snippet: TMathSnippet) => void;
+};
+
+function SnippetGroup({ label, snippets, onInsert }: TSnippetGroupProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <span className="text-muted-foreground mr-0.5 text-xs font-medium">{label}</span>
+      {snippets.map((item) => (
+        <button
+          key={item.label}
+          type="button"
+          title={item.title}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            onInsert(item);
+          }}
+          className={BUTTON_CLASS}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function ExamMarkdownSnippetBar({
   onInsertSnippet,
   onRequestImage,
   isUploadingImage = false,
+  className,
 }: TExamMarkdownSnippetBarProps) {
   return (
-    <div className="border-border/30 bg-muted/25 flex flex-wrap items-center justify-between gap-1.5 border-b px-2.5 py-1">
-      <span className="text-muted-foreground text-xxs font-medium">Chèn tại con trỏ:</span>
+    <div
+      className={cn(
+        "border-border/40 bg-muted/30 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b px-3 py-2",
+        className,
+      )}
+    >
+      <SnippetGroup label="Hóa" snippets={CHEM_SNIPPETS} onInsert={onInsertSnippet} />
+      <SnippetGroup label="Toán" snippets={MATH_SNIPPETS} onInsert={onInsertSnippet} />
 
-      <div className="flex flex-wrap items-center gap-1">
-        {MATH_SNIPPETS.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onInsertSnippet(item.snippet);
-            }}
-            className="bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary text-xxs inline-flex h-5 cursor-pointer items-center justify-center rounded px-1.5 font-mono shadow-2xs transition-colors"
-            title={item.title}
-          >
-            {item.label}
-          </button>
-        ))}
-
-        {onRequestImage ? (
-          <button
-            type="button"
-            disabled={isUploadingImage}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onRequestImage();
-            }}
-            className="bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary text-xxs inline-flex h-5 cursor-pointer items-center justify-center gap-1 rounded px-1.5 shadow-2xs transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-            title="Chèn ảnh tại con trỏ (hoặc dán ảnh trực tiếp vào ô nhập)"
-          >
-            {isUploadingImage ? (
-              <Loader2 className="size-3 animate-spin" />
-            ) : (
-              <ImagePlus className="size-3" />
-            )}
-            Ảnh
-          </button>
-        ) : null}
-      </div>
+      {onRequestImage ? (
+        <button
+          type="button"
+          disabled={isUploadingImage}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            onRequestImage();
+          }}
+          className={cn(BUTTON_CLASS, "ml-auto")}
+          title="Chèn ảnh tại con trỏ (hoặc dán ảnh trực tiếp vào ô nhập)"
+        >
+          {isUploadingImage ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <ImagePlus className="size-4" />
+          )}
+          Ảnh
+        </button>
+      ) : null}
     </div>
   );
 }

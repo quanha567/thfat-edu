@@ -1,5 +1,7 @@
 export type TUserRole = "student" | "teacher" | "admin";
 
+export type TUserGender = "male" | "female" | "other";
+
 export type TUserRoleFilter = "all" | "student" | "teacher" | "admin";
 
 export type TUserStatusFilter = "all" | "active" | "inactive" | "deleted";
@@ -24,13 +26,20 @@ export type TTeacherProfile = {
   updatedAt: string;
 };
 
+export type TCurrentClass = {
+  id: string;
+  code: string;
+  name: string;
+  academicYear: number;
+};
+
 export type TUser = {
   id: string;
   firebaseUid: string | null;
   email: string;
   fullName: string;
   avatarUrl: string | null;
-  gender?: "male" | "female" | "other" | null;
+  gender?: TUserGender | null;
   role: TUserRole;
   isActive: boolean;
   createdAt: string;
@@ -38,6 +47,7 @@ export type TUser = {
   deletedAt: string | null;
   studentProfile: TStudentProfile | null;
   teacherProfile: TTeacherProfile | null;
+  currentClass?: TCurrentClass | null;
 };
 
 export type TUsersListResponse = {
@@ -58,7 +68,6 @@ export type TUserFilterParams = {
 };
 
 export type TStudentProfileInput = {
-  studentCode?: string | null;
   grade?: string | null;
   schoolName?: string | null;
   dateOfBirth?: string | null;
@@ -78,6 +87,7 @@ export type TCreateUserInput = {
   password: string;
   sendResetEmail?: boolean;
   avatarUrl?: string | null;
+  gender?: TUserGender | null;
   studentProfile?: TStudentProfileInput | null;
   teacherProfile?: TTeacherProfileInput | null;
 };
@@ -86,6 +96,7 @@ export type TUpdateUserInput = {
   fullName?: string;
   role?: TUserRole;
   avatarUrl?: string | null;
+  gender?: TUserGender | null;
   isActive?: boolean;
   studentProfile?: TStudentProfileInput | null;
   teacherProfile?: TTeacherProfileInput | null;

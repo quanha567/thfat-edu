@@ -89,7 +89,7 @@ export function ExamQuestionStrip({
           onClick={handleScrollLeft}
           disabled={!canScrollLeft}
           className={cn(
-            "h-8 w-8 min-w-8 rounded-lg shrink-0 border-neutral-200 bg-white text-neutral-700 shadow-2xs hover:bg-neutral-100 transition-opacity",
+            "h-8 w-8 min-w-8 rounded-lg shrink-0 border-border bg-card text-foreground shadow-2xs hover:bg-muted transition-opacity",
             !canScrollLeft && "opacity-30 cursor-not-allowed",
           )}
           title="Cuộn sang trái"
@@ -139,7 +139,7 @@ export function ExamQuestionStrip({
           onClick={handleScrollRight}
           disabled={!canScrollRight}
           className={cn(
-            "h-8 w-8 min-w-8 rounded-lg shrink-0 border-neutral-200 bg-white text-neutral-700 shadow-2xs hover:bg-neutral-100 transition-opacity",
+            "h-8 w-8 min-w-8 rounded-lg shrink-0 border-border bg-card text-foreground shadow-2xs hover:bg-muted transition-opacity",
             !canScrollRight && "opacity-30 cursor-not-allowed",
           )}
           title="Cuộn sang phải"

@@ -1,28 +1,4 @@
-import { type TTimeframe } from "../types/leaderboard.types";
-
-export const LEADERBOARD_TIMEFRAME_LABELS: Record<TTimeframe, string> = {
-  this_week: "Tuần này",
-  this_month: "Tháng này",
-  all_time: "Tất cả",
-};
-
-export const LEADERBOARD_ACHIEVEMENT_LABELS: Record<TTimeframe, Record<1 | 2 | 3, string>> = {
-  this_week: {
-    1: "Top 1 Tuần này",
-    2: "Top 2 Tuần này",
-    3: "Top 3 Tuần này",
-  },
-  this_month: {
-    1: "Top 1 Tháng này",
-    2: "Top 2 Tháng này",
-    3: "Top 3 Tháng này",
-  },
-  all_time: {
-    1: "Top 1 Toàn thời gian",
-    2: "Top 2 Toàn thời gian",
-    3: "Top 3 Toàn thời gian",
-  },
-};
+export const LEADERBOARD_PAGE_SIZE = 10;
 
 export const PODIUM_COLORS = {
   1: {

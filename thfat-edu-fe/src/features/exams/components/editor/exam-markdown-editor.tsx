@@ -14,7 +14,10 @@ import {
   useState,
 } from "react";
 
+import { type TMathSnippet } from "../../constants/exam-editor.constants";
 import { useExamImageUpload } from "../../hooks/use-exam-image-upload";
+import { applySnippet } from "../../utils/apply-snippet";
+import { ExamMarkdownInlinePreview } from "./exam-markdown-inline-preview";
 import { ExamMarkdownSnippetBar } from "./exam-markdown-snippet-bar";
 
 export type TExamMarkdownEditorProps = {
@@ -43,6 +46,7 @@ export function ExamMarkdownEditor({
   compact = false,
 }: TExamMarkdownEditorProps) {
   const [isEditing, setIsEditing] = useState(!value.trim());
+  const [hasFocus, setHasFocus] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const valueRef = useRef(value);
@@ -72,23 +76,20 @@ export function ExamMarkdownEditor({
     return () => input.removeEventListener("cancel", handleCancel);
   }, []);
 
-  const handleInsertSnippet = (snippet: string) => {
+  const handleInsertSnippet = (snippet: TMathSnippet) => {
     const textarea = textareaRef.current;
-    if (!textarea) {
-      onChange(value ? `${value} ${snippet}` : snippet);
+    const selection = {
+      start: textarea?.selectionStart ?? value.length,
+      end: textarea?.selectionEnd ?? value.length,
+    };
+    const result = applySnippet({ value, selection, snippet });
 
-      return;
-    }
-
-    const start = textarea.selectionStart ?? value.length;
-    const end = textarea.selectionEnd ?? value.length;
-    const nextValue = value.slice(0, start) + snippet + value.slice(end);
-    onChange(nextValue);
+    onChange(result.value);
 
     requestAnimationFrame(() => {
+      if (!textarea) return;
       textarea.focus();
-      const nextPos = start + snippet.length;
-      textarea.setSelectionRange(nextPos, nextPos);
+      textarea.setSelectionRange(result.caret.start, result.caret.end);
     });
   };
 
@@ -165,6 +166,9 @@ export function ExamMarkdownEditor({
   };
 
   const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
+      setHasFocus(false);
+    }
     if (!clickToEdit || !value.trim() || isPickingImageRef.current || isUploading) return;
     if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
       const cleaned = cleanMathBackslashes(value);
@@ -178,12 +182,8 @@ export function ExamMarkdownEditor({
   if (editorMode === "preview") {
     return (
       <div className={`space-y-1 ${className}`}>
-        {label ? (
-          <span className="text-muted-foreground text-xxs font-bold tracking-wider uppercase">
-            {label}
-          </span>
-        ) : null}
-        <div className="text-foreground text-xs leading-relaxed sm:text-sm">
+        {label ? <span className="text-foreground/80 text-sm font-semibold">{label}</span> : null}
+        <div className="text-foreground text-sm leading-relaxed">
           {value.trim() ? (
             <ChemRenderer content={value} />
           ) : (
@@ -203,7 +203,7 @@ export function ExamMarkdownEditor({
           type="button"
           onClick={handleStartEditing}
           className={cn(
-            "group/compact flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs sm:text-sm transition-colors hover:bg-muted/40",
+            "group/compact hover:bg-muted/40 flex min-h-10 w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm transition-colors",
             className,
           )}
           title="Nhấp để chỉnh sửa"
@@ -211,31 +211,43 @@ export function ExamMarkdownEditor({
           <div className="text-foreground leading-relaxed">
             <ChemRenderer content={value} />
           </div>
-          <Pencil className="text-muted-foreground/50 group-hover/compact:text-primary ml-2 size-3 shrink-0 opacity-0 transition-opacity group-hover/compact:opacity-100" />
+          <Pencil className="text-muted-foreground group-hover/compact:text-primary ml-2 size-4 shrink-0 opacity-0 transition-opacity group-hover/compact:opacity-100" />
         </button>
       );
     }
 
     return (
-      <div ref={containerRef} onBlur={handleBlur} className={cn("space-y-1", className)}>
-        <Textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              const cleaned = cleanMathBackslashes(value);
-              if (cleaned !== value) {
-                onChange(cleaned);
+      <div
+        ref={containerRef}
+        onFocus={() => setHasFocus(true)}
+        onBlur={handleBlur}
+        className={cn("space-y-1.5", className)}
+      >
+        <div className="border-border/60 focus-within:border-primary/60 focus-within:ring-primary/20 bg-background overflow-hidden rounded-md border transition-colors focus-within:ring-2">
+          {hasFocus ? (
+            <ExamMarkdownSnippetBar onInsertSnippet={handleInsertSnippet} className="py-1.5" />
+          ) : null}
+          <Textarea
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onPaste={handlePaste}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                const cleaned = cleanMathBackslashes(value);
+                if (cleaned !== value) {
+                  onChange(cleaned);
+                }
+                setIsEditing(false);
               }
-              setIsEditing(false);
-            }
-          }}
-          placeholder={placeholder}
-          rows={1}
-          className="border-border/60 bg-muted/20 text-foreground placeholder:text-muted-foreground/50 hover:bg-muted/30 focus-visible:border-primary/60 focus-visible:bg-background focus-visible:ring-primary/20 field-sizing-content min-h-[34px] w-full resize-none rounded-md border px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-1"
-        />
+            }}
+            placeholder={placeholder}
+            rows={1}
+            className="placeholder:text-muted-foreground/60 field-sizing-content min-h-10 w-full resize-none rounded-none border-0 bg-transparent px-3 py-2 text-sm focus-visible:ring-0"
+          />
+        </div>
+        <ExamMarkdownInlinePreview value={value} />
         {error ? <p className="text-destructive text-xs font-medium">{error}</p> : null}
       </div>
     );
@@ -264,11 +276,9 @@ export function ExamMarkdownEditor({
       />
 
       {(label || showRenderedView) && (
-        <div className="border-border/35 flex items-center justify-between border-b px-3 py-1.5 text-xs">
+        <div className="border-border/35 flex items-center justify-between border-b px-3 py-2">
           {label ? (
-            <span className="text-muted-foreground text-xxs font-bold tracking-wider uppercase">
-              {label}
-            </span>
+            <span className="text-foreground/80 text-sm font-semibold">{label}</span>
           ) : (
             <div />
           )}
@@ -277,10 +287,10 @@ export function ExamMarkdownEditor({
             <button
               type="button"
               onClick={handleStartEditing}
-              className="text-primary hover:text-primary/80 text-xxs flex cursor-pointer items-center gap-1 font-semibold transition-colors"
+              className="text-primary hover:text-primary/80 flex cursor-pointer items-center gap-1.5 text-xs font-semibold transition-colors"
             >
-              <Pencil className="size-3" />
-              <span>Nhấp để sửa</span>
+              <Pencil className="size-3.5" />
+              <span>Sửa</span>
             </button>
           ) : null}
         </div>
@@ -290,7 +300,7 @@ export function ExamMarkdownEditor({
         <button
           type="button"
           onClick={handleStartEditing}
-          className="text-foreground w-full cursor-pointer p-3 text-left text-xs leading-relaxed sm:text-sm"
+          className="text-foreground w-full cursor-pointer p-3 text-left text-sm leading-relaxed"
           title="Nhấp để chỉnh sửa nội dung"
         >
           <ChemRenderer content={value} />
@@ -310,17 +320,19 @@ export function ExamMarkdownEditor({
             onPaste={handlePaste}
             placeholder={placeholder}
             rows={rows}
-            className={`placeholder:text-muted-foreground/60 field-sizing-content min-h-[64px] resize-none border-0 bg-transparent p-2.5 text-xs font-medium focus-visible:ring-0 sm:text-sm ${
+            className={`placeholder:text-muted-foreground/60 field-sizing-content min-h-20 resize-none border-0 bg-transparent px-3 py-2.5 text-sm focus-visible:ring-0 ${
               error ? "border-destructive focus-visible:ring-destructive" : ""
             }`}
           />
 
+          <ExamMarkdownInlinePreview value={value} className="mx-3 mb-3" />
+
           {clickToEdit && value.trim() ? (
-            <div className="border-border/30 bg-muted/15 flex items-center justify-end border-t px-2 py-1">
+            <div className="border-border/30 bg-muted/15 flex items-center justify-end border-t px-2 py-1.5">
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
+                size="sm"
                 onClick={() => {
                   const cleaned = cleanMathBackslashes(value);
                   if (cleaned !== value) {
@@ -328,10 +340,10 @@ export function ExamMarkdownEditor({
                   }
                   setIsEditing(false);
                 }}
-                className="text-muted-foreground hover:text-foreground text-xxs h-6 gap-1 px-2 font-semibold"
+                className="text-muted-foreground hover:text-foreground gap-1.5 text-xs font-semibold"
               >
-                <Check className="text-success-600 dark:text-success-400 size-3" />
-                Xong (Xem trước)
+                <Check className="text-success-600 size-4" />
+                Xong
               </Button>
             </div>
           ) : null}

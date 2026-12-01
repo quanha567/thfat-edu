@@ -47,7 +47,7 @@ export function QuestionEditorCardHeader({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 onClick={onToggleCollapse}
                 className="text-muted-foreground hover:text-foreground"
                 aria-label={isCollapsed ? "Mở rộng câu hỏi" : "Thu gọn câu hỏi"}
@@ -60,7 +60,7 @@ export function QuestionEditorCardHeader({
               </Button>
             )}
 
-            <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/15 border px-2.5 py-0.5 text-xs font-bold transition-colors">
+            <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/15 border px-3 py-1 text-sm font-bold transition-colors">
               {customBadge || `Câu ${questionNumber}`}
             </Badge>
           </div>
@@ -72,15 +72,15 @@ export function QuestionEditorCardHeader({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="xs"
+                    size="sm"
                     onClick={onAutoSolve}
                     disabled={isSolving}
-                    className="text-primary hover:bg-primary/10 hover:text-primary h-7 px-2 text-xs font-semibold"
+                    className="text-primary hover:bg-primary/10 hover:text-primary gap-1.5 text-sm font-semibold"
                   >
                     {isSolving ? (
-                      <Loader2 className="mr-1 size-3.5 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" />
                     ) : (
-                      <Sparkles className="mr-1 size-3.5" />
+                      <Sparkles className="size-4" />
                     )}
                     {isSolving ? "Đang giải..." : "AI Giải câu này"}
                   </Button>
@@ -89,21 +89,21 @@ export function QuestionEditorCardHeader({
               </Tooltip>
             )}
 
-            <div className="bg-border/60 mx-0.5 h-3.5 w-px" />
+            <div className="bg-border/60 mx-1 h-5 w-px" />
 
-            <div className="flex items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 hover:opacity-100">
+            <div className="flex items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon-sm"
                     onClick={onMoveUp}
                     disabled={!canMoveUp}
                     aria-label="Di chuyển lên"
                     className="text-muted-foreground hover:text-foreground"
                   >
-                    <ArrowUp className="size-3.5" />
+                    <ArrowUp className="size-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top">Di chuyển lên</TooltipContent>
@@ -114,13 +114,13 @@ export function QuestionEditorCardHeader({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon-sm"
                     onClick={onMoveDown}
                     disabled={!canMoveDown}
                     aria-label="Di chuyển xuống"
                     className="text-muted-foreground hover:text-foreground"
                   >
-                    <ArrowDown className="size-3.5" />
+                    <ArrowDown className="size-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top">Di chuyển xuống</TooltipContent>
@@ -131,12 +131,12 @@ export function QuestionEditorCardHeader({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon-sm"
                     onClick={onDuplicate}
                     aria-label="Nhân bản câu hỏi"
                     className="text-muted-foreground hover:text-foreground"
                   >
-                    <Copy className="size-3.5" />
+                    <Copy className="size-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top">Nhân bản câu hỏi</TooltipContent>

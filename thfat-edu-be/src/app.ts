@@ -10,6 +10,7 @@ import { analyticsRoutes } from "./modules/analytics";
 import { articlesRoutes } from "./modules/articles";
 import { attemptsRoutes } from "./modules/attempts";
 import { authRoutes } from "./modules/auth";
+import { classesRoutes, classScheduleRoutes, scheduleRoutes } from "./modules/classes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { inviteCodesRoutes, registerRoutes } from "./modules/invite-codes";
 import { leaderboardRoutes } from "./modules/leaderboard";
@@ -38,6 +39,9 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
     .use(quizzesRoutes)
     .use(attemptsRoutes)
     .use(usersRoutes)
+    .use(classesRoutes)
+    .use(classScheduleRoutes)
+    .use(scheduleRoutes)
     .use(inviteCodesRoutes)
     .use(registerRoutes)
     .use(settingsRoutes)
@@ -53,6 +57,9 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
         .use(quizzesRoutes)
         .use(attemptsRoutes)
         .use(usersRoutes)
+        .use(classesRoutes)
+        .use(classScheduleRoutes)
+        .use(scheduleRoutes)
         .use(inviteCodesRoutes)
         .use(registerRoutes)
         .use(settingsRoutes)

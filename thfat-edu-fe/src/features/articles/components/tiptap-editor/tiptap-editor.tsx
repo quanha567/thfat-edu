@@ -37,7 +37,7 @@ export function TiptapEditor({
       TiptapLink.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: "text-primary-600 dark:text-primary-400 underline underline-offset-2",
+          class: "text-primary-600 underline underline-offset-2",
         },
       }),
       TiptapImage.configure({
@@ -51,7 +51,7 @@ export function TiptapEditor({
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm sm:prose-base dark:prose-invert max-w-none min-h-[360px] p-4 sm:p-6 focus:outline-none focus-visible:outline-none",
+          "prose prose-sm sm:prose-base max-w-none min-h-[360px] p-4 sm:p-6 focus:outline-none focus-visible:outline-none",
       },
     },
     onUpdate: ({ editor: activeEditor }) => {

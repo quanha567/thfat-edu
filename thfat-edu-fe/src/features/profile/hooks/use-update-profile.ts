@@ -19,7 +19,6 @@ function buildPayload(values: TProfileFormValues, role: TAuthUser["role"]) {
     return {
       ...base,
       studentProfile: {
-        studentCode: values.studentCode ?? null,
         grade: values.grade ?? null,
         schoolName: values.schoolName ?? null,
         dateOfBirth: values.dateOfBirth ?? null,
@@ -79,7 +78,10 @@ export function useUpdateProfile() {
             gender: payload.gender !== undefined ? payload.gender : old.gender,
             studentProfile:
               "studentProfile" in payload && payload.studentProfile
-                ? { ...old.studentProfile, ...payload.studentProfile }
+                ? {
+                    ...payload.studentProfile,
+                    studentCode: old.studentProfile?.studentCode ?? null,
+                  }
                 : old.studentProfile,
             teacherProfile:
               "teacherProfile" in payload && payload.teacherProfile

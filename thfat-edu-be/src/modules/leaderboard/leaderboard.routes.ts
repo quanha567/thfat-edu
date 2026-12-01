@@ -2,22 +2,22 @@ import { Elysia, t } from "elysia";
 
 import { db } from "../../db";
 import { optionalAuth } from "../auth/auth.guard";
-import { leaderboardQuerySchema } from "./leaderboard.model";
+import { leaderboardQuerySchema, leaderboardQuizzesQuerySchema } from "./leaderboard.model";
 import { LeaderboardService } from "./leaderboard.service";
 
 export const leaderboardRoutes = new Elysia({ prefix: "/leaderboard" })
   .decorate("leaderboardService", new LeaderboardService(db))
   .use(optionalAuth())
   .get(
-    "/",
-    async ({ leaderboardService, query, currentUser }) => {
-      return leaderboardService.getGlobalLeaderboard(query, currentUser?.id);
+    "/quizzes",
+    async ({ leaderboardService, query }) => {
+      return leaderboardService.listQuizzes(query);
     },
     {
-      query: leaderboardQuerySchema,
+      query: leaderboardQuizzesQuerySchema,
       detail: {
         tags: ["Leaderboard"],
-        summary: "Get global leaderboard rankings",
+        summary: "List quizzes that have a leaderboard",
       },
     },
   )

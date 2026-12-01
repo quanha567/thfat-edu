@@ -18,6 +18,7 @@ export const CreateInviteCodesBodySchema = t.Object({
   count: t.Integer({ minimum: 1, maximum: MAX_BATCH_SIZE }),
   note: t.Optional(t.Nullable(t.String({ maxLength: 255 }))),
   expiresInDays: t.Optional(t.Integer({ minimum: 1, maximum: 365 })),
+  classId: t.Optional(t.Nullable(t.String({ format: "uuid" }))),
 });
 export type TCreateInviteCodesBody = Static<typeof CreateInviteCodesBodySchema>;
 
@@ -39,6 +40,8 @@ export const InviteCodeResponseSchema = t.Object({
   usedByUserId: t.Nullable(t.String()),
   usedByEmail: t.Nullable(t.String()),
   usedByName: t.Nullable(t.String()),
+  classId: t.Nullable(t.String()),
+  classCode: t.Nullable(t.String()),
   createdAt: t.String(),
 });
 export type TInviteCodeResponse = Static<typeof InviteCodeResponseSchema>;

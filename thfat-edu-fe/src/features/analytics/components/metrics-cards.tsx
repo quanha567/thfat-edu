@@ -118,9 +118,7 @@ export function MetricsCards({ kpi }: TMetricsCardsProps) {
                 ) : (
                   <span
                     className={`inline-flex items-center gap-0.5 font-medium ${
-                      isPositive
-                        ? "text-success-600 dark:text-success-400"
-                        : "text-error-600 dark:text-error-400"
+                      isPositive ? "text-success-600 " : "text-error-600 "
                     }`}
                   >
                     {isPositive ? (

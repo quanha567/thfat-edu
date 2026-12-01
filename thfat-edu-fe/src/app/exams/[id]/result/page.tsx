@@ -11,7 +11,7 @@ export default function ExamResultPage({ params }: { params: Promise<{ id: strin
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-neutral-50">
+        <div className="bg-muted/50 flex min-h-screen items-center justify-center">
           <Spinner className="text-primary-600 h-8 w-8" />
         </div>
       }

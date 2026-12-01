@@ -1,5 +1,7 @@
 import { type Static, t } from "elysia";
 
+import { CurrentClassSchema } from "../classes/classes.model";
+
 export const UserRoleSchema = t.Union([
   t.Literal("student"),
   t.Literal("teacher"),
@@ -33,8 +35,8 @@ export const UserStatusFilterSchema = t.Union([
 ]);
 export type TUserStatusFilter = Static<typeof UserStatusFilterSchema>;
 
+/** Student Code do hệ thống cấp, không nhận từ client. */
 export const StudentProfileInputSchema = t.Object({
-  studentCode: t.Optional(t.Nullable(t.String())),
   grade: t.Optional(t.Nullable(t.String())),
   schoolName: t.Optional(t.Nullable(t.String())),
   dateOfBirth: t.Optional(t.Nullable(t.String())),
@@ -85,6 +87,7 @@ export const UserDetailResponseSchema = t.Object({
   deletedAt: t.Nullable(t.String()),
   studentProfile: t.Nullable(StudentProfileResponseSchema),
   teacherProfile: t.Nullable(TeacherProfileResponseSchema),
+  currentClass: t.Optional(t.Nullable(CurrentClassSchema)),
 });
 export type TUserDetailResponse = Static<typeof UserDetailResponseSchema>;
 

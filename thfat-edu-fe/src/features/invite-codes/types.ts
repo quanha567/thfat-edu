@@ -15,6 +15,8 @@ export type TInviteCode = {
   usedByUserId: Nullable<string>;
   usedByEmail: Nullable<string>;
   usedByName: Nullable<string>;
+  classId: Nullable<string>;
+  classCode: Nullable<string>;
   createdAt: string;
 };
 
@@ -35,6 +37,7 @@ export type TCreateInviteCodesInput = {
   count: number;
   note?: Nullable<string>;
   expiresInDays?: number;
+  classId?: Nullable<string>;
 };
 
 export type TCreateInviteCodesResponse = {

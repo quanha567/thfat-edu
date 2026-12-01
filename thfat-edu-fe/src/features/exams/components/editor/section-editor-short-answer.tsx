@@ -57,7 +57,10 @@ export function SectionEditorShortAnswer({
   const handleContextChange = (val: string) =>
     onUpdateQuestion({ ...question, contextContent: val });
   const handleSubItemChange = (patch: Partial<TQuizSubItem>) => {
-    onUpdateQuestion({ ...question, subItems: [{ ...primarySubItem, ...patch }] });
+    onUpdateQuestion({
+      ...question,
+      subItems: [{ ...primarySubItem, ...patch }],
+    });
   };
   const handleAcceptableAnswersChange = (raw: string) => {
     handleSubItemChange({
@@ -118,17 +121,17 @@ export function SectionEditorShortAnswer({
 
           <div className="border-border/40 space-y-2 border-t pt-2">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-foreground text-xs font-semibold">
+              <span className="text-foreground text-sm font-semibold">
                 Thiết lập đáp án & Lời giải:
               </span>
-              <span className="text-muted-foreground text-xxs font-medium">1 ô trả lời</span>
+              <span className="text-muted-foreground text-xs font-medium">1 ô trả lời</span>
             </div>
 
             {editorMode === "preview" ? (
               <div className="border-border/40 bg-muted/10 space-y-2 rounded-lg border p-2.5 text-xs sm:px-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-muted-foreground font-semibold">Đáp án đúng:</span>
-                  <Badge className="border-success-500/30 bg-success-500/15 text-success-700 dark:text-success-400 border font-mono text-xs font-bold">
+                  <Badge className="border-success-500/30 bg-success-500/15 text-success-700 border font-mono text-xs font-bold">
                     {primarySubItem.correctAnswer ? (
                       <ChemRenderer
                         content={primarySubItem.correctAnswer}
@@ -156,7 +159,7 @@ export function SectionEditorShortAnswer({
               <div className="border-border/40 bg-muted/10 hover:border-border hover:bg-muted/15 space-y-2.5 rounded-lg border p-2.5 transition-all sm:px-3">
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <span className="text-foreground text-xs font-semibold">
+                    <span className="text-foreground text-sm font-semibold">
                       Đáp án chuẩn chính xác <span className="text-destructive">*</span>
                     </span>
                     <Input
@@ -164,12 +167,12 @@ export function SectionEditorShortAnswer({
                       value={primarySubItem.correctAnswer ?? ""}
                       onChange={(e) => handleSubItemChange({ correctAnswer: e.target.value })}
                       placeholder="Ví dụ: 0.25 hoặc CO2"
-                      className="border-border/60 bg-background text-success-700 focus-visible:border-success-500/60 focus-visible:ring-success-500/20 dark:text-success-400 h-8 font-mono text-xs font-bold"
+                      className="border-border/60 bg-background text-success-700 focus-visible:border-success-500/60 focus-visible:ring-success-500/20 h-8 font-mono text-xs font-bold"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-foreground text-xs font-semibold">
+                    <span className="text-foreground text-sm font-semibold">
                       Đáp án chấp nhận tương đương
                     </span>
                     <Input

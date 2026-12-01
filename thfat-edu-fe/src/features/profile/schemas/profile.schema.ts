@@ -10,7 +10,6 @@ export const profileSchema = z.object({
     .transform((v) => v || null),
   gender: z.enum(["male", "female", "other"]).nullable().optional(),
   // Student profile fields
-  studentCode: z.string().nullable().optional(),
   grade: z.string().nullable().optional(),
   schoolName: z.string().nullable().optional(),
   dateOfBirth: z.string().nullable().optional(),

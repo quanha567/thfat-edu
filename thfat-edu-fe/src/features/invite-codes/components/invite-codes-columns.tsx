@@ -46,6 +46,16 @@ export function createInviteCodeColumns({
         ),
     },
     {
+      accessorKey: "classCode",
+      header: "Lớp học",
+      cell: ({ row }) =>
+        row.original.classCode ? (
+          <span className="text-foreground font-mono text-xs">{row.original.classCode}</span>
+        ) : (
+          <span className="text-muted-foreground text-xs italic">Chưa xếp lớp</span>
+        ),
+    },
+    {
       accessorKey: "status",
       header: "Trạng thái",
       cell: ({ row }) => <InviteCodeStatusBadge status={row.original.status} />,

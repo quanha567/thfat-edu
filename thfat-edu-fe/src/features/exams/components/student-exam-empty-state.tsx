@@ -15,16 +15,16 @@ export function StudentExamEmptyState({
 }: TStudentExamEmptyStateProps) {
   if (hasActiveFilter) {
     return (
-      <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-white/70 p-8 text-center backdrop-blur-sm sm:p-12 dark:border-neutral-800 dark:bg-neutral-900/50">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500 shadow-inner dark:bg-neutral-800 dark:text-neutral-400">
+      <div className="border-border bg-card/70 flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center backdrop-blur-sm sm:p-12">
+        <div className="bg-muted text-muted-foreground flex h-16 w-16 items-center justify-center rounded-2xl shadow-inner">
           <SearchX className="h-8 w-8" />
         </div>
 
-        <h3 className="mt-5 text-lg font-bold text-neutral-800 sm:text-xl dark:text-neutral-100">
+        <h3 className="text-foreground mt-5 text-lg font-bold sm:text-xl">
           Không tìm thấy đề thi phù hợp
         </h3>
 
-        <p className="mt-2 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-muted-foreground mt-2 max-w-md text-sm">
           Không có đề thi nào khớp với từ khóa tìm kiếm hoặc trạng thái bạn đã chọn. Hãy thử điều
           chỉnh lại bộ lọc.
         </p>
@@ -35,7 +35,7 @@ export function StudentExamEmptyState({
             variant="outline"
             size="sm"
             onClick={onResetFilters}
-            className="mt-6 gap-2 rounded-xl border-neutral-300 font-semibold shadow-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className="border-border hover:bg-muted mt-6 gap-2 rounded-xl font-semibold shadow-xs"
           >
             <RotateCcw className="h-4 w-4" />
             Xóa bộ lọc &amp; Xem tất cả
@@ -46,12 +46,12 @@ export function StudentExamEmptyState({
   }
 
   return (
-    <div className="border-primary-200/80 from-primary-50/40 to-primary-50/20 dark:border-primary-900/40 dark:from-primary-950/20 dark:to-primary-950/10 relative flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-gradient-to-b via-white p-8 text-center shadow-xs sm:p-14 dark:via-neutral-900/60">
+    <div className="border-primary-200/80 from-primary-50/40 to-primary-50/20 relative flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-gradient-to-b via-white p-8 text-center shadow-xs sm:p-14">
       {/* Decorative background blur glow */}
       <div className="bg-primary-400/10 pointer-events-none absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full blur-3xl" />
 
       {/* Modern Badge Icon */}
-      <div className="border-primary-200 text-primary-600 shadow-primary-500/10 dark:border-primary-800 dark:text-primary-400 relative flex h-20 w-20 items-center justify-center rounded-3xl border bg-white shadow-lg dark:bg-neutral-800">
+      <div className="border-primary-200 text-primary-600 shadow-primary-500/10 bg-card relative flex h-20 w-20 items-center justify-center rounded-3xl border shadow-lg">
         <FlaskConical className="h-10 w-10 animate-pulse duration-1000" />
         <span className="absolute -top-1 -right-1 flex h-4 w-4">
           <span className="bg-primary-400 absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" />
@@ -59,11 +59,11 @@ export function StudentExamEmptyState({
         </span>
       </div>
 
-      <h3 className="mt-6 text-xl font-extrabold tracking-tight text-neutral-900 sm:text-2xl dark:text-neutral-50">
+      <h3 className="text-foreground mt-6 text-xl font-extrabold tracking-tight sm:text-2xl">
         Phòng thi đang chuẩn bị đề mới
       </h3>
 
-      <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-400">
+      <p className="text-muted-foreground mt-2.5 max-w-lg text-sm leading-relaxed sm:text-base">
         Thầy cô đang hoàn thiện các bộ đề thi thử Hóa học mới nhất chuẩn ma trận đề thi tốt nghiệp
         THPT. Trong thời gian này, bạn có thể củng cố kiến thức hoặc xem bảng xếp hạng.
       </p>
@@ -80,7 +80,7 @@ export function StudentExamEmptyState({
         <Button asChild variant="outline" className="gap-2 rounded-xl">
           <Link href="/leaderboard">
             <Trophy className="text-gold-500 h-4 w-4" />
-            Xem Bảng xếp hạng
+            Xem Bảng vinh danh
           </Link>
         </Button>
       </div>

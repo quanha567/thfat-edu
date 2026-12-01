@@ -56,10 +56,10 @@ export function ExamResultSummary({ result }: TExamResultSummaryProps) {
             </div>
 
             <div className="text-center @3xl:text-right">
-              <p className="text-sm font-bold tracking-wide text-neutral-900 uppercase">
+              <p className="text-foreground text-sm font-bold tracking-wide uppercase">
                 Hệ thống giáo dục ThFat Edu
               </p>
-              <p className="text-xs text-neutral-600 italic">Ban Khảo Thí</p>
+              <p className="text-muted-foreground text-xs italic">Ban Khảo Thí</p>
             </div>
           </div>
 
@@ -95,19 +95,21 @@ export function ExamResultSummary({ result }: TExamResultSummaryProps) {
                 title={cert.certCode}
               />
               <div>
-                <p className="text-sm whitespace-nowrap text-neutral-800">
+                <p className="text-foreground text-sm whitespace-nowrap">
                   <span className="font-mono font-bold">{cert.certCode}</span>
                 </p>
-                <p className="text-xs whitespace-nowrap text-neutral-600">Mã xác thực điện tử</p>
+                <p className="text-muted-foreground text-xs whitespace-nowrap">
+                  Mã xác thực điện tử
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 @3xl:mr-[5%]">
               <div className="text-right">
-                <p className="text-sm font-bold whitespace-nowrap text-neutral-900">
+                <p className="text-foreground text-sm font-bold whitespace-nowrap">
                   Xác nhận bởi ThFat Edu
                 </p>
-                <p className="text-xs whitespace-nowrap text-neutral-600">
+                <p className="text-muted-foreground text-xs whitespace-nowrap">
                   Kết quả đã được ghi nhận trên hệ thống
                 </p>
               </div>
@@ -135,7 +137,7 @@ export function ExamResultSummary({ result }: TExamResultSummaryProps) {
         </Button>
       </div>
 
-      <p className="mt-3 text-xs text-neutral-500 print:hidden">
+      <p className="text-muted-foreground mt-3 text-xs print:hidden">
         Chọn “Lưu dưới dạng PDF” trong hộp thoại in để lưu phiếu chứng nhận.
       </p>
     </div>

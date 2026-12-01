@@ -108,7 +108,7 @@ export function ExamEditorSidebarPreviewTab({
           variant="ghost"
           size="xs"
           onClick={onSwitchToIndex}
-          className="text-muted-foreground hover:text-foreground h-7 gap-1 rounded-md px-2 text-xs font-medium transition-colors hover:bg-neutral-200/50 dark:hover:bg-neutral-800"
+          className="text-muted-foreground hover:text-foreground h-7 gap-1 rounded-md px-2 text-xs font-medium transition-colors hover:bg-neutral-200/50"
         >
           <ArrowLeft className="size-3.5" />
           Về mục lục

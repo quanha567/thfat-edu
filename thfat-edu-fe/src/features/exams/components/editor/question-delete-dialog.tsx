@@ -29,11 +29,11 @@ export function QuestionDeleteDialog({ questionNumber, onDelete }: TQuestionDele
             <Button
               type="button"
               variant="ghost"
-              size="icon-xs"
+              size="icon-sm"
               className="text-destructive hover:bg-destructive/10"
               aria-label="Xóa câu hỏi"
             >
-              <Trash2 className="size-3.5" />
+              <Trash2 className="size-4" />
             </Button>
           </AlertDialogTrigger>
         </TooltipTrigger>

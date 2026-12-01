@@ -33,14 +33,14 @@ export function GroupMcqOptions({
             className={`flex items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition-all ${
               isSelected
                 ? "border-primary-600 bg-primary-50/80 text-primary-950 ring-primary-600/30 font-semibold ring-2"
-                : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50"
+                : "border-border bg-card text-foreground hover:border-border hover:bg-muted"
             }`}
           >
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                 isSelected
                   ? "bg-primary-700 text-white"
-                  : "border border-neutral-300 bg-neutral-100 text-neutral-700"
+                  : "border-border bg-muted text-foreground border"
               }`}
             >
               {letter}
