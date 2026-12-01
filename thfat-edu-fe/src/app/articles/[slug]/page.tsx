@@ -180,7 +180,7 @@ export default function ArticlePage({ params }: TArticlePageProps) {
       <Suspense fallback={<div className="h-16" />}>
         <MainNavbar />
       </Suspense>
-      <main className="flex-1 bg-neutral-50/60 pt-16 dark:bg-neutral-950/60">
+      <main className="flex-1 bg-neutral-50/60 pt-16">
         <Suspense
           fallback={
             <div className="mx-auto max-w-4xl px-4 py-8">

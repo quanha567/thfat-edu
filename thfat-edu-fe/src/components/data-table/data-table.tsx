@@ -158,13 +158,13 @@ export function DataTable<TData, TValue = unknown>({
 
       <div className="relative min-h-0 w-full flex-1 overflow-y-auto">
         <Table>
-          <TableHeader className="border-border/70 sticky top-0 z-10 border-y bg-neutral-50/85 backdrop-blur-xs dark:bg-neutral-900/85">
+          <TableHeader className="border-border/70 sticky top-0 z-10 border-y bg-neutral-50/85 backdrop-blur-xs">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="h-11 border-0 hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    className="px-4 text-xs font-semibold whitespace-nowrap text-neutral-700 dark:text-neutral-300"
+                    className="px-4 text-xs font-semibold whitespace-nowrap text-neutral-700"
                   >
                     {header.isPlaceholder
                       ? null

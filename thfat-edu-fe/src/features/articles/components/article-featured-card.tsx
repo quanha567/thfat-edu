@@ -29,7 +29,7 @@ export function ArticleFeaturedCard({ article }: TArticleFeaturedCardProps) {
 
       <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
         {article.category && (
-          <span className="text-primary-700 dark:text-primary-300 text-xs font-semibold tracking-wide uppercase">
+          <span className="text-primary-700 text-xs font-semibold tracking-wide uppercase">
             {article.category.name}
           </span>
         )}

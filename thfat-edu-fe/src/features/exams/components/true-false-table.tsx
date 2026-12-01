@@ -19,9 +19,9 @@ export function TrueFalseTable({
   onToggleFlag,
 }: TTrueFalseTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-neutral-200">
+    <div className="border-border overflow-x-auto rounded-lg border">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold text-neutral-600">
+        <thead className="border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold">
           <tr>
             <th scope="col" className="w-10 px-3 py-2.5 text-center">
               Ý
@@ -36,11 +36,11 @@ export function TrueFalseTable({
               Sai
             </th>
             <th scope="col" className="w-10 px-2 py-2.5 text-center">
-              <Flag className="mx-auto h-3.5 w-3.5 text-neutral-400" />
+              <Flag className="text-muted-foreground mx-auto h-3.5 w-3.5" />
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-100 bg-white">
+        <tbody className="divide-border/60 bg-card divide-y">
           {subItems.map((si) => {
             const state = answersMap[si.id];
             const selectedAnswer = state?.selectedAnswer ?? "";
@@ -50,12 +50,12 @@ export function TrueFalseTable({
               <tr
                 key={si.id}
                 id={`subitem-${si.id}`}
-                className="scroll-mt-24 transition-colors hover:bg-neutral-50/70"
+                className="hover:bg-muted scroll-mt-24 transition-colors"
               >
-                <td className="px-3 py-3 text-center align-top text-xs font-bold text-neutral-800">
+                <td className="text-foreground px-3 py-3 text-center align-top text-xs font-bold">
                   {si.label}
                 </td>
-                <td className="px-3 py-3 align-top text-sm leading-relaxed text-neutral-900">
+                <td className="text-foreground px-3 py-3 align-top text-sm leading-relaxed">
                   <ChemRenderer content={si.content} />
                 </td>
                 <td className="px-2 py-2.5 text-center align-middle">
@@ -65,7 +65,7 @@ export function TrueFalseTable({
                     className={`w-full rounded-md px-2 py-1.5 text-xs font-bold transition-all ${
                       selectedAnswer === "true"
                         ? "bg-success-600 ring-success-600/30 text-white shadow-xs ring-2"
-                        : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted border"
                     }`}
                   >
                     Đúng
@@ -78,7 +78,7 @@ export function TrueFalseTable({
                     className={`w-full rounded-md px-2 py-1.5 text-xs font-bold transition-all ${
                       selectedAnswer === "false"
                         ? "bg-error-600 ring-error-600/30 text-white shadow-xs ring-2"
-                        : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted border"
                     }`}
                   >
                     Sai
@@ -91,8 +91,8 @@ export function TrueFalseTable({
                     title={isFlagged ? "Bỏ đánh dấu" : "Đánh dấu ý này"}
                     className={`rounded-md p-1.5 transition-colors ${
                       isFlagged
-                        ? "bg-warning-100 text-warning-700 hover:bg-warning-200"
-                        : "text-neutral-300 hover:bg-neutral-100 hover:text-neutral-500"
+                        ? "bg-warning-100 text-warning-700 hover:bg-warning-200 "
+                        : "text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground"
                     }`}
                   >
                     <Flag

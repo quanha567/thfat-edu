@@ -101,6 +101,34 @@ _Avoid_: Soft auth, anonymous-friendly
 User có vai trò học sinh, là người duy nhất làm bài thi thử. Hiển thị trên giao diện là "Học sinh".
 _Avoid_: Learner, trainee
 
+**Bảng vinh danh (Leaderboard)**:
+Bảng xếp hạng học sinh theo **từng đề thi**, công khai cho Guest; User có Session thấy thêm hạng của mình. Mỗi học sinh một dòng, lấy lượt làm có điểm cao nhất của đề; xếp theo điểm cao → làm nhanh → nộp sớm. Chỉ tính Student đang hoạt động và bài có trả lời ít nhất một câu. Không có bảng tổng theo tuần/tháng. Tên hiển thị thống nhất là "Bảng vinh danh".
+_Avoid_: Bảng xếp hạng, bảng vàng, ranking, bảng tổng điểm
+
+**Student Code**:
+Mã định danh bền của một Student, dạng `VSAT-<năm đăng ký>-<STT>` (ví dụ `VSAT-2025-0042`). Cấp ngay khi User được tạo, không bao giờ đổi, kể cả khi Student chuyển lớp hay lên năm học mới. Không chứa thông tin lớp. STT tăng dần trong từng năm đăng ký.
+_Avoid_: mã lớp, student id, mã số học sinh
+
+**Class**:
+Nhóm học sinh do Thầy Fat dạy (hiển thị "Lớp học"), có mã lớp theo quy ước `<khối><nhóm>` như `12A`, `TD1`. Khác với khối lớp (12) và lớp ở trường của học sinh; học sinh nhiều trường có thể chung một Class. Do quản trị viên tạo và quản lý.
+_Avoid_: Grade, khối, lớp ở trường, course
+
+**Class Enrollment**:
+Việc xếp một Student vào một Class. Mỗi Student có tối đa một Class Enrollment đang hoạt động; các lần xếp lớp trước được giữ làm lịch sử. Student chưa được xếp thì chưa thuộc Class nào.
+_Avoid_: Registration, gán lớp
+
+**Class Teacher**:
+Teacher được quản trị viên gán vào một Class với vai trò giáo viên chính hoặc trợ giảng. Một Class có nhiều Class Teacher, một Teacher dạy được nhiều Class. Class Teacher chỉ xem được Class của mình, không sửa.
+_Avoid_: giáo viên chủ nhiệm, homeroom teacher
+
+**Class Session**:
+Một buổi học lặp hàng tuần của Class: thứ trong tuần, giờ bắt đầu, giờ kết thúc và địa điểm hoặc link học (tùy chọn). Các Class Session của một Class hợp thành thời khóa biểu của lớp đó; hai buổi của cùng một Class không được trùng giờ.
+_Avoid_: lesson, buổi học cụ thể theo ngày, lịch thi
+
+**Schedule**:
+Lịch học hàng tuần của một User: Student thấy các Class Session của Class hiện tại, Teacher thấy các Class Session của mọi Class được gán.
+_Avoid_: thời khóa biểu cá nhân, calendar
+
 **Mock Exam**:
 Đề thi thử mà Student làm trong Exam Room. Bắt buộc đã đăng nhập mới xem danh sách, bắt đầu, nộp bài và xem kết quả.
 _Avoid_: Quiz, test, bài kiểm tra

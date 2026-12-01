@@ -51,10 +51,10 @@ export function ExamSubmitDialog({
             </AlertDialogTitle>
           </div>
 
-          <AlertDialogDescription className="space-y-2 pt-2 text-sm text-neutral-600">
+          <AlertDialogDescription className="text-muted-foreground space-y-2 pt-2 text-sm">
             <p>
               Bạn đã hoàn thành{" "}
-              <strong className="font-bold text-neutral-900">{answeredCount}</strong> /{" "}
+              <strong className="text-foreground font-bold">{answeredCount}</strong> /{" "}
               {totalSubItems} ý câu hỏi.
             </p>
             {hasUnanswered && (

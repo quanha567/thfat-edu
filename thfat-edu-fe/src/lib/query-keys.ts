@@ -25,6 +25,15 @@ export const queryKeys = {
     list: (params?: Record<string, unknown>) => [...queryKeys.users.all, "list", params] as const,
     detail: (id: string) => [...queryKeys.users.all, "detail", id] as const,
   },
+  classes: {
+    all: ["classes"] as const,
+    list: (params?: Record<string, unknown>) => [...queryKeys.classes.all, "list", params] as const,
+    detail: (id: string) => [...queryKeys.classes.all, "detail", id] as const,
+  },
+  schedule: {
+    all: ["schedule"] as const,
+    me: () => [...queryKeys.schedule.all, "me"] as const,
+  },
   inviteCodes: {
     all: ["invite-codes"] as const,
     list: (params?: Record<string, unknown>) =>
@@ -48,8 +57,8 @@ export const queryKeys = {
   },
   leaderboard: {
     all: ["leaderboard"] as const,
-    global: (params?: Record<string, unknown>) =>
-      [...queryKeys.leaderboard.all, "global", params] as const,
+    quizzes: (params?: Record<string, unknown>) =>
+      [...queryKeys.leaderboard.all, "quizzes", params] as const,
     quiz: (quizId: string, params?: Record<string, unknown>) =>
       [...queryKeys.leaderboard.all, "quiz", quizId, params] as const,
   },

@@ -23,7 +23,7 @@ export function FeatureCard({ feature, index }: TFeatureCardProps) {
 
   return (
     <FadeInView delay={index * 0.1} className="h-full">
-      <Card className="group hover:border-primary-200 relative flex h-full flex-col justify-between rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/80">
+      <Card className="group hover:border-primary-200 border-border bg-card relative flex h-full flex-col justify-between rounded-3xl border p-7 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-md">
         <div>
           {/* 3D Glossy Icon matching design */}
           <div className="relative mb-6 h-16 w-16 transition-transform duration-300 group-hover:scale-110 sm:h-18 sm:w-18">
@@ -43,12 +43,12 @@ export function FeatureCard({ feature, index }: TFeatureCardProps) {
           </div>
 
           {/* Title */}
-          <h3 className="text-h3 group-hover:text-primary-600 mb-2 font-bold text-neutral-900 transition-colors dark:text-white dark:group-hover:text-cyan-400">
+          <h3 className="text-h3 group-hover:text-primary-600 text-foreground mb-2 font-bold transition-colors">
             {feature.title}
           </h3>
 
           {/* Description */}
-          <p className="text-body-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+          <p className="text-body-sm text-muted-foreground leading-relaxed">
             {feature.description}
           </p>
         </div>
@@ -57,7 +57,7 @@ export function FeatureCard({ feature, index }: TFeatureCardProps) {
         <div className="mt-6 pt-2">
           <Link
             href={feature.href}
-            className="text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5 text-sm font-semibold transition-all duration-200 hover:gap-2.5 dark:text-cyan-400 dark:hover:text-cyan-300"
+            className="text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5 text-sm font-semibold transition-all duration-200 hover:gap-2.5"
           >
             <span>Khám phá</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />

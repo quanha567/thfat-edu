@@ -11,9 +11,9 @@ export default function ExamRoomPage({ params }: { params: Promise<{ id: string 
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-neutral-50">
+        <div className="bg-muted/50 flex min-h-screen flex-col items-center justify-center gap-3">
           <Spinner className="text-primary-600 h-8 w-8" />
-          <p className="text-sm font-medium text-neutral-600">Đang chuẩn bị phòng thi...</p>
+          <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị phòng thi...</p>
         </div>
       }
     >

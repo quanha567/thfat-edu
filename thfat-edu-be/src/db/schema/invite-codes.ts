@@ -1,6 +1,7 @@
 import { type InferInsertModel, type InferSelectModel } from "drizzle-orm";
 import { index, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
+import { classes } from "./classes";
 import { users } from "./users";
 
 export const inviteCodes = pgTable(
@@ -14,6 +15,8 @@ export const inviteCodes = pgTable(
     usedAt: timestamp("used_at", { withTimezone: true }),
     usedByUserId: uuid("used_by_user_id").references(() => users.id, { onDelete: "set null" }),
     createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
+    /** Lớp học tự động xếp cho Student đăng ký bằng mã này (tùy chọn). */
+    classId: uuid("class_id").references(() => classes.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

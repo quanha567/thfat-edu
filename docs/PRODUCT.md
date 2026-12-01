@@ -110,13 +110,13 @@ flowchart TD
 
 ## 4. Quy tắc Nghiệp vụ Cốt lõi (Business Rules)
 
-| STT       | Quy tắc nghiệp vụ                                            | Mô tả chi tiết                                                                                                                                                                                                                                                      |
-| :-------- | :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **BR-01** | **Chỉ thi một lần duy nhất (Single-Attempt Policy)**         | Mỗi học sinh chỉ được phép làm bài thi thử đúng 1 lần cho mỗi đề thi. Sau khi bài thi đã được nộp (hoặc hết giờ), trạng thái chuyển sang `Submitted` và học sinh không thể thi lại đề này.                                                                          |
-| **BR-02** | **Bảo mật đáp án & Lời giải sau thi**                        | Sau khi nộp bài, màn hình kết quả của học sinh **chỉ hiển thị điểm số đạt được**, số câu làm đúng và thời gian hoàn thành. Hệ thống **không mở đáp án chi tiết hay lời giải** cho học sinh ở màn hình kết thúc thi để tránh lộ đề thi giữa các học sinh.            |
-| **BR-03** | **Đồng hồ đếm ngược phía máy chủ (Server-timed Submission)** | Thời gian làm bài được tính toán và xác thực tại backend. Ngay khi hết thời lượng quy định, lượt thi tự động đóng và chấm điểm dựa trên các câu trả lời đã lưu.                                                                                                     |
-| **BR-04** | **Bảng xếp hạng theo đề thi (Per-Exam Leaderboard)**         | Mỗi đề thi có một bảng xếp hạng ghi nhận danh sách học sinh đã hoàn thành, sắp xếp ưu tiên theo: (1) Điểm số từ cao xuống thấp, và (2) Thời gian hoàn thành nhanh hơn khi bằng điểm.                                                                                |
-| **BR-05** | **Phân quyền truy cập tài nguyên (RBAC)**                    | - **Student**: Chỉ đọc danh sách đề thi `Published`, thực hiện 1 lần nộp bài (`QuizSubmission`), xem điểm và leaderboard của đề đó.<br>- **Teacher / Admin**: Toàn quyền CRUD đề thi, quản lý file tải lên, xem toàn bộ chi tiết bài làm và bảng điểm của học sinh. |
+| STT       | Quy tắc nghiệp vụ                                            | Mô tả chi tiết                                                                                                                                                                                                                                                                                        |
+| :-------- | :----------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **BR-01** | **Chỉ thi một lần duy nhất (Single-Attempt Policy)**         | Mỗi học sinh chỉ được phép làm bài thi thử đúng 1 lần cho mỗi đề thi. Sau khi bài thi đã được nộp (hoặc hết giờ), trạng thái chuyển sang `Submitted` và học sinh không thể thi lại đề này.                                                                                                            |
+| **BR-02** | **Bảo mật đáp án & Lời giải sau thi**                        | Sau khi nộp bài, màn hình kết quả của học sinh **chỉ hiển thị điểm số đạt được**, số câu làm đúng và thời gian hoàn thành. Hệ thống **không mở đáp án chi tiết hay lời giải** cho học sinh ở màn hình kết thúc thi để tránh lộ đề thi giữa các học sinh.                                              |
+| **BR-03** | **Đồng hồ đếm ngược phía máy chủ (Server-timed Submission)** | Thời gian làm bài được tính toán và xác thực tại backend. Ngay khi hết thời lượng quy định, lượt thi tự động đóng và chấm điểm dựa trên các câu trả lời đã lưu.                                                                                                                                       |
+| **BR-04** | **Bảng vinh danh theo đề thi (Per-Exam Leaderboard)**        | Mỗi đề thi `Published`/`Archived` có một bảng vinh danh, mỗi học sinh một dòng với lượt có điểm cao nhất, xếp theo: (1) Điểm cao xuống thấp, (2) Thời gian làm ngắn hơn, (3) Nộp sớm hơn. Không có bảng tổng theo tuần/tháng. Bài hết giờ mà chưa nộp được hệ thống tự thu và chấm (cron mỗi 5 phút). |
+| **BR-05** | **Phân quyền truy cập tài nguyên (RBAC)**                    | - **Student**: Chỉ đọc danh sách đề thi `Published`, thực hiện 1 lần nộp bài (`QuizSubmission`), xem điểm và leaderboard của đề đó.<br>- **Teacher / Admin**: Toàn quyền CRUD đề thi, quản lý file tải lên, xem toàn bộ chi tiết bài làm và bảng điểm của học sinh.                                   |
 
 ---
 
@@ -173,6 +173,9 @@ flowchart LR
 
 ### Phase 2: Quản lý Đợt thi & Lớp học Hybrid (Trung hạn)
 
+- **Đã có nền tảng Lớp học**: admin tạo/đóng Lớp học, xếp và chuyển học sinh (có lịch sử), Invite Code gắn sẵn lớp; Student Code `VSAT-<năm đăng ký>-<STT>` bất biến (ADR 0006).
+- **Đã có giáo viên và lịch học của lớp**: admin gán giáo viên (chính/trợ giảng) và đặt buổi học lặp hàng tuần; học sinh và giáo viên xem lịch tại `/schedule`.
+- Còn lại của Lớp học: leaderboard và thống kê điểm theo lớp, import học sinh hàng loạt từ file, giáo viên xem danh sách học sinh của lớp mình, hình thức online/offline và giáo viên phụ trách theo từng buổi.
 - Quản lý đợt thi theo lịch: Đóng/mở đề theo khung giờ học thực tế của lớp Thầy Fat.
 - Xuất báo cáo bảng điểm ra file Excel cho Thầy Fat và trợ giảng theo dõi chuyên cần.
 - Tùy chọn mở chế độ "Xem lại đề & Lời giải chi tiết" sau khi kết thúc toàn bộ đợt thi chung.

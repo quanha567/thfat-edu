@@ -26,7 +26,7 @@ export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProp
       return (
         <Badge
           variant="outline"
-          className="text-xxs border-success-500/40 bg-success-500/10 text-success-600 dark:text-success-400 font-semibold"
+          className="text-xxs border-success-500/40 bg-success-500/10 text-success-600 font-semibold"
         >
           Đã nộp
         </Badge>
@@ -36,7 +36,7 @@ export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProp
       return (
         <Badge
           variant="outline"
-          className="text-xxs border-warning-500/40 bg-warning-500/10 text-warning-600 dark:text-warning-400 font-semibold"
+          className="text-xxs border-warning-500/40 bg-warning-500/10 text-warning-600 font-semibold"
         >
           Đang làm
         </Badge>
@@ -46,7 +46,7 @@ export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProp
     return (
       <Badge
         variant="outline"
-        className="text-xxs border-error-500/40 bg-error-500/10 text-error-600 dark:text-error-400 font-semibold"
+        className="text-xxs border-error-500/40 bg-error-500/10 text-error-600 font-semibold"
       >
         Bỏ dở
       </Badge>

@@ -1,5 +1,6 @@
 import { type Static, t } from "elysia";
 
+import { CurrentClassSchema } from "../classes/classes.model";
 import {
   AvatarUrlSchema,
   StudentProfileInputSchema,
@@ -44,6 +45,7 @@ export const UserResponseSchema = t.Object({
   isActive: t.Boolean(),
   studentProfile: t.Optional(t.Nullable(StudentProfileResponseSchema)),
   teacherProfile: t.Optional(t.Nullable(TeacherProfileResponseSchema)),
+  currentClass: t.Optional(t.Nullable(CurrentClassSchema)),
 });
 
 export type TUserResponse = Static<typeof UserResponseSchema>;

@@ -103,8 +103,8 @@ export function SectionEditorTrueFalse({
 
           <div className="border-border/40 space-y-2 border-t pt-2">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-foreground text-xs font-semibold">Các ý phát biểu:</span>
-              <span className="text-muted-foreground text-xxs font-medium">
+              <span className="text-foreground text-sm font-semibold">Các ý phát biểu:</span>
+              <span className="text-muted-foreground text-xs font-medium">
                 {question.subItems.length} ý phát biểu
               </span>
             </div>
@@ -140,8 +140,8 @@ export function SectionEditorTrueFalse({
                         className={cn(
                           "shrink-0 px-2 py-0.5 text-xs font-semibold",
                           isTrue
-                            ? "bg-success-500/15 text-success-700 dark:text-success-400"
-                            : "bg-error-500/15 text-error-700 dark:text-error-400",
+                            ? "bg-success-500/15 text-success-700 "
+                            : "bg-error-500/15 text-error-700 ",
                         )}
                       >
                         {isTrue ? "Đúng" : "Sai"}

@@ -3,8 +3,10 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { env } from "../config/env";
 import { createFirebaseUser, getFirebaseUidByEmail } from "../config/firebase";
 import { createModuleLogger } from "../config/logger";
+import { issueStudentCode } from "../modules/users/student-code";
 import { closeProcessDatabase, db } from "./index";
 import { examAttempts, quizzes, studentProfiles, teacherProfiles, users } from "./schema";
+import { seedArticles } from "./seed-articles";
 import { SEED_STUDENTS_DATA } from "./seed-students.data";
 
 const seedLogger = createModuleLogger("seed");
@@ -138,7 +140,7 @@ export async function seedDatabase(): Promise<void> {
     if (insertedStudent) {
       await db.insert(studentProfiles).values({
         userId: insertedStudent.id,
-        studentCode: "HS-2026-001",
+        studentCode: await issueStudentCode(db),
         grade: "Lớp 12",
         schoolName: "THPT Chuyên",
       });
@@ -155,6 +157,7 @@ export async function seedDatabase(): Promise<void> {
   }
 
   await seedStudentResults();
+  await seedArticles();
 
   seedLogger.info("database seeding completed");
   seedLogger.info(
@@ -247,12 +250,10 @@ export async function seedStudentResults(): Promise<void> {
       .where(eq(studentProfiles.userId, userId))
       .limit(1);
 
-    const studentCode = `HS-2026-${String(item.stt).padStart(3, "0")}`;
-
     if (existingProfile.length === 0) {
       await db.insert(studentProfiles).values({
         userId,
-        studentCode,
+        studentCode: await issueStudentCode(db),
         grade: "Lớp 12",
         schoolName: item.schoolName,
       });
@@ -260,7 +261,7 @@ export async function seedStudentResults(): Promise<void> {
       await db
         .update(studentProfiles)
         .set({
-          studentCode,
+          studentCode: existingProfile[0]?.studentCode ?? (await issueStudentCode(db)),
           schoolName: existingProfile[0]?.schoolName || item.schoolName,
           grade: existingProfile[0]?.grade || "Lớp 12",
         })

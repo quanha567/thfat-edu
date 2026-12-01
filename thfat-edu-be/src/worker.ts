@@ -1,7 +1,9 @@
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 
 import { createApp } from "./app";
+import { logger } from "./config/logger";
 import { createDatabase } from "./db";
+import { AttemptsService } from "./modules/attempts/attempts.service";
 import { withBodyCleanup } from "./runtime/body-cleanup";
 import { runWithWorkerContext, type TRateLimiterBinding } from "./runtime/worker-context";
 
@@ -49,5 +51,28 @@ export default {
       response,
       cleanup: () => ctx.waitUntil(queryClient.end({ timeout: 5 })),
     });
+  },
+
+  /**
+   * Cron Trigger (xem `triggers.crons` trong wrangler.jsonc): thu các bài thi đã quá hạn mà học
+   * sinh bỏ dở, để chúng được chấm và vào bảng vinh danh. Xử lý tuần tự trên một kết nối.
+   */
+  async scheduled(_controller: unknown, env: TWorkerEnv, ctx: TExecutionContext): Promise<void> {
+    const { db, queryClient } = createDatabase({
+      connectionString: env.HYPERDRIVE.connectionString,
+      max: 1,
+    });
+
+    try {
+      const result = await runWithWorkerContext({ db, rateLimiters: {} }, () =>
+        new AttemptsService(db).submitExpiredAttempts(),
+      );
+
+      if (result.found > 0) {
+        logger.info(result, "cron: submitted expired attempts");
+      }
+    } finally {
+      ctx.waitUntil(queryClient.end({ timeout: 5 }));
+    }
   },
 };

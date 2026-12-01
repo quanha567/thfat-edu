@@ -22,7 +22,7 @@ export function RegisterCard({ code }: TRegisterCardProps) {
   const hasNoCode = code.length === 0;
 
   return (
-    <Card className="border-border/80 bg-card w-full max-w-[440px] rounded-2xl p-8 shadow-xl shadow-neutral-200/50 sm:p-10 dark:shadow-none">
+    <Card className="border-border/80 bg-card w-full max-w-[440px] rounded-2xl p-8 shadow-xl shadow-neutral-200/50 sm:p-10">
       <CardHeader className="flex flex-col gap-1.5 p-0 pb-6 text-left">
         <CardTitle className="text-h2 text-card-foreground font-bold tracking-tight">
           Đăng ký tài khoản

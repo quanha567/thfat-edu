@@ -19,7 +19,7 @@ export function LeaderboardPinnedBar({ myRank }: TLeaderboardPinnedBarProps) {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="border-primary-200/80 pointer-events-auto flex items-center justify-between gap-4 rounded-2xl border bg-white/95 px-5 py-3.5 shadow-2xl backdrop-blur-md">
+      <div className="border-primary-200/80 bg-card/95 pointer-events-auto flex items-center justify-between gap-4 rounded-2xl border px-5 py-3.5 shadow-2xl backdrop-blur-md">
         <div className="flex items-center gap-3">
           <div className="bg-primary text-primary-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold shadow-md">
             #{myRank.rank}
@@ -53,7 +53,7 @@ export function LeaderboardPinnedBar({ myRank }: TLeaderboardPinnedBarProps) {
 
         <div className="flex items-center gap-4 text-sm sm:gap-6">
           <div className="text-muted-foreground hidden items-center gap-1.5 text-xs sm:flex">
-            <Clock className="h-4 w-4 text-neutral-400" />
+            <Clock className="text-muted-foreground h-4 w-4" />
             <span>{formatLeaderboardDuration(myRank.totalDurationSeconds)}</span>
           </div>
 

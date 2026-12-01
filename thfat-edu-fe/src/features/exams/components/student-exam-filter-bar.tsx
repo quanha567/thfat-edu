@@ -61,16 +61,14 @@ export function StudentExamFilterBar({
                   "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
                   isActive
                     ? "border-primary-600 bg-primary-600 text-white shadow-xs"
-                    : "text-muted-foreground hover:border-primary-300 hover:text-foreground bg-background border-neutral-200 dark:border-neutral-800",
+                    : "text-muted-foreground hover:border-primary-300 hover:text-foreground bg-background border-border ",
                 )}
               >
                 {tab.label}
                 <span
                   className={cn(
                     "text-xxs min-w-5 rounded-full px-1.5 py-0.5 text-center font-semibold",
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
+                    isActive ? "bg-white/20 text-white" : "bg-muted text-muted-foreground ",
                   )}
                 >
                   {tab.count}
@@ -114,7 +112,7 @@ export function StudentExamFilterBar({
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="text-primary-600 hover:text-primary-700 dark:text-primary-400 h-7 gap-1 px-2 text-xs"
+            className="text-primary-600 hover:text-primary-700 h-7 gap-1 px-2 text-xs"
           >
             <FilterX className="h-3.5 w-3.5" />
             Xóa bộ lọc

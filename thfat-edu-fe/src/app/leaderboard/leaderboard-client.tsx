@@ -5,46 +5,43 @@ import {
   LeaderboardPagination,
   LeaderboardPinnedBar,
   LeaderboardPodium,
+  LeaderboardQuizSelect,
   LeaderboardSkeleton,
   LeaderboardTable,
 } from "@/features/leaderboard/components";
+import { LEADERBOARD_PAGE_SIZE } from "@/features/leaderboard/constants/leaderboard.constants";
 import { useLeaderboard } from "@/features/leaderboard/hooks/use-leaderboard";
-import { type TTimeframe } from "@/features/leaderboard/types/leaderboard.types";
+import { useLeaderboardQuizzes } from "@/features/leaderboard/hooks/use-leaderboard-quizzes";
+import { type TLeaderboardQuiz } from "@/features/leaderboard/types/leaderboard.types";
 import Image from "next/image";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 
-const DEFAULT_LIMIT = 10;
-
 export function LeaderboardClient() {
-  const [timeframe, setTimeframe] = useQueryState(
-    "timeframe",
-    parseAsString.withDefault("this_week"),
-  );
-
+  const [quizParam, setQuizParam] = useQueryState("quiz", parseAsString);
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
 
-  const validTimeframe: TTimeframe =
-    timeframe === "this_week" || timeframe === "this_month" || timeframe === "all_time"
-      ? (timeframe as TTimeframe)
-      : "this_week";
+  const { data: quizzesData, isLoading: isQuizzesLoading } = useLeaderboardQuizzes();
+  const quizzes = quizzesData?.items ?? [];
 
+  // Đề trên URL không hợp lệ (hoặc chưa chọn) thì rơi về đề mới nhất.
+  const selectedQuiz = quizzes.find((quiz) => quiz.id === quizParam) ?? quizzes[0] ?? null;
   const currentPage = Math.max(1, page);
 
-  const { data, isLoading } = useLeaderboard({
-    timeframe: validTimeframe,
+  const { data, isLoading: isTableLoading } = useLeaderboard({
+    quizId: selectedQuiz?.id,
     page: currentPage,
-    limit: DEFAULT_LIMIT,
+    limit: LEADERBOARD_PAGE_SIZE,
   });
 
-  // Podium always shows the overall top 3, so fetch page 1 (shares the cache key when on page 1).
+  // Bục vinh danh luôn là top 3 của đề (trang 1, dùng chung cache khi đang ở trang 1).
   const { data: firstPageData, isLoading: isPodiumLoading } = useLeaderboard({
-    timeframe: validTimeframe,
+    quizId: selectedQuiz?.id,
     page: 1,
-    limit: DEFAULT_LIMIT,
+    limit: LEADERBOARD_PAGE_SIZE,
   });
 
-  const handleTimeframeChange = (newTimeframe: TTimeframe) => {
-    void setTimeframe(newTimeframe);
+  const handleQuizChange = (quiz: TLeaderboardQuiz) => {
+    void setQuizParam(quiz.id);
     void setPage(1);
   };
 
@@ -58,6 +55,8 @@ export function LeaderboardClient() {
 
   const top3 = (firstPageData?.items ?? []).filter((item) => item.rank >= 1 && item.rank <= 3);
   const isMyRankVisible = myRank ? items.some((item) => item.userId === myRank.userId) : true;
+  const isLoading = isQuizzesLoading || isTableLoading;
+  const isPodiumPending = isQuizzesLoading || isPodiumLoading;
 
   return (
     <div className="flex flex-1 flex-col justify-between pb-12 sm:pb-16">
@@ -84,9 +83,16 @@ export function LeaderboardClient() {
 
           {/* Hero & Podium Content */}
           <div className="relative z-10 mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
-            <LeaderboardHero timeframe={validTimeframe} onTimeframeChange={handleTimeframeChange} />
+            <LeaderboardHero>
+              <LeaderboardQuizSelect
+                quizzes={quizzes}
+                value={selectedQuiz}
+                onChange={handleQuizChange}
+                disabled={isQuizzesLoading}
+              />
+            </LeaderboardHero>
 
-            {isPodiumLoading ? <LeaderboardSkeleton /> : <LeaderboardPodium topItems={top3} />}
+            {isPodiumPending ? <LeaderboardSkeleton /> : <LeaderboardPodium topItems={top3} />}
           </div>
 
           {/* Smooth organic wave swoosh at bottom */}
@@ -95,7 +101,7 @@ export function LeaderboardClient() {
               viewBox="0 0 1440 120"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="h-14 w-full text-white sm:h-24 dark:text-neutral-950"
+              className="h-14 w-full text-white sm:h-24"
               preserveAspectRatio="none"
             >
               <path
@@ -110,16 +116,12 @@ export function LeaderboardClient() {
         {!isLoading && (
           <section className="relative z-20 mx-auto -mt-12 max-w-7xl px-4 sm:-mt-18 sm:px-6 lg:px-8">
             <div className="space-y-4">
-              <LeaderboardTable
-                items={items}
-                currentUserId={myRank?.userId}
-                timeframe={validTimeframe}
-              />
+              <LeaderboardTable items={items} currentUserId={myRank?.userId} />
 
               {total > 0 && (
                 <LeaderboardPagination
-                  page={Math.max(1, page)}
-                  limit={DEFAULT_LIMIT}
+                  page={currentPage}
+                  limit={LEADERBOARD_PAGE_SIZE}
                   total={total}
                   onPageChange={handlePageChange}
                 />

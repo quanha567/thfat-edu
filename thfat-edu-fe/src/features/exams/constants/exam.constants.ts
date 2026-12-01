@@ -54,17 +54,17 @@ export const EXAM_DIFFICULTY_CONFIG: Record<
   easy: {
     label: "Dễ",
     badgeClass:
-      "rounded-full bg-success-50 text-success-700 border-0 px-3 py-0.5 text-xs font-semibold shadow-2xs dark:bg-success-950/50 dark:text-success-300",
+      "rounded-full bg-success-50 text-success-700 border-0 px-3 py-0.5 text-xs font-semibold shadow-2xs ",
   },
   medium: {
     label: "TB",
     badgeClass:
-      "rounded-full bg-primary-50 text-primary-700 border-0 px-3 py-0.5 text-xs font-semibold shadow-2xs dark:bg-primary-950/50 dark:text-primary-300",
+      "rounded-full bg-primary-50 text-primary-700 border-0 px-3 py-0.5 text-xs font-semibold shadow-2xs ",
   },
   hard: {
     label: "Khó",
     badgeClass:
-      "rounded-full bg-warning-50 text-warning-700 border-0 px-3 py-0.5 text-xs font-semibold shadow-2xs dark:bg-warning-950/50 dark:text-warning-300",
+      "rounded-full bg-warning-50 text-warning-700 border-0 px-3 py-0.5 text-xs font-semibold shadow-2xs ",
   },
 };
 

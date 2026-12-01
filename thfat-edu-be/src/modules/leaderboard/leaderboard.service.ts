@@ -1,11 +1,12 @@
-import { type SQL, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
 import { type Database, db as defaultDb } from "../../db";
 import {
   type TLeaderboardItem,
   type TLeaderboardQuery,
+  type TLeaderboardQuizzesQuery,
+  type TLeaderboardQuizzesResponse,
   type TLeaderboardResponse,
-  type TTimeframe,
 } from "./leaderboard.model";
 
 type TRankedUserRow = {
@@ -16,18 +17,20 @@ type TRankedUserRow = {
   gender?: string | null;
   school_name: string | null;
   total_score: string | number;
-  total_exams: string | number;
   total_duration_seconds: string | number;
+};
+
+type TQuizRow = {
+  id: string;
+  code: string;
+  title: string;
+  participant_count: string | number;
 };
 
 type TCountRow = { count: string | number };
 
-type TExecuteRankOptions = {
-  baseQuery: SQL;
-  limit: number;
-  offset: number;
-  currentUserId?: string;
-};
+const MAX_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 10;
 
 function extractRows<TRow>(result: unknown): TRow[] {
   if (Array.isArray(result)) return result as TRow[];
@@ -52,35 +55,62 @@ function mapRowToLeaderboardItem(row: TRankedUserRow): TLeaderboardItem {
     gender: (row.gender as "male" | "female" | "other") || null,
     schoolName: row.school_name,
     totalScore: Number(row.total_score),
-    totalExams: Number(row.total_exams),
     totalDurationSeconds: Number(row.total_duration_seconds),
   };
+}
+
+/**
+ * Bảng vinh danh theo đề: mỗi học sinh một dòng, lấy lượt tốt nhất của đề. Thứ tự: điểm cao → làm
+ * nhanh → nộp sớm → user_id (để phân trang ổn định). Chỉ tính đề đã published/archived, chưa xóa
+ * mềm; bỏ lượt không trả lời câu nào.
+ */
+function buildQuizRankQuery(quizId: string) {
+  return sql`
+    WITH eligible_quiz AS (
+      SELECT q.id FROM quizzes q
+      WHERE q.id = ${quizId}::uuid AND q.deleted_at IS NULL AND q.status IN ('published', 'archived')
+    ),
+    best_attempt AS (
+      SELECT DISTINCT ON (ea.user_id)
+        ea.user_id,
+        COALESCE(ea.score::numeric, 0) AS best_score,
+        GREATEST(0, EXTRACT(EPOCH FROM (ea.submitted_at - ea.started_at))) AS best_duration,
+        ea.submitted_at
+      FROM exam_attempts ea
+      JOIN eligible_quiz eq ON eq.id = ea.quiz_id
+      WHERE ea.status = 'submitted' AND ea.total_answered > 0
+      ORDER BY ea.user_id,
+        COALESCE(ea.score::numeric, 0) DESC,
+        GREATEST(0, EXTRACT(EPOCH FROM (ea.submitted_at - ea.started_at))) ASC,
+        ea.submitted_at ASC
+    ),
+    ranked_users AS (
+      SELECT
+        ROW_NUMBER() OVER (
+          ORDER BY ba.best_score DESC, ba.best_duration ASC, ba.submitted_at ASC, ba.user_id ASC
+        ) AS rank,
+        ba.user_id, u.full_name, u.avatar_url, u.gender, sp.school_name,
+        ba.best_score AS total_score, ba.best_duration::integer AS total_duration_seconds
+      FROM best_attempt ba
+      JOIN users u ON u.id = ba.user_id
+      LEFT JOIN student_profiles sp ON sp.user_id = ba.user_id
+      WHERE u.is_active = true AND u.role = 'student'
+    )
+  `;
 }
 
 export class LeaderboardService {
   constructor(private readonly db: Database = defaultDb) {}
 
-  public getCutoffDate(timeframe: TTimeframe, referenceDate = new Date()): Date | null {
-    if (timeframe === "this_week") {
-      const date = new Date(referenceDate);
-      const day = date.getDay();
-      date.setDate(date.getDate() - day + (day === 0 ? -6 : 1));
-      date.setHours(0, 0, 0, 0);
-
-      return date;
-    }
-
-    if (timeframe === "this_month") {
-      return new Date(referenceDate.getFullYear(), referenceDate.getMonth(), 1, 0, 0, 0, 0);
-    }
-
-    return null;
-  }
-
-  private async executeRankQuery(
-    options: TExecuteRankOptions,
-  ): Promise<{ items: TLeaderboardItem[]; total: number; myRank: TLeaderboardItem | null }> {
-    const { baseQuery, limit, offset, currentUserId } = options;
+  public async getQuizLeaderboard(
+    quizId: string,
+    query: TLeaderboardQuery,
+    currentUserId?: string,
+  ): Promise<TLeaderboardResponse> {
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, query.limit ?? DEFAULT_PAGE_SIZE));
+    const offset = (page - 1) * limit;
+    const baseQuery = buildQuizRankQuery(quizId);
 
     const countResult = await this.db.execute(sql`
       ${baseQuery}
@@ -100,109 +130,51 @@ export class LeaderboardService {
         ${baseQuery}
         SELECT * FROM ranked_users WHERE user_id = ${currentUserId}::uuid LIMIT 1;
       `);
-      const myRankRows = extractRows<TRankedUserRow>(myRankResult);
-      if (myRankRows[0]) {
-        myRank = mapRowToLeaderboardItem(myRankRows[0]);
-      }
+      const myRankRow = extractRows<TRankedUserRow>(myRankResult)[0];
+      myRank = myRankRow ? mapRowToLeaderboardItem(myRankRow) : null;
     }
 
-    return { items, total, myRank };
+    return { items, total, myRank, page, limit };
   }
 
-  public async getGlobalLeaderboard(
-    query: TLeaderboardQuery,
-    currentUserId?: string,
-  ): Promise<TLeaderboardResponse> {
-    const timeframe = query.timeframe ?? "all_time";
+  /** Danh sách đề cho ô select: đề hợp lệ có ít nhất một bài nộp hợp lệ, mới nhất trước. */
+  public async listQuizzes(query: TLeaderboardQuizzesQuery): Promise<TLeaderboardQuizzesResponse> {
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(50, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
-    const cutoff = this.getCutoffDate(timeframe);
 
-    const timeFilter = cutoff
-      ? sql`AND ea.submitted_at >= ${cutoff.toISOString()}::timestamptz`
-      : sql``;
-
-    const baseRankQuery = sql`
-      WITH user_best_per_quiz AS (
-        SELECT ea.user_id, ea.quiz_id, MAX(COALESCE(ea.score::numeric, 0)) AS best_score,
-          MIN(GREATEST(0, EXTRACT(EPOCH FROM (ea.submitted_at - ea.started_at)))) AS best_duration
-        FROM exam_attempts ea WHERE ea.status = 'submitted' ${timeFilter} GROUP BY ea.user_id, ea.quiz_id
-      ),
-      aggregated_scores AS (
-        SELECT ub.user_id, SUM(ub.best_score)::numeric(10,2) AS total_score,
-          COUNT(ub.quiz_id)::integer AS total_exams, SUM(ub.best_duration)::integer AS total_duration_seconds
-        FROM user_best_per_quiz ub GROUP BY ub.user_id
-      ),
-      ranked_users AS (
-        SELECT DENSE_RANK() OVER (ORDER BY ag.total_score DESC, ag.total_duration_seconds ASC) AS rank,
-          ag.user_id, u.full_name, u.avatar_url, u.gender, sp.school_name,
-          ag.total_score, ag.total_exams, ag.total_duration_seconds
-        FROM aggregated_scores ag
-        JOIN users u ON u.id = ag.user_id
-        LEFT JOIN student_profiles sp ON sp.user_id = ag.user_id
-        WHERE u.is_active = true
+    const baseQuery = sql`
+      WITH quiz_participants AS (
+        SELECT q.id, q.code, q.title, q.created_at, COUNT(DISTINCT ea.user_id) AS participant_count
+        FROM quizzes q
+        JOIN exam_attempts ea ON ea.quiz_id = q.id
+          AND ea.status = 'submitted' AND ea.total_answered > 0
+        JOIN users u ON u.id = ea.user_id AND u.is_active = true AND u.role = 'student'
+        WHERE q.deleted_at IS NULL AND q.status IN ('published', 'archived')
+        GROUP BY q.id
       )
     `;
 
-    const result = await this.executeRankQuery({
-      baseQuery: baseRankQuery,
-      limit,
-      offset,
-      currentUserId,
-    });
+    const countResult = await this.db.execute(sql`
+      ${baseQuery}
+      SELECT COUNT(*)::text AS count FROM quiz_participants;
+    `);
+    const total = Number(extractRows<TCountRow>(countResult)[0]?.count ?? "0");
 
-    return {
-      ...result,
-      page,
-      limit,
-    };
-  }
+    const itemsResult = await this.db.execute(sql`
+      ${baseQuery}
+      SELECT id, code, title, participant_count::text AS participant_count
+      FROM quiz_participants
+      ORDER BY created_at DESC, id ASC
+      LIMIT ${limit} OFFSET ${offset};
+    `);
+    const items = extractRows<TQuizRow>(itemsResult).map((row) => ({
+      id: row.id,
+      code: row.code,
+      title: row.title,
+      participantCount: Number(row.participant_count),
+    }));
 
-  public async getQuizLeaderboard(
-    quizId: string,
-    query: TLeaderboardQuery,
-    currentUserId?: string,
-  ): Promise<TLeaderboardResponse> {
-    const timeframe = query.timeframe ?? "all_time";
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(50, Math.max(1, query.limit ?? 20));
-    const offset = (page - 1) * limit;
-    const cutoff = this.getCutoffDate(timeframe);
-
-    const timeFilter = cutoff
-      ? sql`AND ea.submitted_at >= ${cutoff.toISOString()}::timestamptz`
-      : sql``;
-
-    const baseQuizRankQuery = sql`
-      WITH user_best_attempt AS (
-        SELECT ea.user_id, MAX(COALESCE(ea.score::numeric, 0)) AS best_score,
-          MIN(GREATEST(0, EXTRACT(EPOCH FROM (ea.submitted_at - ea.started_at)))) AS best_duration
-        FROM exam_attempts ea WHERE ea.status = 'submitted' AND ea.quiz_id = ${quizId}::uuid ${timeFilter}
-        GROUP BY ea.user_id
-      ),
-      ranked_users AS (
-        SELECT DENSE_RANK() OVER (ORDER BY ub.best_score DESC, ub.best_duration ASC) AS rank,
-          ub.user_id, u.full_name, u.avatar_url, u.gender, sp.school_name,
-          ub.best_score AS total_score, 1 AS total_exams, ub.best_duration::integer AS total_duration_seconds
-        FROM user_best_attempt ub
-        JOIN users u ON u.id = ub.user_id
-        LEFT JOIN student_profiles sp ON sp.user_id = ub.user_id
-        WHERE u.is_active = true
-      )
-    `;
-
-    const result = await this.executeRankQuery({
-      baseQuery: baseQuizRankQuery,
-      limit,
-      offset,
-      currentUserId,
-    });
-
-    return {
-      ...result,
-      page,
-      limit,
-    };
+    return { items, total, page, limit };
   }
 }

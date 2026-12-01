@@ -32,7 +32,6 @@ function readTokens(block: string): TTokenMap {
 }
 
 const LIGHT = readTokens(readBlock(":root"));
-const DARK = new Map([...LIGHT, ...readTokens(readBlock(".dark"))]);
 
 function resolve(tokens: TTokenMap, name: string): TRgb {
   let value = tokens.get(name);
@@ -72,20 +71,12 @@ const SEMANTIC_PAIRS: TPair[] = [
 ];
 
 describe("design tokens: WCAG 2.2 AA contrast", () => {
-  for (const [theme, tokens] of [
-    ["light", LIGHT],
-    ["dark", DARK],
-  ] as const) {
-    for (const pair of SEMANTIC_PAIRS) {
-      it(`${theme}: ${pair.foreground} on ${pair.background} >= ${pair.min}`, () => {
-        const ratio = contrastRatio(
-          resolve(tokens, pair.foreground),
-          resolve(tokens, pair.background),
-        );
+  for (const pair of SEMANTIC_PAIRS) {
+    it(`${pair.foreground} on ${pair.background} >= ${pair.min}`, () => {
+      const ratio = contrastRatio(resolve(LIGHT, pair.foreground), resolve(LIGHT, pair.background));
 
-        expect(ratio).toBeGreaterThanOrEqual(pair.min);
-      });
-    }
+      expect(ratio).toBeGreaterThanOrEqual(pair.min);
+    });
   }
 
   it("gold text is only allowed from gold-700 up on light surfaces", () => {

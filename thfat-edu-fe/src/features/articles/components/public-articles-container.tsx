@@ -104,7 +104,7 @@ export function PublicArticlesContainer() {
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <div className="space-y-2">
         <h1 className="text-foreground text-3xl font-black tracking-tight sm:text-4xl">
-          Tin tức <span className="text-primary-600 dark:text-primary-400">&amp; Cẩm nang</span>
+          Tin tức <span className="text-primary-600">&amp; Cẩm nang</span>
         </h1>
         <p className="text-muted-foreground text-base">Thông tin kỳ thi và kinh nghiệm ôn luyện.</p>
       </div>

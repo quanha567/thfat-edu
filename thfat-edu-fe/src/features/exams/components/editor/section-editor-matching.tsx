@@ -74,7 +74,10 @@ export function SectionEditorMatching({
       options: options.map((opt) => opt.raw),
       correctAnswer: options[0]?.letter ?? "A",
     };
-    onUpdateQuestion({ ...question, subItems: [...question.subItems, newItem] });
+    onUpdateQuestion({
+      ...question,
+      subItems: [...question.subItems, newItem],
+    });
   };
 
   const handleRemovePair = (index: number) => {
@@ -154,38 +157,23 @@ export function SectionEditorMatching({
             rows={3}
           />
 
-          <div className="border-border/40 space-y-2 border-t pt-2">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-foreground text-xs font-semibold">
-                Cấu hình các vế ghép và phương án:
-              </span>
-              <span className="text-muted-foreground text-xxs font-medium">
-                {question.subItems.length} vế ghép • {options.length} phương án
-              </span>
-            </div>
+          <div className="border-border/40 grid grid-cols-1 gap-6 border-t pt-4">
+            <SectionEditorMatchingOptions
+              options={options}
+              title={col2Title}
+              editorMode={editorMode}
+              onOptionsChange={handleOptionsChange}
+            />
 
-            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-start">
-              <div className="lg:col-span-7">
-                <SectionEditorMatchingPairs
-                  subItems={question.subItems}
-                  options={options}
-                  title={col1Title}
-                  editorMode={editorMode}
-                  onSubItemChange={handleSubItemChange}
-                  onAddPair={handleAddPair}
-                  onRemovePair={handleRemovePair}
-                />
-              </div>
-
-              <div className="lg:col-span-5">
-                <SectionEditorMatchingOptions
-                  options={options}
-                  title={col2Title}
-                  editorMode={editorMode}
-                  onOptionsChange={handleOptionsChange}
-                />
-              </div>
-            </div>
+            <SectionEditorMatchingPairs
+              subItems={question.subItems}
+              options={options}
+              title={col1Title}
+              editorMode={editorMode}
+              onSubItemChange={handleSubItemChange}
+              onAddPair={handleAddPair}
+              onRemovePair={handleRemovePair}
+            />
           </div>
         </div>
       )}

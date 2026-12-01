@@ -77,7 +77,7 @@ export function SectionEditorMcqItem({
                 className={cn(
                   "flex items-start gap-2 rounded-lg p-2 text-xs transition-colors border",
                   isSelected
-                    ? "bg-success-500/15 border-success-500/30 text-success-800 dark:text-success-300 font-medium"
+                    ? "bg-success-500/15 border-success-500/30 text-success-800 font-medium"
                     : "border-border/30 bg-muted/20 text-muted-foreground",
                 )}
               >
@@ -157,7 +157,7 @@ export function SectionEditorMcqItem({
               className={cn(
                 "flex items-center gap-2 rounded-lg bg-background p-1.5 transition-all border",
                 isSelected
-                  ? "border-success-500/50 bg-success-500/10 ring-1 ring-success-500/30 text-success-950 dark:text-success-200"
+                  ? "border-success-500/50 bg-success-500/10 ring-1 ring-success-500/30 text-success-950 "
                   : "border-border/50 hover:bg-muted/30 hover:border-border",
               )}
             >

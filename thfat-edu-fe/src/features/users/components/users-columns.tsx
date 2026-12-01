@@ -66,6 +66,11 @@ export function createUserColumns({
                 {sp.studentCode ? `Mã: ${sp.studentCode}` : "Chưa có mã HS"}
                 {sp.grade ? ` • Khối ${sp.grade}` : ""}
               </div>
+              <div className="text-xs">
+                {user.currentClass
+                  ? `Lớp ${user.currentClass.code} (${user.currentClass.academicYear})`
+                  : "Chưa xếp lớp"}
+              </div>
               <div className="text-muted-foreground text-xxs max-w-[200px] truncate">
                 {sp.schoolName ?? "Chưa có trường"}
               </div>

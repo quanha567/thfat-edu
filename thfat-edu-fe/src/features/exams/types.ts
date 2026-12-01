@@ -206,6 +206,13 @@ export type TSubmitAttemptResponse = {
   message: string;
 };
 
+export type TAttemptSectionResult = {
+  sectionId: string;
+  title: string;
+  correctCount: number;
+  totalSubItems: number;
+};
+
 export type TAttemptResult = {
   attemptId: string;
   quizId: string;
@@ -220,4 +227,5 @@ export type TAttemptResult = {
   submittedAt: string;
   durationMinutes: number;
   timeSpentSeconds: number;
+  sections?: TAttemptSectionResult[];
 };

@@ -20,6 +20,9 @@ import {
   users,
 } from "../../db/schema";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../middlewares/error-handler";
+import { type TCurrentClass } from "../classes/classes.model";
+import { findCurrentClasses } from "../classes/classes.service";
+import { issueStudentCode } from "./student-code";
 import {
   type TActionSuccessResponse,
   type TCreateUserBody,
@@ -66,10 +69,12 @@ function formatUserDetail({
   user,
   studentProfile,
   teacherProfile,
+  currentClass = null,
 }: {
   user: TUser;
   studentProfile: TStudentProfile | null;
   teacherProfile: TTeacherProfile | null;
+  currentClass?: TCurrentClass | null;
 }): TUserDetailResponse {
   return {
     id: user.id,
@@ -85,6 +90,7 @@ function formatUserDetail({
     deletedAt: user.deletedAt ? user.deletedAt.toISOString() : null,
     studentProfile: formatStudentProfile(studentProfile),
     teacherProfile: formatTeacherProfile(teacherProfile),
+    currentClass,
   };
 }
 
@@ -172,11 +178,17 @@ export class UsersService {
       .limit(limit)
       .offset(offset);
 
+    const currentClasses = await findCurrentClasses({
+      database: this.database,
+      userIds: rows.filter((row) => row.user.role === "student").map((row) => row.user.id),
+    });
+
     const items = rows.map((row) =>
       formatUserDetail({
         user: row.user,
         studentProfile: row.studentProfile,
         teacherProfile: row.teacherProfile,
+        currentClass: currentClasses.get(row.user.id) ?? null,
       }),
     );
 
@@ -205,10 +217,16 @@ export class UsersService {
       throw new NotFoundError("Không tìm thấy thông tin người dùng.");
     }
 
+    const currentClasses = await findCurrentClasses({
+      database: this.database,
+      userIds: [row.user.id],
+    });
+
     return formatUserDetail({
       user: row.user,
       studentProfile: row.studentProfile,
       teacherProfile: row.teacherProfile,
+      currentClass: currentClasses.get(row.user.id) ?? null,
     });
   }
 
@@ -285,7 +303,7 @@ export class UsersService {
             .insert(studentProfiles)
             .values({
               userId: newUser.id,
-              studentCode: profileData?.studentCode ?? null,
+              studentCode: await issueStudentCode(tx),
               grade: profileData?.grade ?? null,
               schoolName: profileData?.schoolName ?? null,
               dateOfBirth: profileData?.dateOfBirth ? profileData.dateOfBirth : null,
@@ -431,8 +449,8 @@ export class UsersService {
           const [updatedProfile] = await this.database
             .update(studentProfiles)
             .set({
-              ...(studentData.studentCode !== undefined
-                ? { studentCode: studentData.studentCode }
+              ...(existingStudentProfile.studentCode === null
+                ? { studentCode: await issueStudentCode(this.database) }
                 : {}),
               ...(studentData.grade !== undefined ? { grade: studentData.grade } : {}),
               ...(studentData.schoolName !== undefined
@@ -450,6 +468,14 @@ export class UsersService {
             .returning();
 
           studentProfileRecord = updatedProfile ?? null;
+        } else if (existingStudentProfile.studentCode === null) {
+          const [codedProfile] = await this.database
+            .update(studentProfiles)
+            .set({ studentCode: await issueStudentCode(this.database), updatedAt: new Date() })
+            .where(eq(studentProfiles.userId, id))
+            .returning();
+
+          studentProfileRecord = codedProfile ?? existingStudentProfile;
         } else {
           studentProfileRecord = existingStudentProfile;
         }
@@ -458,7 +484,7 @@ export class UsersService {
           .insert(studentProfiles)
           .values({
             userId: id,
-            studentCode: studentData?.studentCode ?? null,
+            studentCode: await issueStudentCode(this.database),
             grade: studentData?.grade ?? null,
             schoolName: studentData?.schoolName ?? null,
             dateOfBirth: studentData?.dateOfBirth ?? null,
@@ -512,10 +538,16 @@ export class UsersService {
       }
     }
 
+    const currentClasses = await findCurrentClasses({
+      database: this.database,
+      userIds: effectiveRole === "student" ? [id] : [],
+    });
+
     return formatUserDetail({
       user: updatedUser,
       studentProfile: studentProfileRecord,
       teacherProfile: teacherProfileRecord,
+      currentClass: currentClasses.get(id) ?? null,
     });
   }
 

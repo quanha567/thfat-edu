@@ -12,7 +12,6 @@ describe("LeaderboardPinnedBar", () => {
     avatarUrl: null,
     schoolName: "THPT Chuyên",
     totalScore: 78.5,
-    totalExams: 5,
     totalDurationSeconds: 2100,
   };
 

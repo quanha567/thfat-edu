@@ -19,6 +19,13 @@ export const SubmitAttemptResponseSchema = t.Object({
   message: t.String(),
 });
 
+export const AttemptSectionResultSchema = t.Object({
+  sectionId: t.String(),
+  title: t.String(),
+  correctCount: t.Number(),
+  totalSubItems: t.Number(),
+});
+
 export const AttemptResultSchema = t.Object({
   attemptId: t.String(),
   quizId: t.String(),
@@ -34,6 +41,7 @@ export const AttemptResultSchema = t.Object({
   durationMinutes: t.Number(),
   timeSpentSeconds: t.Number(),
   showScoreImmediately: t.Optional(t.Boolean()),
+  sections: t.Array(AttemptSectionResultSchema),
 });
 
 export const StudentExamListItemSchema = t.Object({

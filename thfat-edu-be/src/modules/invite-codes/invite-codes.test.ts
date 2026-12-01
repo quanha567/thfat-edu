@@ -90,6 +90,8 @@ describe("Invite codes routes", () => {
     usedByUserId: null,
     usedByEmail: null,
     usedByName: null,
+    classId: null,
+    classCode: null,
     createdAt: new Date().toISOString(),
   };
 

@@ -3,19 +3,13 @@
 import { ChemRenderer } from "@/components/chemistry/chem-renderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
 
 import { type TQuizSubItem } from "../../types";
 import { type TMatchingOption } from "../matching.types";
 import { ExamMarkdownEditor } from "./exam-markdown-editor";
+import { MatchingAnswerPicker } from "./matching-answer-picker";
 
 export type TSectionEditorMatchingPairsProps = {
   subItems: TQuizSubItem[];
@@ -27,174 +21,121 @@ export type TSectionEditorMatchingPairsProps = {
   onRemovePair: (index: number) => void;
 };
 
+const INLINE_CHEM = "inline text-sm [&>div]:inline [&>p]:m-0 [&>p]:inline";
+
 export function SectionEditorMatchingPairs({
   subItems,
   options,
-  title = "Các vế ghép (Cột 1 - Yêu cầu)",
+  title = "Cột 1 · Vế ghép",
   editorMode = "edit",
   onSubItemChange,
   onAddPair,
   onRemovePair,
 }: TSectionEditorMatchingPairsProps) {
-  return (
-    <div className="border-border/60 bg-muted/10 space-y-2 rounded-lg border p-3">
-      <div className="border-border/40 flex items-center justify-between border-b pb-2">
-        <div className="flex items-center gap-1.5">
-          <span className="bg-primary/20 text-primary text-xxs flex size-4 items-center justify-center rounded-full font-bold">
-            A
-          </span>
-          <span className="text-foreground text-xs font-semibold">
-            {title} ({subItems.length}):
-          </span>
-        </div>
+  const isEdit = editorMode === "edit";
 
-        {editorMode === "edit" && (
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-foreground text-sm font-semibold">
+          {title}
+          <span className="text-muted-foreground ml-1.5 font-normal">({subItems.length})</span>
+        </h3>
+
+        {isEdit ? (
           <Button
             type="button"
             variant="ghost"
-            size="xs"
+            size="sm"
             onClick={onAddPair}
-            className="text-primary hover:bg-primary/10 h-6 gap-1 text-xs font-semibold"
+            className="text-primary hover:bg-primary/10 gap-1.5 text-sm font-semibold"
           >
-            <Plus className="size-3" />
+            <Plus className="size-4" />
             Thêm vế ghép
           </Button>
-        )}
+        ) : null}
       </div>
 
-      {editorMode === "preview" ? (
-        <div className="space-y-1.5">
-          {subItems.map((subItem, sIdx) => {
-            const matchedOption = options.find((opt) => opt.letter === subItem.correctAnswer);
+      <div className="space-y-2.5">
+        {subItems.map((subItem, sIdx) => {
+          const matched = options.find((opt) => opt.letter === subItem.correctAnswer);
 
-            return (
-              <div
-                key={subItem.id || sIdx}
-                className="border-border/40 bg-background/80 flex items-start justify-between gap-3 rounded-lg border p-2 sm:px-2.5"
-              >
-                <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                  <span className="bg-primary/10 text-primary border-primary/20 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold shadow-2xs">
-                    {subItem.label || sIdx + 1}
-                  </span>
-                  <div className="text-foreground mt-0.5 text-xs leading-relaxed sm:text-sm">
-                    {subItem.content.trim() ? (
-                      <ChemRenderer content={subItem.content} />
-                    ) : (
-                      <span className="text-muted-foreground text-xs italic">
-                        Chưa có nội dung vế ghép...
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5 text-xs font-semibold">
-                  <ArrowRight className="text-muted-foreground size-3.5" />
-                  <Badge
-                    variant="outline"
-                    className="border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-400 px-2 py-0.5 font-mono font-bold"
-                  >
-                    {matchedOption ? (
-                      <span title={matchedOption.content} className="flex items-center gap-1">
-                        <span>{matchedOption.letter}</span>
-                        {matchedOption.content.trim() ? (
-                          <span className="flex items-center gap-0.5 font-normal">
-                            (
-                            <ChemRenderer
-                              content={matchedOption.content}
-                              className="inline text-xs [&>div]:inline [&>p]:m-0 [&>p]:inline"
-                            />
-                            )
-                          </span>
-                        ) : null}
-                      </span>
-                    ) : (
-                      subItem.correctAnswer || "Chưa ghép"
-                    )}
-                  </Badge>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="space-y-1.5">
-          {subItems.map((subItem, sIdx) => (
+          return (
             <div
               key={subItem.id || sIdx}
-              className="border-border/40 bg-background/80 hover:border-border hover:bg-muted/10 flex items-start gap-2.5 rounded-lg border p-1.5 transition-all sm:px-2.5"
+              className="border-border/60 bg-card space-y-2.5 rounded-lg border p-3"
             >
-              <span className="bg-primary/10 text-primary border-primary/20 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold shadow-2xs">
-                {subItem.label || sIdx + 1}
-              </span>
-
-              <div className="w-full min-w-0 flex-1">
-                <ExamMarkdownEditor
-                  value={subItem.content}
-                  onChange={(val) => onSubItemChange(sIdx, { content: val })}
-                  placeholder={`Nội dung vế ghép ${sIdx + 1}...`}
-                  rows={1}
-                  compact
-                />
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1 pt-0.5">
-                <ArrowRight className="text-muted-foreground size-3" />
-                <span className="text-muted-foreground text-xs font-normal whitespace-nowrap">
-                  Ghép:
+              <div className="flex items-start gap-3">
+                <span className="bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-md text-sm font-bold">
+                  {sIdx + 1}
                 </span>
 
-                <Select
-                  value={subItem.correctAnswer ?? ""}
-                  onValueChange={(val) => onSubItemChange(sIdx, { correctAnswer: val })}
-                >
-                  <SelectTrigger className="bg-background border-border/60 h-7 min-w-16 px-2 text-xs font-bold">
-                    <SelectValue placeholder="Chọn" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {options.map((opt) => (
-                      <SelectItem key={opt.letter} value={opt.letter} className="text-xs">
-                        <span className="text-primary mr-1.5 shrink-0 font-bold">
-                          {opt.letter}.
-                        </span>
-                        <div className="max-w-[200px] truncate leading-normal">
-                          {opt.content.trim() ? (
-                            <ChemRenderer
-                              content={opt.content}
-                              className="inline text-xs [&>div]:inline [&>p]:m-0 [&>p]:inline"
-                            />
-                          ) : (
-                            `Phương án ${opt.letter}`
-                          )}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="min-w-0 flex-1">
+                  <ExamMarkdownEditor
+                    value={subItem.content}
+                    onChange={(val) => onSubItemChange(sIdx, { content: val })}
+                    editorMode={editorMode}
+                    placeholder={`Nội dung vế ghép ${sIdx + 1} (ví dụ: Dung dịch H2SO4 đặc)...`}
+                    rows={1}
+                    compact
+                  />
+                </div>
 
-                {subItems.length > 1 && (
+                {isEdit && subItems.length > 1 ? (
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-xs"
+                          size="icon-sm"
                           onClick={() => onRemovePair(sIdx)}
-                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive size-6"
+                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive shrink-0"
                           aria-label="Xóa vế ghép này"
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash2 className="size-4" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="top">Xóa vế ghép này</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
+                ) : null}
+              </div>
+
+              <div className="border-border/40 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-2.5 pl-10">
+                <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm">
+                  <ArrowRight className="size-4" />
+                  Ghép với
+                </span>
+
+                {isEdit ? (
+                  <MatchingAnswerPicker
+                    options={options}
+                    value={subItem.correctAnswer}
+                    onChange={(letter) => onSubItemChange(sIdx, { correctAnswer: letter })}
+                  />
+                ) : (
+                  <Badge
+                    variant="outline"
+                    className="border-success-500/30 bg-success-500/10 text-success-700 gap-1.5 px-2.5 py-1 text-sm font-semibold"
+                  >
+                    {matched ? (
+                      <>
+                        {matched.letter}
+                        {matched.content.trim() ? (
+                          <ChemRenderer content={matched.content} className={INLINE_CHEM} />
+                        ) : null}
+                      </>
+                    ) : (
+                      subItem.correctAnswer || "Chưa ghép"
+                    )}
+                  </Badge>
                 )}
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </div>
     </div>
   );
 }

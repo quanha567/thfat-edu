@@ -16,6 +16,13 @@ export type TTeacherProfile = {
   bio: Nullable<string>;
 };
 
+export type TCurrentClass = {
+  id: string;
+  code: string;
+  name: string;
+  academicYear: number;
+};
+
 export type TAuthUser = {
   id: string;
   email: string;
@@ -26,6 +33,7 @@ export type TAuthUser = {
   isActive: boolean;
   studentProfile?: Nullable<TStudentProfile>;
   teacherProfile?: Nullable<TTeacherProfile>;
+  currentClass?: Nullable<TCurrentClass>;
 };
 
 export type TProblemDetails = ProblemDetails;
