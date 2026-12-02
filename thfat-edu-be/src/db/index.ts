@@ -1,57 +1,57 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle as drizzleD1 } from "drizzle-orm/d1";
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
+import type { SqliteRemoteDatabase } from "drizzle-orm/sqlite-proxy";
 
 import { env } from "../config/env";
 import { getWorkerContext } from "../runtime/worker-context";
+import { createRemoteD1Database } from "./remote-d1";
 import * as schema from "./schema";
 
-const PROCESS_POOL_SIZE = 10;
-
-export type TCreateDatabaseOptions = {
-  connectionString: string;
-  max: number;
+/**
+ * Kiểu chung cho mọi cách chạy: binding D1 (Workers), D1 qua HTTP (Bun) và SQLite in-memory (test).
+ * Cả ba đều bất đồng bộ nên service chỉ cần `await`.
+ */
+export type Database = BaseSQLiteDatabase<"async", unknown, typeof schema> & {
+  batch: SqliteRemoteDatabase<typeof schema>["batch"];
 };
 
-export function createDatabase({ connectionString, max }: TCreateDatabaseOptions) {
-  const queryClient = postgres(connectionString, {
-    max,
-    idle_timeout: 20,
-    connect_timeout: 10,
-    // Hyperdrive đã pool kết nối; bỏ bước fetch kiểu mảng để khỏi tốn thêm một round trip.
-    fetch_types: false,
-  });
+/** Binding D1 của Workers; chỉ cần là giá trị mà drizzle-orm/d1 nhận. */
+export type TD1Binding = Parameters<typeof drizzleD1>[0];
 
-  return { queryClient, db: drizzle(queryClient, { schema }) };
+export function createD1Database(binding: TD1Binding): Database {
+  return drizzleD1(binding, { schema });
 }
 
-export type Database = ReturnType<typeof createDatabase>["db"];
+function createProcessDatabase(): Database {
+  const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID } = env;
 
-function createProcessDatabase() {
-  if (!env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required outside Cloudflare Workers.");
+  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
+    throw new Error(
+      "CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and D1_DATABASE_ID are required outside Cloudflare Workers.",
+    );
   }
 
-  return createDatabase({
-    connectionString: env.DATABASE_URL,
-    max: PROCESS_POOL_SIZE,
+  return createRemoteD1Database({
+    accountId: CLOUDFLARE_ACCOUNT_ID,
+    apiToken: CLOUDFLARE_API_TOKEN,
+    databaseId: D1_DATABASE_ID,
   });
 }
 
-let processDatabase: ReturnType<typeof createProcessDatabase> | undefined;
+let processDatabase: Database | undefined;
 
-function getProcessDatabase() {
+function getProcessDatabase(): Database {
   processDatabase ??= createProcessDatabase();
 
   return processDatabase;
 }
 
 /**
- * Trên Workers mỗi request có client riêng (lấy từ `worker-context`), vì I/O của postgres-js không
- * dùng chung được giữa các request. Ngoài Workers dùng một client chung cho cả process, tạo lười ở
- * lần truy vấn đầu tiên.
+ * Trên Workers mỗi request lấy `db` từ `worker-context` (tạo từ binding D1). Ngoài Workers dùng một
+ * client D1 qua HTTP cho cả process, tạo lười ở lần truy vấn đầu tiên.
  */
 function resolveDatabase(): Database {
-  return getWorkerContext()?.db ?? getProcessDatabase().db;
+  return getWorkerContext()?.db ?? getProcessDatabase();
 }
 
 export const db: Database = new Proxy({} as Database, {
@@ -61,10 +61,5 @@ export const db: Database = new Proxy({} as Database, {
     return typeof value === "function" ? value.bind(resolveDatabase()) : value;
   },
 });
-
-/** Đóng client của process (dùng cho seed script). Không làm gì nếu chưa kết nối. */
-export async function closeProcessDatabase(): Promise<void> {
-  await processDatabase?.queryClient.end();
-}
 
 export { schema };

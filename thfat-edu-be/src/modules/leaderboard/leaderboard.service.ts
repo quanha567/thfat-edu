@@ -1,6 +1,7 @@
-import { sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
 import { type Database, db as defaultDb } from "../../db";
+import { examAttempts, quizzes, studentProfiles, users } from "../../db/schema";
 import {
   type TLeaderboardItem,
   type TLeaderboardQuery,
@@ -9,94 +10,94 @@ import {
   type TLeaderboardResponse,
 } from "./leaderboard.model";
 
-type TRankedUserRow = {
-  rank: string | number;
-  user_id: string;
-  full_name: string;
-  avatar_url: string | null;
-  gender?: string | null;
-  school_name: string | null;
-  total_score: string | number;
-  total_duration_seconds: string | number;
-};
-
-type TQuizRow = {
-  id: string;
-  code: string;
-  title: string;
-  participant_count: string | number;
-};
-
-type TCountRow = { count: string | number };
-
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = 10;
+const RANKED_QUIZ_STATUSES = ["published", "archived"] as const;
 
-function extractRows<TRow>(result: unknown): TRow[] {
-  if (Array.isArray(result)) return result as TRow[];
-  if (
-    result &&
-    typeof result === "object" &&
-    "rows" in result &&
-    Array.isArray((result as { rows: unknown }).rows)
-  ) {
-    return (result as { rows: TRow[] }).rows;
-  }
-
-  return [];
-}
-
-function mapRowToLeaderboardItem(row: TRankedUserRow): TLeaderboardItem {
-  return {
-    rank: Number(row.rank),
-    userId: row.user_id,
-    fullName: row.full_name,
-    avatarUrl: row.avatar_url,
-    gender: (row.gender as "male" | "female" | "other") || null,
-    schoolName: row.school_name,
-    totalScore: Number(row.total_score),
-    totalDurationSeconds: Number(row.total_duration_seconds),
-  };
-}
+// Thời gian làm bài tính bằng giây, từ hai mốc epoch mili giây; không âm.
+const DURATION_SECONDS = sql`max(0, (${examAttempts.submittedAt} - ${examAttempts.startedAt}) / 1000)`;
+const BEST_SCORE = sql`coalesce(${examAttempts.score}, 0)`;
 
 /**
  * Bảng vinh danh theo đề: mỗi học sinh một dòng, lấy lượt tốt nhất của đề. Thứ tự: điểm cao → làm
  * nhanh → nộp sớm → user_id (để phân trang ổn định). Chỉ tính đề đã published/archived, chưa xóa
  * mềm; bỏ lượt không trả lời câu nào.
  */
-function buildQuizRankQuery(quizId: string) {
-  return sql`
-    WITH eligible_quiz AS (
-      SELECT q.id FROM quizzes q
-      WHERE q.id = ${quizId}::uuid AND q.deleted_at IS NULL AND q.status IN ('published', 'archived')
-    ),
-    best_attempt AS (
-      SELECT DISTINCT ON (ea.user_id)
-        ea.user_id,
-        COALESCE(ea.score::numeric, 0) AS best_score,
-        GREATEST(0, EXTRACT(EPOCH FROM (ea.submitted_at - ea.started_at))) AS best_duration,
-        ea.submitted_at
-      FROM exam_attempts ea
-      JOIN eligible_quiz eq ON eq.id = ea.quiz_id
-      WHERE ea.status = 'submitted' AND ea.total_answered > 0
-      ORDER BY ea.user_id,
-        COALESCE(ea.score::numeric, 0) DESC,
-        GREATEST(0, EXTRACT(EPOCH FROM (ea.submitted_at - ea.started_at))) ASC,
-        ea.submitted_at ASC
-    ),
-    ranked_users AS (
-      SELECT
-        ROW_NUMBER() OVER (
-          ORDER BY ba.best_score DESC, ba.best_duration ASC, ba.submitted_at ASC, ba.user_id ASC
-        ) AS rank,
-        ba.user_id, u.full_name, u.avatar_url, u.gender, sp.school_name,
-        ba.best_score AS total_score, ba.best_duration::integer AS total_duration_seconds
-      FROM best_attempt ba
-      JOIN users u ON u.id = ba.user_id
-      LEFT JOIN student_profiles sp ON sp.user_id = ba.user_id
-      WHERE u.is_active = true AND u.role = 'student'
-    )
-  `;
+function buildRankedUsers({ database, quizId }: { database: Database; quizId: string }) {
+  const bestAttempt = database.$with("best_attempt").as(
+    database
+      .select({
+        userId: examAttempts.userId,
+        bestScore: sql<number>`${BEST_SCORE}`.as("best_score"),
+        bestDuration: sql<number>`${DURATION_SECONDS}`.as("best_duration"),
+        submittedAt: examAttempts.submittedAt,
+        attemptRank: sql<number>`row_number() over (
+          partition by ${examAttempts.userId}
+          order by ${BEST_SCORE} desc, ${DURATION_SECONDS} asc, ${examAttempts.submittedAt} asc
+        )`.as("attempt_rank"),
+      })
+      .from(examAttempts)
+      .innerJoin(quizzes, eq(quizzes.id, examAttempts.quizId))
+      .where(
+        and(
+          eq(quizzes.id, quizId),
+          isNull(quizzes.deletedAt),
+          inArray(quizzes.status, [...RANKED_QUIZ_STATUSES]),
+          eq(examAttempts.status, "submitted"),
+          gt(examAttempts.totalAnswered, 0),
+        ),
+      ),
+  );
+
+  return database.$with("ranked_users").as(
+    database
+      .with(bestAttempt)
+      .select({
+        rank: sql<number>`row_number() over (
+          order by ${bestAttempt.bestScore} desc, ${bestAttempt.bestDuration} asc,
+            ${bestAttempt.submittedAt} asc, ${bestAttempt.userId} asc
+        )`.as("rank"),
+        userId: bestAttempt.userId,
+        fullName: users.fullName,
+        avatarUrl: users.avatarUrl,
+        gender: users.gender,
+        schoolName: studentProfiles.schoolName,
+        totalScore: sql<number>`${bestAttempt.bestScore}`.as("total_score"),
+        totalDurationSeconds: sql<number>`cast(${bestAttempt.bestDuration} as integer)`.as(
+          "total_duration_seconds",
+        ),
+      })
+      .from(bestAttempt)
+      .innerJoin(users, eq(users.id, bestAttempt.userId))
+      .leftJoin(studentProfiles, eq(studentProfiles.userId, bestAttempt.userId))
+      .where(
+        and(eq(bestAttempt.attemptRank, 1), eq(users.isActive, true), eq(users.role, "student")),
+      ),
+  );
+}
+
+type TRankedRow = {
+  rank: number;
+  userId: string;
+  fullName: string;
+  avatarUrl: string | null;
+  gender: "male" | "female" | "other" | null;
+  schoolName: string | null;
+  totalScore: number;
+  totalDurationSeconds: number;
+};
+
+function mapRowToLeaderboardItem(row: TRankedRow): TLeaderboardItem {
+  return {
+    rank: Number(row.rank),
+    userId: row.userId,
+    fullName: row.fullName,
+    avatarUrl: row.avatarUrl,
+    gender: row.gender || null,
+    schoolName: row.schoolName,
+    totalScore: Number(row.totalScore),
+    totalDurationSeconds: Number(row.totalDurationSeconds),
+  };
 }
 
 export class LeaderboardService {
@@ -110,27 +111,30 @@ export class LeaderboardService {
     const page = Math.max(1, query.page ?? 1);
     const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, query.limit ?? DEFAULT_PAGE_SIZE));
     const offset = (page - 1) * limit;
-    const baseQuery = buildQuizRankQuery(quizId);
+    const ranked = buildRankedUsers({ database: this.db, quizId });
 
-    const countResult = await this.db.execute(sql`
-      ${baseQuery}
-      SELECT COUNT(*)::text AS count FROM ranked_users;
-    `);
-    const total = Number(extractRows<TCountRow>(countResult)[0]?.count ?? "0");
+    const [countRow] = await this.db.with(ranked).select({ total: count() }).from(ranked);
+    const total = Number(countRow?.total ?? 0);
 
-    const itemsResult = await this.db.execute(sql`
-      ${baseQuery}
-      SELECT * FROM ranked_users ORDER BY rank ASC LIMIT ${limit} OFFSET ${offset};
-    `);
-    const items = extractRows<TRankedUserRow>(itemsResult).map(mapRowToLeaderboardItem);
+    const rows = await this.db
+      .with(ranked)
+      .select()
+      .from(ranked)
+      .orderBy(asc(ranked.rank))
+      .limit(limit)
+      .offset(offset);
+    const items = rows.map(mapRowToLeaderboardItem);
 
     let myRank: TLeaderboardItem | null = null;
+
     if (currentUserId) {
-      const myRankResult = await this.db.execute(sql`
-        ${baseQuery}
-        SELECT * FROM ranked_users WHERE user_id = ${currentUserId}::uuid LIMIT 1;
-      `);
-      const myRankRow = extractRows<TRankedUserRow>(myRankResult)[0];
+      const [myRankRow] = await this.db
+        .with(ranked)
+        .select()
+        .from(ranked)
+        .where(eq(ranked.userId, currentUserId))
+        .limit(1);
+
       myRank = myRankRow ? mapRowToLeaderboardItem(myRankRow) : null;
     }
 
@@ -143,36 +147,55 @@ export class LeaderboardService {
     const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
 
-    const baseQuery = sql`
-      WITH quiz_participants AS (
-        SELECT q.id, q.code, q.title, q.created_at, COUNT(DISTINCT ea.user_id) AS participant_count
-        FROM quizzes q
-        JOIN exam_attempts ea ON ea.quiz_id = q.id
-          AND ea.status = 'submitted' AND ea.total_answered > 0
-        JOIN users u ON u.id = ea.user_id AND u.is_active = true AND u.role = 'student'
-        WHERE q.deleted_at IS NULL AND q.status IN ('published', 'archived')
-        GROUP BY q.id
-      )
-    `;
+    const participants = this.db.$with("quiz_participants").as(
+      this.db
+        .select({
+          id: quizzes.id,
+          code: quizzes.code,
+          title: quizzes.title,
+          createdAt: quizzes.createdAt,
+          participantCount: countDistinct(examAttempts.userId).as("participant_count"),
+        })
+        .from(quizzes)
+        .innerJoin(
+          examAttempts,
+          and(
+            eq(examAttempts.quizId, quizzes.id),
+            eq(examAttempts.status, "submitted"),
+            gt(examAttempts.totalAnswered, 0),
+          ),
+        )
+        .innerJoin(
+          users,
+          and(
+            eq(users.id, examAttempts.userId),
+            eq(users.isActive, true),
+            eq(users.role, "student"),
+          ),
+        )
+        .where(and(isNull(quizzes.deletedAt), inArray(quizzes.status, [...RANKED_QUIZ_STATUSES])))
+        .groupBy(quizzes.id),
+    );
 
-    const countResult = await this.db.execute(sql`
-      ${baseQuery}
-      SELECT COUNT(*)::text AS count FROM quiz_participants;
-    `);
-    const total = Number(extractRows<TCountRow>(countResult)[0]?.count ?? "0");
+    const [countRow] = await this.db
+      .with(participants)
+      .select({ total: count() })
+      .from(participants);
+    const total = Number(countRow?.total ?? 0);
 
-    const itemsResult = await this.db.execute(sql`
-      ${baseQuery}
-      SELECT id, code, title, participant_count::text AS participant_count
-      FROM quiz_participants
-      ORDER BY created_at DESC, id ASC
-      LIMIT ${limit} OFFSET ${offset};
-    `);
-    const items = extractRows<TQuizRow>(itemsResult).map((row) => ({
+    const rows = await this.db
+      .with(participants)
+      .select()
+      .from(participants)
+      .orderBy(desc(participants.createdAt), asc(participants.id))
+      .limit(limit)
+      .offset(offset);
+
+    const items = rows.map((row) => ({
       id: row.id,
       code: row.code,
       title: row.title,
-      participantCount: Number(row.participant_count),
+      participantCount: Number(row.participantCount),
     }));
 
     return { items, total, page, limit };

@@ -2,7 +2,7 @@
 
 Tài liệu này hướng dẫn thiết lập và triển khai **`thfat-edu`** lên **Cloudflare Workers (gói Workers Paid, $5/tháng)** thông qua **GitHub Actions**.
 
-> **Sắp thay đổi:** DB sẽ chuyển từ Postgres/Hyperdrive sang D1 và ảnh từ ImageKit sang R2 (xem `docs/adr/0007-d1-and-r2-replace-postgres-and-imagekit.md`). Các mục về Hyperdrive, ImageKit, migration và chạy local bên dưới sẽ được cập nhật trong từng PR triển khai; đến lúc đó, tài liệu này vẫn mô tả trạng thái hiện tại.
+> **Đã chuyển:** DB dùng Cloudflare D1 và ảnh dùng R2 (xem `docs/adr/0007-d1-and-r2-replace-postgres-and-imagekit.md`).
 
 ---
 
@@ -17,7 +17,7 @@ Hai Worker, một origin duy nhất:
 
 - **FE Worker nhận mọi request.** `/api/*` được chuyển sang BE qua service binding `BE` (xem `thfat-edu-fe/cloudflare/worker.ts`), nên trình duyệt chỉ thấy một origin: cookie `sameSite=lax` và CORS khớp chính xác vẫn dùng được.
 - **Gọi BE phía server (SSR)** dùng host giả `http://backend.internal` (biến `BACKEND_URL`), cũng đi qua service binding.
-- **Database**: Postgres hiện tại (Singapore), nối qua **Hyperdrive** (`env.HYPERDRIVE`). Mỗi request tạo một client `postgres-js` riêng (`max: 5`).
+- **Database**: Cloudflare **D1** (SQLite), binding `env.DB`. Không có transaction tương tác, nên ghi nhiều bảng dùng `db.batch` (nguyên tử); mỗi câu lệnh tối đa 100 tham số bind.
 - **Cache của FE**: R2 (incremental cache) + D1 (tag cache cho `updateTag`/`revalidateTag`).
 - **Rate limit**: Rate Limiting binding (`RL_LOGIN`, `RL_REGISTER`, `RL_EXPENSIVE`, `RL_WRITE`, `RL_READ`).
 - **Ảnh tải lên**: R2 bucket `thfat-edu-media` (binding `MEDIA`), phục vụ công khai qua `https://cdn.thfat-edu.vn`.
@@ -37,13 +37,13 @@ Hai Worker, một origin duy nhất:
 Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux/WSL hoặc dùng Dashboard.
 
 1. **Account**: tạo tài khoản Cloudflare và nâng cấp lên **Workers Paid** (Dashboard $\rightarrow$ Workers & Pages $\rightarrow$ Plans).
-2. **Hyperdrive** (trỏ vào Postgres Singapore hiện tại):
+2. **D1 database**:
 
    ```bash
-   bunx wrangler hyperdrive create thfat-edu-db --connection-string="postgres://USER:PASSWORD@HOST:5432/DBNAME"
+   bunx wrangler d1 create thfat-edu-db
    ```
 
-   Ghi lại `id` được in ra.
+   Ghi lại `database_id` được in ra. Dev và prod dùng chung một database này.
 
 3. **R2 bucket**:
 
@@ -67,7 +67,7 @@ Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux
 
    Ghi lại `database_id`.
 
-5. **API token** cho GitHub Actions: Dashboard $\rightarrow$ My Profile $\rightarrow$ API Tokens $\rightarrow$ Create Token $\rightarrow$ template **Edit Cloudflare Workers**, rồi thêm quyền **D1: Edit**, **Workers R2 Storage: Edit** và **Hyperdrive: Edit** trên đúng account. Ghi lại **Account ID** (Dashboard $\rightarrow$ Workers & Pages $\rightarrow$ cột phải).
+5. **API token** cho GitHub Actions: Dashboard $\rightarrow$ My Profile $\rightarrow$ API Tokens $\rightarrow$ Create Token $\rightarrow$ template **Edit Cloudflare Workers**, rồi thêm quyền **D1: Edit** và **Workers R2 Storage: Edit** trên đúng account. Ghi lại **Account ID** (Dashboard $\rightarrow$ Workers & Pages $\rightarrow$ cột phải).
 
 ---
 
@@ -75,12 +75,12 @@ Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux
 
 **`thfat-edu-be/wrangler.jsonc`** — thay các giá trị `REPLACE_ME`:
 
-| Khoá                       | Giá trị                                                      |
-| :------------------------- | :----------------------------------------------------------- |
-| `hyperdrive[0].id`         | ID Hyperdrive ở bước 1                                       |
-| `vars.FRONTEND_URL`        | `https://thfat-edu.vn` (domain của FE, xem `docs/DOMAIN.md`) |
-| `vars.FIREBASE_PROJECT_ID` | Project ID Firebase                                          |
-| `vars.MEDIA_PUBLIC_URL`    | `https://cdn.thfat-edu.vn` (custom domain của bucket R2)     |
+| Khoá                          | Giá trị                                                      |
+| :---------------------------- | :----------------------------------------------------------- |
+| `d1_databases[0].database_id` | `database_id` D1 ở bước 2                                    |
+| `vars.FRONTEND_URL`           | `https://thfat-edu.vn` (domain của FE, xem `docs/DOMAIN.md`) |
+| `vars.FIREBASE_PROJECT_ID`    | Project ID Firebase                                          |
+| `vars.MEDIA_PUBLIC_URL`       | `https://cdn.thfat-edu.vn` (custom domain của bucket R2)     |
 
 **`thfat-edu-fe/wrangler.jsonc`** — thay `d1_databases[0].database_id` bằng ID D1 ở bước 1 (và tên bucket R2 nếu bạn đặt khác).
 
@@ -130,12 +130,14 @@ FE không build được trên Windows nên lần deploy đầu của FE do CD l
 
 ## 6. Database migrations
 
-Hyperdrive không dùng để chạy `drizzle-kit`. Chạy migration từ máy bạn, trỏ thẳng vào Postgres:
+Migration là file SQL trong `thfat-edu-be/src/db/migrations` (sinh bằng `bun run db:generate`). Áp dụng lên D1 thật:
 
 ```bash
 cd thfat-edu-be
-DATABASE_URL="postgres://..." bun run db:migrate
+bun run db:migrate
 ```
+
+Trước thao tác phá hủy, sao lưu bằng `bunx wrangler d1 export thfat-edu-db --remote --output backup.sql`; D1 còn có Time Travel để khôi phục theo thời điểm.
 
 ---
 
@@ -154,7 +156,7 @@ Trên URL thật:
 
 ## 8. Chạy local
 
-Không đổi: `bun run db:up` (Postgres), `bun run dev:be` (`:3001`) và `bun run dev:fe` (`:3000`) ở thư mục gốc. Muốn chạy thử Worker thật, dùng Linux/WSL: `bun run cf:dev` trong `thfat-edu-be` và `bun run cf:preview` trong `thfat-edu-fe`.
+`bun run dev:be` (`:3001`) và `bun run dev:fe` (`:3000`) ở thư mục gốc. BE ngoài Workers gọi D1 thật qua HTTP: điền `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `D1_DATABASE_ID` vào `thfat-edu-be/.env`. Muốn chạy thử Worker thật, dùng Linux/WSL: `bun run cf:dev` trong `thfat-edu-be` và `bun run cf:preview` trong `thfat-edu-fe`.
 
 ---
 
@@ -184,7 +186,7 @@ Bản Vercel hiện tại vẫn chạy nguyên trạng cho đến khi bạn xoá
 
 ### Migration tự động (tuỳ chọn)
 
-CD có bước **Apply database migrations**, chỉ chạy khi có file mới trong `thfat-edu-be/src/db/migrations/` **và** đã đặt GitHub secret `MIGRATION_DATABASE_URL`. Dùng connection string **trực tiếp** của Postgres (không qua Hyperdrive, không dùng endpoint pooler). Nếu chưa đặt secret, CD chỉ cảnh báo và bạn chạy `bun run db:migrate` tay như mục 6.
+CD có bước **Apply database migrations**, chỉ chạy khi có file mới trong `thfat-edu-be/src/db/migrations/` (dùng `wrangler d1 migrations apply`, cùng secret `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` như deploy).
 
 Migration chạy **trước** khi deploy code mới, nên phải tương thích ngược với code đang chạy: thêm cột hoặc bảng trước, chỉ xoá hoặc đổi tên ở một lần deploy sau khi code không còn dùng.
 
@@ -202,6 +204,6 @@ cd thfat-edu-be && bunx wrangler rollback --name thfat-edu-be
 ### Giám sát
 
 - Logs: Dashboard, Worker, Observability (đã bật). BE ghi log JSON qua `pino`.
-- Hyperdrive giới hạn tối đa 60 kết nối tới Postgres (`origin_connection_limit`); theo dõi giới hạn kết nối của gói Neon đang dùng.
+- D1 giới hạn 10 GB mỗi database và ghi ở một region; theo dõi dung lượng ở Dashboard (Storage & Databases, D1).
 - Đặt thông báo chi phí trong Cloudflare Dashboard (Billing, Notifications).
 - Dependabot (`.github/dependabot.yml`) mở PR cập nhật dependency mỗi tuần.

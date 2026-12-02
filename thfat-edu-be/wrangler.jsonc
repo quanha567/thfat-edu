@@ -40,7 +40,16 @@
   // Local: `wrangler dev` chỉ mô phỏng (ghi ra console). Đặt "remote": true để gửi thật.
   "send_email": [{ "name": "EMAIL" }],
 
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ff5f42fea5034961b65fe0172c0c96a9" }],
+  // D1 (SQLite): `bun run db:migrate:remote` áp dụng migration. Điền database_id sau khi chạy
+  // `bunx wrangler d1 create thfat-edu-db`. Dev và prod dùng chung một database (ADR 0007).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "thfat-edu-db",
+      "database_id": "4ecb8fcc-1334-4787-8b72-b8dc52567615",
+      "migrations_dir": "src/db/migrations",
+    },
+  ],
 
   // Rate Limiting binding chỉ hỗ trợ cửa sổ 10s hoặc 60s. Bucket "register" trước đây là 5 lần
   // mỗi 15 phút, nay là 3 lần mỗi phút.

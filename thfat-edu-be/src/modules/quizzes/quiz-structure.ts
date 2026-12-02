@@ -98,8 +98,8 @@ export async function loadQuizCounts(
   const rows = await database
     .select({
       quizId: quizSections.quizId,
-      totalQuestions: sql<number>`count(distinct ${quizQuestions.id})::int`,
-      totalSubItems: sql<number>`count(${quizSubItems.id})::int`,
+      totalQuestions: sql<number>`count(distinct ${quizQuestions.id})`,
+      totalSubItems: sql<number>`count(${quizSubItems.id})`,
     })
     .from(quizSections)
     .leftJoin(quizQuestions, eq(quizQuestions.sectionId, quizSections.id))

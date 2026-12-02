@@ -1,15 +1,16 @@
 import { type InferInsertModel, type InferSelectModel, relations } from "drizzle-orm";
-import { jsonb, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+import { jsonColumn, updatedAtColumn, uuidColumn } from "../columns";
 import { users } from "./users";
 
-export const systemSettings = pgTable("system_settings", {
-  key: varchar("key", { length: 64 }).primaryKey(),
-  value: jsonb("value").notNull(),
-  category: varchar("category", { length: 64 }).notNull(),
+export const systemSettings = sqliteTable("system_settings", {
+  key: text("key").primaryKey(),
+  value: jsonColumn<unknown>("value").notNull(),
+  category: text("category").notNull(),
   description: text("description"),
-  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedBy: uuidColumn("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: updatedAtColumn(),
 });
 
 export const systemSettingsRelations = relations(systemSettings, ({ one }) => ({
