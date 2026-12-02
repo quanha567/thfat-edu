@@ -36,8 +36,6 @@ export function ArticleForm({ article }: TArticleFormProps) {
   const isEditing = Boolean(article);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
-  const [draftId] = useState(() => crypto.randomUUID());
-  const mediaOwnerId = article?.id ?? draftId;
   const { data: categories = [] } = useCategories();
 
   const createMutation = useCreateArticle();
@@ -86,8 +84,8 @@ export function ArticleForm({ article }: TArticleFormProps) {
     let content = values.content;
 
     try {
-      // Upload any inline blob: images to ImageKit before saving
-      content = await uploadBlobImagesInHtml(content, `/articles/content/${mediaOwnerId}`);
+      // Upload any inline blob: images to R2 before saving
+      content = await uploadBlobImagesInHtml(content, "articles");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không thể tải ảnh trong nội dung lên.");
 
@@ -229,7 +227,7 @@ export function ArticleForm({ article }: TArticleFormProps) {
                   value={field.value}
                   onChange={field.onChange}
                   editable={!isPending && !isStreaming}
-                  uploadFolder={`/articles/content/${mediaOwnerId}`}
+                  canUploadImages
                 />
               )}
             />
@@ -237,7 +235,7 @@ export function ArticleForm({ article }: TArticleFormProps) {
               <p className="text-destructive text-xs font-medium">{errors.content.message}</p>
             )}
             {isUploadingImages && (
-              <p className="text-muted-foreground text-xs">Đang tải ảnh lên ImageKit...</p>
+              <p className="text-muted-foreground text-xs">Đang tải ảnh lên...</p>
             )}
           </div>
         </div>
@@ -249,7 +247,6 @@ export function ArticleForm({ article }: TArticleFormProps) {
             setValue={setValue}
             isPending={isPending}
             isEditing={isEditing}
-            articleId={mediaOwnerId}
           />
         </div>
       </div>

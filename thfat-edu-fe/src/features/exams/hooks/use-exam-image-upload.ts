@@ -3,8 +3,6 @@
 import { useUploadMedia } from "@/hooks/use-upload";
 import { useCallback } from "react";
 
-const EXAM_IMAGE_FOLDER = "/exams/images";
-
 export type TUseExamImageUploadReturn = {
   isUploading: boolean;
   uploadImage: (file: File) => Promise<string | null>;
@@ -16,11 +14,7 @@ export function useExamImageUpload(): TUseExamImageUploadReturn {
   const uploadImage = useCallback(
     async (file: File): Promise<string | null> => {
       try {
-        const result = await mutateAsync({
-          file,
-          folder: EXAM_IMAGE_FOLDER,
-          fileName: "exam-image",
-        });
+        const result = await mutateAsync({ file, category: "quizzes" });
 
         return result.url;
       } catch {

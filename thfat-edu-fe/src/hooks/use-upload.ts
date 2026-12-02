@@ -5,10 +5,11 @@ import { queryKeys } from "@/lib/query-keys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+export type TMediaCategory = "articles" | "quizzes";
+
 type TUploadResponse = {
   url: string;
-  fileId: string;
-  name: string;
+  key: string;
 };
 
 type TUploadAvatarOptions = {
@@ -18,8 +19,7 @@ type TUploadAvatarOptions = {
 
 type TUploadMediaOptions = {
   file: File;
-  folder: string;
-  fileName?: string;
+  category: TMediaCategory;
   onSuccess?: (result: TUploadResponse) => void;
 };
 
@@ -61,14 +61,10 @@ export function useUploadAvatar({ onSuccess }: Pick<TUploadAvatarOptions, "onSuc
 
 export function useUploadMedia({ onSuccess }: Pick<TUploadMediaOptions, "onSuccess"> = {}) {
   return useMutation<TUploadResponse, Error, Omit<TUploadMediaOptions, "onSuccess">>({
-    mutationFn: async ({ file, folder, fileName }) => {
+    mutationFn: async ({ file, category }) => {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("folder", folder);
-
-      if (fileName) {
-        formData.append("fileName", fileName);
-      }
+      formData.append("category", category);
 
       return postUpload("/api/upload/media", formData);
     },
@@ -82,10 +78,13 @@ export function useUploadMedia({ onSuccess }: Pick<TUploadMediaOptions, "onSucce
 }
 
 /**
- * Scans an HTML string for blob: image URLs, uploads each one to ImageKit via /upload/media, and
- * returns the HTML with all blob: URLs replaced by the returned ImageKit URLs.
+ * Scans an HTML string for blob: image URLs, uploads each one to R2 via /upload/media, and returns
+ * the HTML with all blob: URLs replaced by the returned CDN URLs.
  */
-export async function uploadBlobImagesInHtml(html: string, folder: string): Promise<string> {
+export async function uploadBlobImagesInHtml(
+  html: string,
+  category: TMediaCategory,
+): Promise<string> {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
   const images = Array.from(doc.querySelectorAll<HTMLImageElement>("img[src^='blob:']"));
@@ -110,7 +109,7 @@ export async function uploadBlobImagesInHtml(html: string, folder: string): Prom
 
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("folder", folder);
+      formData.append("category", category);
 
       const res = await fetch("/api/upload/media", {
         method: "POST",

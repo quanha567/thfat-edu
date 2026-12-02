@@ -32,9 +32,8 @@ export const EnvSchema = t.Object({
   NVIDIA_API_KEY: t.Optional(t.String()),
   /** Secret của Cloudflare Turnstile. Không đặt thì bỏ qua xác minh chống bot (dev, test). */
   TURNSTILE_SECRET_KEY: t.Optional(t.String()),
-  IMAGEKIT_PUBLIC_KEY: t.String({ minLength: 1 }),
-  IMAGEKIT_PRIVATE_KEY: t.String({ minLength: 1 }),
-  IMAGEKIT_URL_ENDPOINT: t.String({ minLength: 1 }),
+  /** Origin công khai của bucket R2 chứa ảnh (custom domain), không có dấu `/` cuối. */
+  MEDIA_PUBLIC_URL: t.String({ minLength: 1 }),
 });
 
 export type TEnv = Static<typeof EnvSchema>;
@@ -61,13 +60,8 @@ function loadEnv(): TEnv {
     FIREBASE_SERVICE_ACCOUNT_PATH: process.env.FIREBASE_SERVICE_ACCOUNT_PATH,
     NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY || undefined,
-    IMAGEKIT_PUBLIC_KEY:
-      process.env.IMAGEKIT_PUBLIC_KEY ?? (isTest ? "test_imagekit_public_key" : undefined),
-    IMAGEKIT_PRIVATE_KEY:
-      process.env.IMAGEKIT_PRIVATE_KEY ?? (isTest ? "test_imagekit_private_key" : undefined),
-    IMAGEKIT_URL_ENDPOINT:
-      process.env.IMAGEKIT_URL_ENDPOINT ??
-      (isTest ? "https://ik.imagekit.io/test_imagekit_id" : undefined),
+    MEDIA_PUBLIC_URL:
+      process.env.MEDIA_PUBLIC_URL ?? (isTest ? "https://cdn.test.example" : undefined),
   };
 
   if (!Value.Check(EnvSchema, rawEnv)) {

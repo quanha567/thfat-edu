@@ -10,12 +10,23 @@ export type TRateLimiterBinding = {
   limit: (options: { key: string }) => Promise<{ success: boolean }>;
 };
 
+/** Phần của R2 bucket binding mà BE dùng (`env.MEDIA.put`). */
+export type TMediaBucket = {
+  put: (
+    key: string,
+    value: ArrayBuffer,
+    options?: { httpMetadata?: { contentType?: string; cacheControl?: string } },
+  ) => Promise<unknown>;
+};
+
 export type TWorkerContext = {
   /** Drizzle client riêng cho request này (Workers không dùng chung I/O giữa các request). */
   db: Database;
   rateLimiters: Partial<Record<TRateLimitBucket, TRateLimiterBinding>>;
   /** Binding `send_email` của Cloudflare. Không có (dev, test) thì bỏ qua việc gửi mail. */
   mailBinding?: TMailBinding;
+  /** R2 bucket chứa ảnh tải lên (binding `MEDIA`). */
+  mediaBucket?: TMediaBucket;
   /** `ctx.waitUntil` của Worker, để việc chạy nền (gửi mail) không chặn response. */
   waitUntil?: (promise: Promise<unknown>) => void;
   /**

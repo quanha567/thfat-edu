@@ -1,3 +1,7 @@
+---
+status: accepted (phần D1 và ImageKit được ADR 0007 thay thế)
+---
+
 # Chạy trên Cloudflare Workers thay cho Vercel Services
 
 Ứng dụng chuyển từ Vercel Services sang hai Cloudflare Worker (gói Workers Paid, $5/tháng): `thfat-edu-fe` (Next.js qua `@opennextjs/cloudflare`) và `thfat-edu-be` (Elysia với `CloudflareAdapter`). FE Worker nhận mọi request và chuyển `/api/*` sang BE qua service binding, nên trình duyệt vẫn chỉ thấy một origin như trước. Quyết định này thay thế các phần nói về Vercel trong ADR 0003 và ADR 0004; cách chạy và deploy xem `docs/DEPLOYMENT.md`.

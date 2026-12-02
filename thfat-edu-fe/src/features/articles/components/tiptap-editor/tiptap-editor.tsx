@@ -14,8 +14,8 @@ export type TTiptapEditorProps = {
   placeholder?: string;
   className?: string;
   editable?: boolean;
-  /** ImageKit folder for inline image uploads, e.g. /articles/content */
-  uploadFolder?: string;
+  /** Whether the toolbar offers inline image uploads. */
+  canUploadImages?: boolean;
 };
 
 export function TiptapEditor({
@@ -23,7 +23,7 @@ export function TiptapEditor({
   onChange,
   className = "",
   editable = true,
-  uploadFolder,
+  canUploadImages,
 }: TTiptapEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
@@ -69,7 +69,7 @@ export function TiptapEditor({
     <div
       className={`border-border/80 bg-card focus-within:ring-primary-500/20 focus-within:border-primary-500 flex flex-col overflow-hidden rounded-xl border shadow-2xs transition-all focus-within:ring-2 ${className}`}
     >
-      {editable && <TiptapToolbar editor={editor} uploadFolder={uploadFolder} />}
+      {editable && <TiptapToolbar editor={editor} canUploadImages={canUploadImages} />}
       <div className="flex-1 overflow-y-auto">
         <EditorContent editor={editor} />
       </div>

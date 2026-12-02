@@ -6,7 +6,11 @@ import { createDatabase } from "./db";
 import { AttemptsService } from "./modules/attempts/attempts.service";
 import type { TMailBinding } from "./modules/mail/mail.model";
 import { withBodyCleanup } from "./runtime/body-cleanup";
-import { runWithWorkerContext, type TRateLimiterBinding } from "./runtime/worker-context";
+import {
+  runWithWorkerContext,
+  type TMediaBucket,
+  type TRateLimiterBinding,
+} from "./runtime/worker-context";
 
 export type TWorkerEnv = {
   HYPERDRIVE: { connectionString: string };
@@ -16,6 +20,7 @@ export type TWorkerEnv = {
   RL_WRITE?: TRateLimiterBinding;
   RL_READ?: TRateLimiterBinding;
   EMAIL?: TMailBinding;
+  MEDIA?: TMediaBucket;
 };
 
 export type TExecutionContext = {
@@ -46,6 +51,7 @@ export default {
           read: env.RL_READ,
         },
         mailBinding: env.EMAIL,
+        mediaBucket: env.MEDIA,
         waitUntil: (promise) => ctx.waitUntil(promise),
       },
       () => app.fetch(request),

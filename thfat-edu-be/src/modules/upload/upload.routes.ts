@@ -15,8 +15,7 @@ export const uploadRoutes = new Elysia({ prefix: "/upload" })
     async ({ authService, uploadService: svc, currentUser, body }) => {
       const result = await svc.uploadFile({
         file: body.file,
-        folder: `/avatars/${currentUser.id}`,
-        fileName: "avatar",
+        category: "avatars",
       });
 
       await authService.updateMe({
@@ -46,8 +45,7 @@ export const uploadRoutes = new Elysia({ prefix: "/upload" })
 
       const result = await svc.uploadFile({
         file: body.file,
-        folder: body.folder,
-        fileName: body.fileName ?? "image",
+        category: body.category,
       });
 
       return result;
@@ -55,10 +53,9 @@ export const uploadRoutes = new Elysia({ prefix: "/upload" })
     {
       body: t.Object({
         file: t.File({ description: "Image file (jpg, jpeg, png, webp, max 5MB)" }),
-        folder: t.String({
-          description: "Target ImageKit folder path, e.g. /articles/thumbnails/uuid",
+        category: t.Union([t.Literal("articles"), t.Literal("quizzes")], {
+          description: "Loại media, quyết định tiền tố key trong R2",
         }),
-        fileName: t.Optional(t.String({ description: "Base file name without extension" })),
       }),
       response: UploadResponseSchema,
       detail: {
