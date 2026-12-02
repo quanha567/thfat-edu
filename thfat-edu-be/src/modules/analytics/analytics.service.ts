@@ -151,10 +151,10 @@ export class AnalyticsService {
   ): Promise<TDashboardAnalyticsResponse["kpi"]> {
     const [currentStats] = await this.database
       .select({
-        totalAttempts: sql<number>`count(${examAttempts.id})::int`,
-        submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)::int`,
-        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score}::numeric / ${quizzes.totalPoints}::numeric) * 10 else null end), 0)::float`,
-        activeCandidates: sql<number>`count(distinct ${examAttempts.userId})::int`,
+        totalAttempts: sql<number>`count(${examAttempts.id})`,
+        submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
+        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score} / ${quizzes.totalPoints}) * 10 else null end), 0)`,
+        activeCandidates: sql<number>`count(distinct ${examAttempts.userId})`,
       })
       .from(examAttempts)
       .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))
@@ -168,10 +168,10 @@ export class AnalyticsService {
     if (previousCondition) {
       const [prevStats] = await this.database
         .select({
-          totalAttempts: sql<number>`count(${examAttempts.id})::int`,
-          submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)::int`,
-          averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score}::numeric / ${quizzes.totalPoints}::numeric) * 10 else null end), 0)::float`,
-          activeCandidates: sql<number>`count(distinct ${examAttempts.userId})::int`,
+          totalAttempts: sql<number>`count(${examAttempts.id})`,
+          submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
+          averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score} / ${quizzes.totalPoints}) * 10 else null end), 0)`,
+          activeCandidates: sql<number>`count(distinct ${examAttempts.userId})`,
         })
         .from(examAttempts)
         .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))
@@ -254,14 +254,14 @@ export class AnalyticsService {
 
       const hourlyRows = await this.database
         .select({
-          hourStr: sql<string>`to_char(${examAttempts.startedAt}, 'HH24')`,
-          startedCount: sql<number>`count(${examAttempts.id})::int`,
-          submittedCount: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)::int`,
+          hourStr: sql<string>`strftime('%H', ${examAttempts.startedAt} / 1000, 'unixepoch')`,
+          startedCount: sql<number>`count(${examAttempts.id})`,
+          submittedCount: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
         })
         .from(examAttempts)
         .where(condition)
-        .groupBy(sql`to_char(${examAttempts.startedAt}, 'HH24')`)
-        .orderBy(sql`to_char(${examAttempts.startedAt}, 'HH24')`);
+        .groupBy(sql`strftime('%H', ${examAttempts.startedAt} / 1000, 'unixepoch')`)
+        .orderBy(sql`strftime('%H', ${examAttempts.startedAt} / 1000, 'unixepoch')`);
 
       const hourMap = new Map<string, { started: number; submitted: number }>();
       for (const row of hourlyRows) {
@@ -293,14 +293,14 @@ export class AnalyticsService {
 
     const dailyRows = await this.database
       .select({
-        dayStr: sql<string>`to_char(${examAttempts.startedAt}, 'YYYY-MM-DD')`,
-        startedCount: sql<number>`count(${examAttempts.id})::int`,
-        submittedCount: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)::int`,
+        dayStr: sql<string>`strftime('%Y-%m-%d', ${examAttempts.startedAt} / 1000, 'unixepoch')`,
+        startedCount: sql<number>`count(${examAttempts.id})`,
+        submittedCount: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
       })
       .from(examAttempts)
       .where(condition)
-      .groupBy(sql`to_char(${examAttempts.startedAt}, 'YYYY-MM-DD')`)
-      .orderBy(sql`to_char(${examAttempts.startedAt}, 'YYYY-MM-DD')`);
+      .groupBy(sql`strftime('%Y-%m-%d', ${examAttempts.startedAt} / 1000, 'unixepoch')`)
+      .orderBy(sql`strftime('%Y-%m-%d', ${examAttempts.startedAt} / 1000, 'unixepoch')`);
 
     const dayMap = new Map<string, { started: number; submitted: number }>();
     for (const row of dailyRows) {
@@ -344,23 +344,23 @@ export class AnalyticsService {
       .select({
         scoreTier: sql<string>`
           case
-            when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 3.5 then 'kem'
-            when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 5.0 then 'yeu'
-            when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 6.5 then 'trung_binh'
-            when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 8.0 then 'kha'
+            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 3.5 then 'kem'
+            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 5.0 then 'yeu'
+            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 6.5 then 'trung_binh'
+            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 8.0 then 'kha'
             else 'gioi'
           end
         `,
-        count: sql<number>`count(${examAttempts.id})::int`,
+        count: sql<number>`count(${examAttempts.id})`,
       })
       .from(examAttempts)
       .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))
       .where(and(eq(examAttempts.status, "submitted"), condition)).groupBy(sql`
         case
-          when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 3.5 then 'kem'
-          when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 5.0 then 'yeu'
-          when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 6.5 then 'trung_binh'
-          when (${examAttempts.score}::numeric / nullif(${quizzes.totalPoints}::numeric, 0)) * 10 < 8.0 then 'kha'
+          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 3.5 then 'kem'
+          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 5.0 then 'yeu'
+          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 6.5 then 'trung_binh'
+          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 8.0 then 'kha'
           else 'gioi'
         end
       `);
@@ -455,9 +455,9 @@ export class AnalyticsService {
         quizId: examAttempts.quizId,
         title: quizzes.title,
         durationMinutes: quizzes.durationMinutes,
-        totalAttempts: sql<number>`count(${examAttempts.id})::int`,
-        submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)::int`,
-        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score}::numeric / ${quizzes.totalPoints}::numeric) * 10 else null end), 0)::float`,
+        totalAttempts: sql<number>`count(${examAttempts.id})`,
+        submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
+        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score} / ${quizzes.totalPoints}) * 10 else null end), 0)`,
       })
       .from(examAttempts)
       .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))
