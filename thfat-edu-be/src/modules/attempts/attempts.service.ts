@@ -855,9 +855,10 @@ export class AttemptsService {
       .where(
         and(
           eq(examAttempts.status, "in_progress"),
+          // started_at là epoch mili giây; hạn nộp = bắt đầu + thời lượng đề + thời gian ân hạn.
           sql`${examAttempts.startedAt}
-            + (${quizzes.durationMinutes} * interval '1 minute')
-            + (${graceSeconds} * interval '1 second') < now()`,
+            + (${quizzes.durationMinutes} * 60000)
+            + (${graceSeconds} * 1000) < ${Date.now()}`,
         ),
       )
       .orderBy(examAttempts.startedAt)
