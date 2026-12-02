@@ -1,40 +1,38 @@
-import { and, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
-import { containsPattern } from "../../db/like";
+import { runBatch } from "../../db/batch";
+import { containsAny } from "../../db/like";
 import { examAttempts } from "../../db/schema/attempts";
-import {
-  quizQuestions,
-  quizSections,
-  quizSubItems,
-  quizzes,
-  type TQuiz,
-} from "../../db/schema/quizzes";
+import { quizCodeCounters, quizSections, quizzes, type TQuiz } from "../../db/schema/quizzes";
 import { ConflictError, NotFoundError } from "../../middlewares/error-handler";
 import { nvidiaNimService } from "../../services/ai/nvidia-nim.service";
 import { loadQuizCounts, loadQuizStructure } from "./quiz-structure";
+import { buildStructureInserts } from "./quiz-structure-writer";
 import {
   type TCreateQuizInput,
   type TQuizListQuery,
   type TQuizListResponse,
-  type TQuizQuestionInput,
-  type TQuizSectionInput,
   type TSolveQuestionInput,
   type TSolveQuestionResponse,
   type TUpdateQuizInput,
 } from "./quizzes.model";
 
-type TExecutor = Parameters<Parameters<Database["transaction"]>[0]>[0] | Database;
-
-async function generateQuizCode(executor: TExecutor): Promise<string> {
-  const result = await executor.execute<{ n: string }>(sql`SELECT nextval('quiz_code_seq') AS n`);
-  const [row] = Array.from(result);
+async function generateQuizCode(executor: Pick<Database, "insert">): Promise<string> {
+  const [row] = await executor
+    .insert(quizCodeCounters)
+    .values({ id: 1, lastValue: 1 })
+    .onConflictDoUpdate({
+      target: quizCodeCounters.id,
+      set: { lastValue: sql`${quizCodeCounters.lastValue} + 1` },
+    })
+    .returning({ lastValue: quizCodeCounters.lastValue });
 
   if (!row) {
     throw new Error("Không thể sinh mã đề thi.");
   }
 
-  return `VSAT-${row.n.padStart(4, "0")}`;
+  return `VSAT-${String(row.lastValue).padStart(4, "0")}`;
 }
 
 export class QuizzesService {
@@ -52,16 +50,13 @@ export class QuizzesService {
     }
 
     if (query.search) {
-      const pattern = containsPattern(query.search);
-      const searchCondition = or(ilike(quizzes.title, pattern), ilike(quizzes.code, pattern));
-
-      if (searchCondition) conditions.push(searchCondition);
+      conditions.push(containsAny({ columns: [quizzes.title, quizzes.code], term: query.search }));
     }
 
     const whereClause = and(...conditions);
 
     const [totalResult] = await this.database
-      .select({ count: sql<number>`count(*)::int` })
+      .select({ count: sql<number>`count(*)` })
       .from(quizzes)
       .where(whereClause);
 
@@ -97,7 +92,7 @@ export class QuizzesService {
         : await this.database
             .select({
               quizId: examAttempts.quizId,
-              attemptCount: sql<number>`count(*)::int`,
+              attemptCount: sql<number>`count(*)`,
             })
             .from(examAttempts)
             .where(
@@ -155,28 +150,36 @@ export class QuizzesService {
   }
 
   public async createQuiz(input: TCreateQuizInput, userId?: string): Promise<TQuiz> {
-    return this.database.transaction(async (tx) => {
-      const code = await generateQuizCode(tx);
-      const [quiz] = await tx
-        .insert(quizzes)
-        .values({
-          code,
-          title: input.title,
-          description: input.description,
-          durationMinutes: input.durationMinutes,
-          totalPoints: input.totalPoints ?? "150.00",
-          status: input.status ?? "draft",
-          pdfUrl: input.pdfUrl,
-          createdBy: userId,
-        })
-        .returning();
+    // Mã đề được cấp trước (bộ đếm nguyên tử); nếu batch lỗi thì số đó bị bỏ, chấp nhận khoảng trống.
+    const code = await generateQuizCode(this.database);
+    const quizId = crypto.randomUUID();
 
-      if (input.sections && input.sections.length > 0) {
-        await this.saveSections(tx, quiz.id, input.sections);
-      }
+    await runBatch(this.database, [
+      this.database.insert(quizzes).values({
+        id: quizId,
+        code,
+        title: input.title,
+        description: input.description,
+        durationMinutes: input.durationMinutes,
+        totalPoints: input.totalPoints ?? "150.00",
+        status: input.status ?? "draft",
+        pdfUrl: input.pdfUrl,
+        createdBy: userId,
+      }),
+      ...buildStructureInserts({
+        database: this.database,
+        quizId,
+        sections: input.sections ?? [],
+      }),
+    ]);
 
-      return quiz;
-    });
+    const [quiz] = await this.database.select().from(quizzes).where(eq(quizzes.id, quizId));
+
+    if (!quiz) {
+      throw new Error("Không thể tạo đề thi.");
+    }
+
+    return quiz;
   }
 
   public async updateQuiz(id: string, input: TUpdateQuizInput) {
@@ -204,8 +207,8 @@ export class QuizzesService {
       }
     }
 
-    await this.database.transaction(async (tx) => {
-      await tx
+    await runBatch(this.database, [
+      this.database
         .update(quizzes)
         .set({
           title: input.title ?? existing.title,
@@ -216,13 +219,18 @@ export class QuizzesService {
           pdfUrl: input.pdfUrl !== undefined ? input.pdfUrl : existing.pdfUrl,
           updatedAt: new Date(),
         })
-        .where(eq(quizzes.id, id));
-
-      if (input.sections) {
-        await tx.delete(quizSections).where(eq(quizSections.quizId, id));
-        await this.saveSections(tx, id, input.sections);
-      }
-    });
+        .where(eq(quizzes.id, id)),
+      ...(input.sections
+        ? [
+            this.database.delete(quizSections).where(eq(quizSections.quizId, id)),
+            ...buildStructureInserts({
+              database: this.database,
+              quizId: id,
+              sections: input.sections,
+            }),
+          ]
+        : []),
+    ]);
 
     return this.getQuizById(id);
   }
@@ -240,64 +248,6 @@ export class QuizzesService {
     await this.database.update(quizzes).set({ deletedAt: new Date() }).where(eq(quizzes.id, id));
 
     return { success: true };
-  }
-
-  private async saveSections(
-    executor: TExecutor,
-    quizId: string,
-    sections: TQuizSectionInput[],
-  ): Promise<void> {
-    await Promise.all(
-      sections.map(async (sec) => {
-        const [savedSection] = await executor
-          .insert(quizSections)
-          .values({
-            quizId,
-            sectionType: sec.sectionType,
-            title: sec.title,
-            orderIndex: sec.orderIndex,
-          })
-          .returning();
-
-        await this.saveQuestions(executor, savedSection.id, sec.questions);
-      }),
-    );
-  }
-
-  private async saveQuestions(
-    executor: TExecutor,
-    sectionId: string,
-    questions: TQuizQuestionInput[],
-  ): Promise<void> {
-    await Promise.all(
-      questions.map(async (q) => {
-        const [savedQuestion] = await executor
-          .insert(quizQuestions)
-          .values({
-            sectionId,
-            orderIndex: q.orderIndex,
-            contextContent: q.contextContent,
-            imageUrl: q.imageUrl,
-          })
-          .returning();
-
-        if (q.subItems && q.subItems.length > 0) {
-          const subItemValues = q.subItems.map((item) => ({
-            questionId: savedQuestion.id,
-            orderIndex: item.orderIndex,
-            label: item.label,
-            content: item.content,
-            options: item.options,
-            correctAnswer: item.correctAnswer,
-            acceptableAnswers: item.acceptableAnswers,
-            points: item.points,
-            explanation: item.explanation,
-          }));
-
-          await executor.insert(quizSubItems).values(subItemValues);
-        }
-      }),
-    );
   }
 
   public async solveQuestion(input: TSolveQuestionInput): Promise<TSolveQuestionResponse> {

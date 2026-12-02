@@ -1,82 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1793808580809,
-      "tag": "0000_steady_smiling_tiger",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1793893091855,
-      "tag": "0001_organic_sway",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1794493985863,
-      "tag": "0002_wakeful_sinister_six",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1794758193085,
-      "tag": "0003_brief_morgan_stark",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1794759947022,
-      "tag": "0004_mighty_venom",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1795610880691,
-      "tag": "0005_amused_the_anarchist",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1795703593551,
-      "tag": "0006_breezy_tempest",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1795713500706,
-      "tag": "0007_harden_exam_indexes",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1795840121517,
-      "tag": "0008_add_quiz_code",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1796133668776,
-      "tag": "0009_add_classes_and_student_code",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1796135195440,
-      "tag": "0010_add_class_teachers_and_sessions",
+      "version": "6",
+      "when": 1796228157462,
+      "tag": "0000_baseline_d1",
       "breakpoints": true
     }
   ]

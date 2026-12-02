@@ -1,12 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
+// Migration cho D1: drizzle-kit chỉ sinh file SQL; `wrangler d1 migrations apply` mới áp vào D1.
 export default defineConfig({
-  dialect: "postgresql",
+  dialect: "sqlite",
   schema: "./src/db/schema/index.ts",
   out: "./src/db/migrations",
-  dbCredentials: {
-    url: process.env.DATABASE_URL || "postgres://postgres:postgres@localhost:5432/thfat_edu",
-  },
   verbose: true,
   strict: true,
 });

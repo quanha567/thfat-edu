@@ -1,121 +1,189 @@
-import { describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 
+import type { Database } from "../../db";
+import { createMemoryDatabase } from "../../db/memory";
+import { examAttempts, quizzes, studentProfiles, users } from "../../db/schema";
 import { LeaderboardService } from "./leaderboard.service";
 
-function createMockDb(options: { rows: unknown[]; count: string }) {
-  const queries: string[] = [];
+type TAttemptSeed = {
+  quizId: string;
+  userId: string;
+  score: string;
+  seconds: number;
+  totalAnswered?: number;
+};
 
-  return {
-    queries,
-    db: {
-      execute: async (queryObj: unknown) => {
-        const sqlText = JSON.stringify(queryObj);
-        queries.push(sqlText);
-        if (sqlText.includes("COUNT(*)")) {
-          return [{ count: options.count }];
-        }
+let database: Database;
+let service: LeaderboardService;
 
-        return options.rows;
-      },
-    },
-  };
+async function seedUser(options: {
+  name: string;
+  role?: "student" | "teacher";
+  isActive?: boolean;
+}): Promise<string> {
+  const id = crypto.randomUUID();
+
+  await database.insert(users).values({
+    id,
+    email: `${id}@example.com`,
+    fullName: options.name,
+    role: options.role ?? "student",
+    isActive: options.isActive ?? true,
+  });
+  await database.insert(studentProfiles).values({ userId: id, schoolName: "THPT Chuyen" });
+
+  return id;
 }
 
-describe("LeaderboardService", () => {
-  describe("getQuizLeaderboard", () => {
-    const row = {
-      rank: "1",
-      user_id: "user-1",
-      full_name: "Nguyen Van A",
-      avatar_url: null,
-      school_name: "THPT Chuyen",
-      total_score: "10.00",
-      total_duration_seconds: 600,
-    };
+async function seedQuiz(options: {
+  code: string;
+  status?: "draft" | "published" | "archived";
+  deleted?: boolean;
+  createdAt?: Date;
+}): Promise<string> {
+  const id = crypto.randomUUID();
 
-    it("returns paginated quiz leaderboard items", async () => {
-      const { db } = createMockDb({ rows: [row], count: "1" });
-      const service = new LeaderboardService(db as never);
-      const res = await service.getQuizLeaderboard("quiz-uuid-1", { page: 1, limit: 10 });
+  await database.insert(quizzes).values({
+    id,
+    code: options.code,
+    title: `Đề ${options.code}`,
+    status: options.status ?? "published",
+    deletedAt: options.deleted ? new Date() : null,
+    createdAt: options.createdAt,
+  });
 
-      expect(res.total).toBe(1);
-      expect(res.page).toBe(1);
-      expect(res.limit).toBe(10);
-      expect(res.items[0]?.rank).toBe(1);
-      expect(res.items[0]?.totalScore).toBe(10);
-      expect(res.items[0]?.totalDurationSeconds).toBe(600);
-      expect(res.myRank).toBeNull();
-    });
+  return id;
+}
 
-    it("fetches myRank only when currentUserId is provided", async () => {
-      const { db, queries } = createMockDb({ rows: [row], count: "1" });
-      const service = new LeaderboardService(db as never);
+async function seedAttempt(seed: TAttemptSeed): Promise<void> {
+  const startedAt = new Date("2026-01-01T08:00:00Z");
 
-      await service.getQuizLeaderboard("quiz-uuid-1", {});
-      expect(queries.length).toBe(2);
+  await database.insert(examAttempts).values({
+    quizId: seed.quizId,
+    userId: seed.userId,
+    status: "submitted",
+    score: seed.score,
+    totalAnswered: seed.totalAnswered ?? 10,
+    startedAt,
+    submittedAt: new Date(startedAt.getTime() + seed.seconds * 1000),
+  });
+}
 
-      const res = await service.getQuizLeaderboard("quiz-uuid-1", {}, "user-1");
-      expect(res.myRank?.userId).toBe("user-1");
-    });
+beforeEach(() => {
+  database = createMemoryDatabase().db as unknown as Database;
+  service = new LeaderboardService(database);
+});
 
-    it("ranks students only, with a stable tie-break, over eligible quizzes", async () => {
-      const { db, queries } = createMockDb({ rows: [], count: "0" });
-      const service = new LeaderboardService(db as never);
-      await service.getQuizLeaderboard("quiz-uuid-1", {});
-      const sqlText = queries.join(" ");
+describe("LeaderboardService.getQuizLeaderboard", () => {
+  it("ranks by score, then speed, keeping each student's best attempt", async () => {
+    const quizId = await seedQuiz({ code: "VSAT-0001" });
+    const fast = await seedUser({ name: "Fast" });
+    const slow = await seedUser({ name: "Slow" });
+    const low = await seedUser({ name: "Low" });
 
-      expect(sqlText).toContain("ROW_NUMBER()");
-      expect(sqlText).toContain("u.role = 'student'");
-      expect(sqlText).toContain("deleted_at IS NULL");
-      expect(sqlText).toContain("'published', 'archived'");
-      expect(sqlText).toContain("total_answered > 0");
-      expect(sqlText).toContain("ba.submitted_at ASC");
-      expect(sqlText).not.toContain("DENSE_RANK");
-    });
+    await seedAttempt({ quizId, userId: slow, score: "100.00", seconds: 900 });
+    await seedAttempt({ quizId, userId: fast, score: "100.00", seconds: 600 });
+    await seedAttempt({ quizId, userId: fast, score: "40.00", seconds: 100 });
+    await seedAttempt({ quizId, userId: low, score: "50.00", seconds: 100 });
 
-    it("clamps page size to 50", async () => {
-      const { db } = createMockDb({ rows: [], count: "0" });
-      const service = new LeaderboardService(db as never);
-      const res = await service.getQuizLeaderboard("quiz-uuid-1", { page: 0, limit: 999 });
+    const res = await service.getQuizLeaderboard(quizId, {});
 
-      expect(res.page).toBe(1);
-      expect(res.limit).toBe(50);
+    expect(res.total).toBe(3);
+    expect(res.items.map((item) => item.fullName)).toEqual(["Fast", "Slow", "Low"]);
+    expect(res.items.map((item) => item.rank)).toEqual([1, 2, 3]);
+    expect(res.items[0]).toMatchObject({
+      totalScore: 100,
+      totalDurationSeconds: 600,
+      schoolName: "THPT Chuyen",
     });
   });
 
-  describe("listQuizzes", () => {
-    it("maps quiz rows with participant counts", async () => {
-      const { db } = createMockDb({
-        rows: [{ id: "q1", code: "VSAT01", title: "Đề 1", participant_count: "12" }],
-        count: "1",
-      });
-      const service = new LeaderboardService(db as never);
-      const res = await service.listQuizzes({});
+  it("excludes non-students, inactive users and empty attempts", async () => {
+    const quizId = await seedQuiz({ code: "VSAT-0001" });
+    const student = await seedUser({ name: "Student" });
+    const teacher = await seedUser({ name: "Teacher", role: "teacher" });
+    const inactive = await seedUser({ name: "Inactive", isActive: false });
+    const empty = await seedUser({ name: "Empty" });
 
-      expect(res.total).toBe(1);
-      expect(res.items).toEqual([
-        { id: "q1", code: "VSAT01", title: "Đề 1", participantCount: 12 },
-      ]);
-    });
+    for (const userId of [student, teacher, inactive]) {
+      await seedAttempt({ quizId, userId, score: "80.00", seconds: 300 });
+    }
 
-    it("only lists eligible quizzes with real participants", async () => {
-      const { db, queries } = createMockDb({ rows: [], count: "0" });
-      const service = new LeaderboardService(db as never);
-      await service.listQuizzes({});
-      const sqlText = queries.join(" ");
+    await seedAttempt({ quizId, userId: empty, score: "0.00", seconds: 300, totalAnswered: 0 });
 
-      expect(sqlText).toContain("'published', 'archived'");
-      expect(sqlText).toContain("deleted_at IS NULL");
-      expect(sqlText).toContain("u.role = 'student'");
-      expect(sqlText).toContain("total_answered > 0");
-    });
+    const res = await service.getQuizLeaderboard(quizId, {});
 
-    it("orders newest first", async () => {
-      const { db, queries } = createMockDb({ rows: [], count: "0" });
-      const service = new LeaderboardService(db as never);
-      await service.listQuizzes({});
+    expect(res.items.map((item) => item.fullName)).toEqual(["Student"]);
+  });
 
-      expect(queries.join(" ")).toContain("ORDER BY created_at DESC");
-    });
+  it("returns nothing for draft or deleted quizzes", async () => {
+    const draft = await seedQuiz({ code: "VSAT-0001", status: "draft" });
+    const deleted = await seedQuiz({ code: "VSAT-0002", deleted: true });
+    const student = await seedUser({ name: "Student" });
+
+    await seedAttempt({ quizId: draft, userId: student, score: "80.00", seconds: 300 });
+    await seedAttempt({ quizId: deleted, userId: student, score: "80.00", seconds: 300 });
+
+    expect((await service.getQuizLeaderboard(draft, {})).total).toBe(0);
+    expect((await service.getQuizLeaderboard(deleted, {})).total).toBe(0);
+  });
+
+  it("paginates and returns myRank beyond the current page", async () => {
+    const quizId = await seedQuiz({ code: "VSAT-0001" });
+    const ids: string[] = [];
+
+    for (let index = 0; index < 5; index++) {
+      const id = await seedUser({ name: `S${index}` });
+
+      ids.push(id);
+      await seedAttempt({ quizId, userId: id, score: `${100 - index}.00`, seconds: 300 });
+    }
+
+    const lastPlace = ids[4] as string;
+    const res = await service.getQuizLeaderboard(quizId, { page: 1, limit: 2 }, lastPlace);
+
+    expect(res.total).toBe(5);
+    expect(res.items).toHaveLength(2);
+    expect(res.myRank).toMatchObject({ userId: lastPlace, rank: 5 });
+  });
+
+  it("clamps page size to 50", async () => {
+    const quizId = await seedQuiz({ code: "VSAT-0001" });
+    const res = await service.getQuizLeaderboard(quizId, { page: 0, limit: 999 });
+
+    expect(res.page).toBe(1);
+    expect(res.limit).toBe(50);
+  });
+});
+
+describe("LeaderboardService.listQuizzes", () => {
+  it("counts distinct participants and orders newest first", async () => {
+    const older = await seedQuiz({ code: "VSAT-0001", createdAt: new Date("2026-01-01") });
+    const newer = await seedQuiz({ code: "VSAT-0002", createdAt: new Date("2026-02-01") });
+    const a = await seedUser({ name: "A" });
+    const b = await seedUser({ name: "B" });
+
+    await seedAttempt({ quizId: older, userId: a, score: "10.00", seconds: 60 });
+    await seedAttempt({ quizId: older, userId: a, score: "20.00", seconds: 60 });
+    await seedAttempt({ quizId: older, userId: b, score: "20.00", seconds: 60 });
+    await seedAttempt({ quizId: newer, userId: a, score: "20.00", seconds: 60 });
+
+    const res = await service.listQuizzes({});
+
+    expect(res.total).toBe(2);
+    expect(res.items.map((item) => [item.code, item.participantCount])).toEqual([
+      ["VSAT-0002", 1],
+      ["VSAT-0001", 2],
+    ]);
+  });
+
+  it("skips quizzes without eligible participants", async () => {
+    const draft = await seedQuiz({ code: "VSAT-0001", status: "draft" });
+    await seedQuiz({ code: "VSAT-0002" });
+    const student = await seedUser({ name: "A" });
+
+    await seedAttempt({ quizId: draft, userId: student, score: "10.00", seconds: 60 });
+
+    expect((await service.listQuizzes({})).total).toBe(0);
   });
 });

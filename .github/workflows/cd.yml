@@ -140,18 +140,14 @@ jobs:
 
       # Chạy migration TRƯỚC khi deploy code mới, nên migration phải tương thích ngược với code đang
       # chạy (thêm cột/bảng trước, xoá sau). Chỉ chạy khi có file migration mới VÀ đã đặt secret
-      # MIGRATION_DATABASE_URL (dùng endpoint Postgres trực tiếp, không qua Hyperdrive/pooler).
+      # CLOUDFLARE_API_TOKEN (cần quyền D1 Edit).
       - name: Apply database migrations
         if: ${{ steps.plan.outputs.be == 'true' && steps.filter.outputs.migrations == 'true' }}
         working-directory: thfat-edu-be
         env:
-          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
-        run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "::warning::Migration files changed but secret MIGRATION_DATABASE_URL is not set. Run db:migrate manually."
-            exit 0
-          fi
-          bun run db:migrate
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run db:migrate
 
       # BE phải lên trước: FE khai báo service binding tới Worker của BE.
       - name: Deploy backend Worker

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { createMemoryDatabase } from "../../db/memory";
 import {
   formatStudentCode,
   issueStudentCode,
@@ -26,18 +27,25 @@ describe("resolveRegistrationYear", () => {
 });
 
 describe("issueStudentCode", () => {
-  it("builds the code from the counter returned by the database", async () => {
-    const executor = {
-      execute: async () => [{ last_value: 7 }],
-    } as unknown as TStudentCodeExecutor;
+  it("increments the counter per registration year", async () => {
+    const executor = createMemoryDatabase().db as unknown as TStudentCodeExecutor;
+    const now = new Date("2025-06-01T00:00:00Z");
 
-    expect(await issueStudentCode(executor, new Date("2025-06-01T00:00:00Z"))).toBe(
-      "VSAT-2025-0007",
+    expect(await issueStudentCode(executor, now)).toBe("VSAT-2025-0001");
+    expect(await issueStudentCode(executor, now)).toBe("VSAT-2025-0002");
+    expect(await issueStudentCode(executor, new Date("2026-06-01T00:00:00Z"))).toBe(
+      "VSAT-2026-0001",
     );
   });
 
   it("throws when the counter returns no row", async () => {
-    const executor = { execute: async () => [] } as unknown as TStudentCodeExecutor;
+    const executor = {
+      insert: () => ({
+        values: () => ({
+          onConflictDoUpdate: () => ({ returning: async () => [] }),
+        }),
+      }),
+    } as unknown as TStudentCodeExecutor;
 
     await expect(issueStudentCode(executor)).rejects.toThrow();
   });
