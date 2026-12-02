@@ -1,8 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import type { TSiteInfo } from "../settings/settings.model";
-import { DEFAULT_SITE_INFO } from "../settings/settings.model";
-import type { TMailMessage, TMailSender } from "./mail.model";
+import { DEFAULT_SITE_INFO, type TSiteInfo } from "../settings/settings.model";
+import { DEFAULT_EMAIL_TEMPLATE, type TMailMessage, type TMailSender } from "./mail.model";
 import { MailService } from "./mail.service";
 import { renderWelcomeEmail } from "./mail.templates";
 
@@ -113,6 +112,43 @@ describe("renderWelcomeEmail", () => {
 
     expect(html.toLowerCase()).not.toContain("mật khẩu tạm");
     expect(text.toLowerCase()).not.toContain("mật khẩu tạm");
+  });
+});
+
+describe("Welcome Email copy", () => {
+  const base = {
+    fullName: "Nguyễn Văn A",
+    role: "student" as const,
+    studentCode: "VSAT-2025-0042",
+    siteName: "ThFat Edu",
+    siteUrl: SITE_URL,
+    contactEmail: "",
+  };
+
+  it("renders the default copy with the recipient's details filled in", () => {
+    const { subject, text } = renderWelcomeEmail(base);
+
+    expect(subject).toBe("Chào mừng Nguyễn Văn A đến với ThFat Edu");
+    expect(text).toContain("Rất vui được đón bạn vào ThFat Edu.");
+    expect(text).toContain("Thân mến,\nThầy Fat");
+    expect(text).not.toContain("{{");
+  });
+
+  it("uses the teacher and admin notes for those roles", () => {
+    const teacher = renderWelcomeEmail({ ...base, role: "teacher", studentCode: null });
+    const admin = renderWelcomeEmail({ ...base, role: "admin", studentCode: null });
+
+    expect(teacher.text).toContain(
+      DEFAULT_EMAIL_TEMPLATE.teacherNote.replace("{{siteName}}", "ThFat Edu"),
+    );
+    expect(admin.text).toContain(DEFAULT_EMAIL_TEMPLATE.adminNote);
+  });
+
+  it("escapes HTML coming from values", () => {
+    const { html } = renderWelcomeEmail({ ...base, fullName: "<b>A</b>" });
+
+    expect(html).not.toContain("<b>A</b>");
+    expect(html).toContain("&lt;b&gt;A&lt;/b&gt;");
   });
 });
 
