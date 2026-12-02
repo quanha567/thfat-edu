@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { env } from "../../config/env";
 import { escapeLike } from "../../db/like";
 import { runWithWorkerContext } from "../../runtime/worker-context";
 import { hashSessionToken, generateSessionToken } from "../auth/auth.service";
@@ -47,7 +48,7 @@ describe("buildMediaKey", () => {
 describe("buildMediaUrl", () => {
   it("joins the CDN origin and the key", () => {
     expect(buildMediaUrl("quizzes/2026/12/x.jpg")).toBe(
-      "https://cdn.test.example/quizzes/2026/12/x.jpg",
+      `${env.MEDIA_PUBLIC_URL}/quizzes/2026/12/x.jpg`,
     );
   });
 });
@@ -80,7 +81,7 @@ describe("UploadService.uploadFile", () => {
     expect(puts[0]?.contentType).toBe("image/png");
     expect(result.key).toBe(puts[0]?.key ?? "");
     expect(result.key).toMatch(/^articles\/\d{4}\/\d{2}\/.+\.png$/);
-    expect(result.url).toBe(`https://cdn.test.example/${result.key}`);
+    expect(result.url).toBe(`${env.MEDIA_PUBLIC_URL}/${result.key}`);
   });
 
   it("rejects non-image content without touching R2", async () => {

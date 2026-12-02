@@ -60,8 +60,10 @@ function loadEnv(): TEnv {
     FIREBASE_SERVICE_ACCOUNT_PATH: process.env.FIREBASE_SERVICE_ACCOUNT_PATH,
     NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY || undefined,
+    // Dev ghi vào cùng bucket với production (ADR 0007) nên mặc định là CDN thật.
     MEDIA_PUBLIC_URL:
-      process.env.MEDIA_PUBLIC_URL ?? (isTest ? "https://cdn.test.example" : undefined),
+      process.env.MEDIA_PUBLIC_URL ??
+      (isTest ? "https://cdn.test.example" : "https://cdn.thfat-edu.vn"),
   };
 
   if (!Value.Check(EnvSchema, rawEnv)) {
