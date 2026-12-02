@@ -66,6 +66,7 @@ export class MailService {
         siteName: siteInfo.siteName,
         siteUrl,
         contactEmail: siteInfo.contactEmail,
+        slogan: siteInfo.slogan,
         resetLink: input.resetLink,
       });
 

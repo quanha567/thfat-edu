@@ -1,78 +1,123 @@
-import type { TRenderedMail, TWelcomeRole, TWelcomeTemplateInput } from "./mail.model";
+import {
+  buildButton,
+  buildDivider,
+  buildEmailShell,
+  buildFooter,
+  buildGreeting,
+  buildInfoCard,
+  buildParagraph,
+  buildSignature,
+} from "./mail.layout";
+import {
+  DEFAULT_EMAIL_TEMPLATE,
+  EMAIL_TEMPLATE_VARIABLES,
+  type TEmailTemplateField,
+  type TEmailTemplateVariable,
+  type TRenderedMail,
+  type TWelcomeRole,
+  type TWelcomeTemplateInput,
+} from "./mail.model";
 
 const ROLE_LABEL: Record<TWelcomeRole, string> = {
-  student: "học sinh",
-  teacher: "giáo viên",
-  admin: "quản trị viên",
+  student: "Học sinh",
+  teacher: "Giáo viên",
+  admin: "Quản trị viên",
 };
 
-const ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
+const ROLE_NOTE_FIELD: Record<TWelcomeRole, TEmailTemplateField> = {
+  student: "studentNote",
+  teacher: "teacherNote",
+  admin: "adminNote",
 };
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
+const PLACEHOLDER_PATTERN = /\{\{\s*(\w+)\s*\}\}/g;
+
+function isKnownVariable(name: string): name is TEmailTemplateVariable {
+  return EMAIL_TEMPLATE_VARIABLES.some((variable) => variable === name);
 }
 
-function buildButton({ href, label }: { href: string; label: string }): string {
-  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:#1d3fb8;color:#ffffff;text-decoration:none;font-weight:600">${escapeHtml(label)}</a></p>`;
+function fillPlaceholders(options: {
+  text: string;
+  variables: Record<TEmailTemplateVariable, string>;
+}): string {
+  const { text, variables } = options;
+
+  return text.replace(PLACEHOLDER_PATTERN, (_match, name: string) =>
+    isKnownVariable(name) ? variables[name] : "",
+  );
+}
+
+function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\r?\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 }
 
 export function renderWelcomeEmail(input: TWelcomeTemplateInput): TRenderedMail {
   const { fullName, role, studentCode, siteName, siteUrl, contactEmail, resetLink } = input;
+  const slogan = input.slogan ?? "";
+  const template = DEFAULT_EMAIL_TEMPLATE;
   const loginUrl = `${siteUrl}/login`;
-  const roleLabel = ROLE_LABEL[role];
-  const subject = `Chào mừng ${fullName} đến với ${siteName}`;
+  const variables: Record<TEmailTemplateVariable, string> = {
+    fullName,
+    siteName,
+    contactEmail,
+    loginUrl,
+    studentCode: studentCode ?? "",
+  };
+  const fill = (field: TEmailTemplateField): string =>
+    fillPlaceholders({ text: template[field], variables });
+  const subject = fill("subject").replace(/\s+/g, " ").trim();
+  const welcomeLine = `Chào mừng bạn đến với ${siteName}`;
+  const greeting = `Xin chào ${fullName},`;
+  const intro = splitParagraphs(fill(ROLE_NOTE_FIELD[role]));
+  const signature = splitParagraphs(fill("signature"));
+  const accountRows = [{ label: "Vai trò", value: ROLE_LABEL[role] }];
 
-  const htmlParts = [
-    `<p>Xin chào <strong>${escapeHtml(fullName)}</strong>,</p>`,
-    `<p>Tài khoản ${roleLabel} của bạn tại ${escapeHtml(siteName)} đã sẵn sàng.</p>`,
+  if (studentCode) accountRows.push({ label: "Mã học sinh", value: studentCode });
+
+  const passwordHint = "Bạn hãy đặt mật khẩu riêng trước khi đăng nhập lần đầu.";
+  const buttons = resetLink
+    ? [
+        buildButton({ href: resetLink, label: "Đặt mật khẩu", variant: "primary" }),
+        buildButton({ href: loginUrl, label: "Đăng nhập", variant: "outline" }),
+      ]
+    : [buildButton({ href: loginUrl, label: "Đăng nhập", variant: "primary" })];
+
+  const bodyHtml = [
+    buildGreeting(fullName),
+    ...intro.map(buildParagraph),
+    buildInfoCard(accountRows),
+    ...(resetLink ? [buildParagraph(passwordHint)] : []),
+    buttons.join(""),
+    buildDivider(),
+    buildSignature(signature),
+  ].join("");
+
+  const html = buildEmailShell({
+    siteName,
+    logoUrl: `${siteUrl}/brand/logo-white.png`,
+    heading: welcomeLine,
+    tagline: slogan,
+    bodyHtml,
+    footerHtml: buildFooter({ siteName, slogan, contactEmail, siteUrl }),
+  });
+  const textFooter = [
+    slogan ? `${siteName} · ${slogan}` : siteName,
+    ...(contactEmail ? [`Cần hỗ trợ? Trả lời thư này hoặc liên hệ ${contactEmail}`] : []),
+    siteUrl,
   ];
   const textParts = [
-    `Xin chào ${fullName},`,
-    `Tài khoản ${roleLabel} của bạn tại ${siteName} đã sẵn sàng.`,
+    welcomeLine,
+    greeting,
+    ...intro,
+    accountRows.map((row) => `${row.label}: ${row.value}`).join("\n"),
+    ...(resetLink ? [`${passwordHint} ${resetLink}`] : []),
+    `Đăng nhập tại: ${loginUrl}`,
+    signature.join("\n"),
+    textFooter.join("\n"),
   ];
-
-  if (studentCode) {
-    htmlParts.push(
-      `<p>Mã học sinh của bạn: <strong>${escapeHtml(studentCode)}</strong>. Mã này không đổi, kể cả khi bạn chuyển lớp.</p>`,
-    );
-    textParts.push(
-      `Mã học sinh của bạn: ${studentCode}. Mã này không đổi, kể cả khi bạn chuyển lớp.`,
-    );
-  }
-
-  if (resetLink) {
-    htmlParts.push(
-      "<p>Hãy đặt mật khẩu của riêng bạn trước khi đăng nhập lần đầu.</p>",
-      buildButton({ href: resetLink, label: "Đặt mật khẩu của bạn" }),
-    );
-    textParts.push(`Hãy đặt mật khẩu của riêng bạn trước khi đăng nhập lần đầu: ${resetLink}`);
-  }
-
-  htmlParts.push(buildButton({ href: loginUrl, label: "Đăng nhập" }));
-  textParts.push(`Đăng nhập tại: ${loginUrl}`);
-
-  if (role === "student") {
-    htmlParts.push("<p>Quản trị viên sẽ xếp bạn vào lớp học phù hợp sau.</p>");
-    textParts.push("Quản trị viên sẽ xếp bạn vào lớp học phù hợp sau.");
-  }
-
-  if (contactEmail) {
-    htmlParts.push(
-      `<p style="color:#5b6478;font-size:13px">Cần hỗ trợ? Trả lời thư này hoặc liên hệ ${escapeHtml(contactEmail)}.</p>`,
-    );
-    textParts.push(`Cần hỗ trợ? Trả lời thư này hoặc liên hệ ${contactEmail}.`);
-  }
-
-  htmlParts.push(`<p>Thầy Fat · ${escapeHtml(siteName)}</p>`);
-  textParts.push(`Thầy Fat · ${siteName}`);
-
-  const html = `<!doctype html><html lang="vi"><body style="margin:0;padding:24px;background:#f5f7fb;font-family:Arial,Helvetica,sans-serif;color:#1a2238;line-height:1.6"><div style="max-width:560px;margin:0 auto;padding:32px;background:#ffffff;border-radius:12px">${htmlParts.join("")}</div></body></html>`;
 
   return { subject, html, text: textParts.join("\n\n") };
 }
