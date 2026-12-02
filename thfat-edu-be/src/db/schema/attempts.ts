@@ -1,43 +1,43 @@
 import { type InferInsertModel, type InferSelectModel, relations, sql } from "drizzle-orm";
-import {
-  boolean,
-  index,
-  integer,
-  numeric,
-  pgEnum,
-  pgTable,
-  text,
-  uniqueIndex,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+import {
+  booleanColumn,
+  createdAtColumn,
+  decimalColumn,
+  enumCheck,
+  enumType,
+  timestampColumn,
+  updatedAtColumn,
+  uuidColumn,
+  uuidPrimaryKey,
+} from "../columns";
 import { quizSubItems, quizzes } from "./quizzes";
 import { users } from "./users";
 
-export const attemptStatusEnum = pgEnum("attempt_status", [
+export const attemptStatusEnum = enumType("attempt_status", [
   "in_progress",
   "submitted",
   "abandoned",
 ]);
 
-export const examAttempts = pgTable(
+export const examAttempts = sqliteTable(
   "exam_attempts",
   {
-    id: uuid("id").defaultRandom().primaryKey(),
-    quizId: uuid("quiz_id")
+    id: uuidPrimaryKey(),
+    quizId: uuidColumn("quiz_id")
       .notNull()
       .references(() => quizzes.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
+    userId: uuidColumn("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
-    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    startedAt: createdAtColumn("started_at"),
+    submittedAt: timestampColumn("submitted_at"),
     status: attemptStatusEnum("status").default("in_progress").notNull(),
-    score: numeric("score", { precision: 5, scale: 2 }),
+    score: decimalColumn("score", 2),
     totalAnswered: integer("total_answered").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
   },
   (table) => [
     index("idx_exam_attempts_quiz_user").on(table.quizId, table.userId),
@@ -45,24 +45,29 @@ export const examAttempts = pgTable(
     uniqueIndex("uq_exam_attempts_one_in_progress")
       .on(table.quizId, table.userId)
       .where(sql`${table.status} = 'in_progress'`),
+    enumCheck({
+      name: "ck_exam_attempts_status",
+      column: table.status,
+      values: attemptStatusEnum.enumValues,
+    }),
   ],
 );
 
-export const examAnswers = pgTable(
+export const examAnswers = sqliteTable(
   "exam_answers",
   {
-    id: uuid("id").defaultRandom().primaryKey(),
-    attemptId: uuid("attempt_id")
+    id: uuidPrimaryKey(),
+    attemptId: uuidColumn("attempt_id")
       .notNull()
       .references(() => examAttempts.id, { onDelete: "cascade" }),
-    subItemId: uuid("sub_item_id")
+    subItemId: uuidColumn("sub_item_id")
       .notNull()
       .references(() => quizSubItems.id, { onDelete: "cascade" }),
     selectedAnswer: text("selected_answer"),
-    isCorrect: boolean("is_correct"),
-    pointsEarned: numeric("points_earned", { precision: 4, scale: 2 }).default("0.00"),
-    isFlagged: boolean("is_flagged").default(false).notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    isCorrect: booleanColumn("is_correct"),
+    pointsEarned: decimalColumn("points_earned", 2).default("0.00"),
+    isFlagged: booleanColumn("is_flagged").default(false).notNull(),
+    updatedAt: updatedAtColumn(),
   },
   (table) => [
     uniqueIndex("uq_exam_answers_attempt_sub_item").on(table.attemptId, table.subItemId),

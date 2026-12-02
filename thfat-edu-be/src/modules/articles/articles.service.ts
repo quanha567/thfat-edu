@@ -1,7 +1,7 @@
-import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
-import { containsPattern } from "../../db/like";
+import { containsAny } from "../../db/like";
 import {
   articleCategories,
   articles,
@@ -279,8 +279,9 @@ export class ArticlesService {
     }
 
     if (query.search && query.search.trim()) {
-      const pattern = containsPattern(query.search);
-      conditions.push(or(ilike(articles.title, pattern), ilike(articles.excerpt, pattern)));
+      conditions.push(
+        containsAny({ columns: [articles.title, articles.excerpt], term: query.search }),
+      );
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

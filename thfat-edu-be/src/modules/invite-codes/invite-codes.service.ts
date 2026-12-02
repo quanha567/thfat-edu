@@ -3,6 +3,7 @@ import { and, desc, eq, gt, isNotNull, isNull, lte, type SQL, sql } from "drizzl
 import { createFirebaseUser, deleteFirebaseUser } from "../../config/firebase";
 import { createModuleLogger, setRequestUserId } from "../../config/logger";
 import { type Database, db } from "../../db";
+import { runBatch } from "../../db/batch";
 import {
   classEnrollments,
   classes,
@@ -223,7 +224,7 @@ export class InviteCodesService {
       .offset((page - 1) * limit);
 
     const [countRow] = await this.database
-      .select({ total: sql<number>`count(*)::int` })
+      .select({ total: sql<number>`count(*)` })
       .from(inviteCodes)
       .where(where);
 
@@ -323,69 +324,74 @@ export class InviteCodesService {
       fullName: data.fullName.trim(),
     });
 
+    let claimedCode = false;
+
     try {
-      const result = await this.database.transaction(async (tx) => {
-        const [claimed] = await tx
+      // D1 không có transaction tương tác: giành mã bằng một UPDATE nguyên tử trước,
+      // rồi ghi phần còn lại trong một batch; batch lỗi thì nhả mã lại.
+      const [claimed] = await this.database
+        .update(inviteCodes)
+        .set({ usedAt: new Date(), updatedAt: new Date() })
+        .where(
+          and(
+            eq(inviteCodes.id, inviteCode.id),
+            isNull(inviteCodes.usedAt),
+            isNull(inviteCodes.revokedAt),
+            gt(inviteCodes.expiresAt, new Date()),
+          ),
+        )
+        .returning({ id: inviteCodes.id });
+
+      if (!claimed) {
+        throw new BadRequestError(INVALID_CODE_MESSAGE);
+      }
+
+      claimedCode = true;
+
+      const userId = crypto.randomUUID();
+      const sessionToken = generateSessionToken();
+      const studentCode = await issueStudentCode(this.database);
+      const shouldEnroll = inviteCode.classId
+        ? await this.isClassActive(inviteCode.classId)
+        : false;
+
+      await runBatch(this.database, [
+        this.database.insert(users).values({
+          id: userId,
+          email,
+          fullName: data.fullName.trim(),
+          role: "student",
+          firebaseUid,
+          isActive: true,
+        }),
+        this.database.insert(studentProfiles).values({ userId, studentCode }),
+        ...(inviteCode.classId && shouldEnroll
+          ? [
+              this.database
+                .insert(classEnrollments)
+                .values({ classId: inviteCode.classId, studentId: userId }),
+            ]
+          : []),
+        this.database
           .update(inviteCodes)
-          .set({ usedAt: new Date(), updatedAt: new Date() })
-          .where(
-            and(
-              eq(inviteCodes.id, inviteCode.id),
-              isNull(inviteCodes.usedAt),
-              isNull(inviteCodes.revokedAt),
-              gt(inviteCodes.expiresAt, new Date()),
-            ),
-          )
-          .returning({ id: inviteCodes.id });
-
-        if (!claimed) {
-          throw new BadRequestError(INVALID_CODE_MESSAGE);
-        }
-
-        const [newUser] = await tx
-          .insert(users)
-          .values({
-            email,
-            fullName: data.fullName.trim(),
-            role: "student",
-            firebaseUid,
-            isActive: true,
-          })
-          .returning();
-
-        if (!newUser) {
-          throw new AppError("Không thể khởi tạo người dùng.", 500, "INTERNAL_ERROR");
-        }
-
-        const studentCode = await issueStudentCode(tx);
-
-        await tx.insert(studentProfiles).values({ userId: newUser.id, studentCode });
-
-        if (inviteCode.classId) {
-          await this.enrollIfClassActive({
-            tx,
-            classId: inviteCode.classId,
-            studentId: newUser.id,
-          });
-        }
-
-        await tx
-          .update(inviteCodes)
-          .set({ usedByUserId: newUser.id })
-          .where(eq(inviteCodes.id, inviteCode.id));
-
-        const sessionToken = generateSessionToken();
-
-        await tx.insert(sessions).values({
-          userId: newUser.id,
+          .set({ usedByUserId: userId })
+          .where(eq(inviteCodes.id, inviteCode.id)),
+        this.database.insert(sessions).values({
+          userId,
           sessionToken: hashSessionToken(sessionToken),
           userAgent: clientInfo.userAgent || null,
           ipAddress: clientInfo.ipAddress || null,
           expiresAt: new Date(Date.now() + SESSION_COOKIE_MAX_AGE * 1000),
-        });
+        }),
+      ]);
 
-        return { user: newUser, sessionToken, studentCode };
-      });
+      const [newUser] = await this.database.select().from(users).where(eq(users.id, userId));
+
+      if (!newUser) {
+        throw new AppError("Không thể khởi tạo người dùng.", 500, "INTERNAL_ERROR");
+      }
+
+      const result = { user: newUser, sessionToken, studentCode };
 
       setRequestUserId(result.user.id);
       inviteLogger.info({ inviteCodeId: inviteCode.id, userId: result.user.id }, "user registered");
@@ -399,6 +405,8 @@ export class InviteCodesService {
 
       return { user: result.user, sessionToken: result.sessionToken };
     } catch (error) {
+      if (claimedCode) await this.releaseInviteCode(inviteCode.id);
+
       await this.cleanupFirebaseAccount(firebaseUid);
 
       throw error;
@@ -406,24 +414,25 @@ export class InviteCodesService {
   }
 
   /** Lớp đã đóng sau khi phát mã thì bỏ qua việc xếp lớp, Student vẫn đăng ký được. */
-  private async enrollIfClassActive({
-    tx,
-    classId,
-    studentId,
-  }: {
-    tx: Pick<Database, "select" | "insert">;
-    classId: string;
-    studentId: string;
-  }): Promise<void> {
-    const [classRecord] = await tx
+  private async isClassActive(classId: string): Promise<boolean> {
+    const [classRecord] = await this.database
       .select({ status: classes.status })
       .from(classes)
       .where(eq(classes.id, classId))
       .limit(1);
 
-    if (classRecord?.status !== "active") return;
+    return classRecord?.status === "active";
+  }
 
-    await tx.insert(classEnrollments).values({ classId, studentId });
+  private async releaseInviteCode(id: string): Promise<void> {
+    try {
+      await this.database
+        .update(inviteCodes)
+        .set({ usedAt: null, usedByUserId: null, updatedAt: new Date() })
+        .where(eq(inviteCodes.id, id));
+    } catch (error) {
+      inviteLogger.error({ err: error, inviteCodeId: id }, "failed to release invite code");
+    }
   }
 
   private async createFirebaseAccount({

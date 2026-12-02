@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, ilike, inArray, isNull, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 
 import { createModuleLogger } from "../../config/logger";
 import { type Database, db } from "../../db";
-import { containsPattern } from "../../db/like";
+import { runBatch } from "../../db/batch";
+import { containsAny } from "../../db/like";
 import { classEnrollments, classes, studentProfiles, type TClass, users } from "../../db/schema";
 import { BadRequestError, ConflictError, NotFoundError } from "../../middlewares/error-handler";
 import { listClassSessions, listClassTeachers } from "./class-schedule.service";
@@ -95,9 +96,7 @@ export class ClassesService {
     if (academicYear !== undefined) conditions.push(eq(classes.academicYear, academicYear));
 
     if (search && search.trim().length > 0) {
-      const pattern = containsPattern(search);
-
-      conditions.push(or(ilike(classes.code, pattern), ilike(classes.name, pattern)) as SQL);
+      conditions.push(containsAny({ columns: [classes.code, classes.name], term: search }));
     }
 
     const where = conditions.length > 0 ? and(...conditions) : undefined;
@@ -105,7 +104,7 @@ export class ClassesService {
     const rows = await this.database
       .select({
         classRecord: classes,
-        studentCount: sql<number>`count(${classEnrollments.id})::int`,
+        studentCount: sql<number>`count(${classEnrollments.id})`,
       })
       .from(classes)
       .leftJoin(
@@ -119,7 +118,7 @@ export class ClassesService {
       .offset((page - 1) * limit);
 
     const [countRow] = await this.database
-      .select({ total: sql<number>`count(*)::int` })
+      .select({ total: sql<number>`count(*)` })
       .from(classes)
       .where(where);
 
@@ -237,7 +236,7 @@ export class ClassesService {
     await this.requireClass(id);
 
     const [{ total } = { total: 0 }] = await this.database
-      .select({ total: sql<number>`count(*)::int` })
+      .select({ total: sql<number>`count(*)` })
       .from(classEnrollments)
       .where(eq(classEnrollments.classId, id));
 
@@ -260,24 +259,27 @@ export class ClassesService {
 
     await this.requireStudent(studentId);
 
-    await this.database.transaction(async (tx) => {
-      const [current] = await tx
-        .select()
-        .from(classEnrollments)
-        .where(and(eq(classEnrollments.studentId, studentId), isNull(classEnrollments.leftAt)))
-        .limit(1);
+    const [current] = await this.database
+      .select()
+      .from(classEnrollments)
+      .where(and(eq(classEnrollments.studentId, studentId), isNull(classEnrollments.leftAt)))
+      .limit(1);
 
-      if (current?.classId === classId) return;
-
-      if (current) {
-        await tx
-          .update(classEnrollments)
-          .set({ leftAt: new Date(), updatedAt: new Date() })
-          .where(eq(classEnrollments.id, current.id));
-      }
-
-      await tx.insert(classEnrollments).values({ classId, studentId });
-    });
+    if (current?.classId !== classId) {
+      // Đóng dòng cũ và mở dòng mới trong một batch nguyên tử. Nếu có yêu cầu khác chen vào giữa,
+      // chỉ mục duy nhất "một enrollment đang hoạt động mỗi Student" làm cả batch thất bại.
+      await runBatch(this.database, [
+        ...(current
+          ? [
+              this.database
+                .update(classEnrollments)
+                .set({ leftAt: new Date(), updatedAt: new Date() })
+                .where(eq(classEnrollments.id, current.id)),
+            ]
+          : []),
+        this.database.insert(classEnrollments).values({ classId, studentId }),
+      ]);
+    }
 
     classesLogger.info({ classId, studentId }, "student enrolled");
   }
@@ -352,7 +354,7 @@ export class ClassesService {
 
   private async countStudents(classId: string): Promise<number> {
     const [row] = await this.database
-      .select({ total: sql<number>`count(*)::int` })
+      .select({ total: sql<number>`count(*)` })
       .from(classEnrollments)
       .where(and(eq(classEnrollments.classId, classId), isNull(classEnrollments.leftAt)));
 

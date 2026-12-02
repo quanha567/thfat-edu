@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 
 import {
   createFirebaseUser,
@@ -9,7 +9,8 @@ import {
 } from "../../config/firebase";
 import { createModuleLogger } from "../../config/logger";
 import { type Database, db } from "../../db";
-import { containsPattern } from "../../db/like";
+import { runBatch } from "../../db/batch";
+import { containsAny } from "../../db/like";
 import {
   sessions,
   studentProfiles,
@@ -141,14 +142,16 @@ export class UsersService {
 
     // Filter by search keyword
     if (query.search && query.search.trim().length > 0) {
-      const searchTerm = containsPattern(query.search);
       conditions.push(
-        or(
-          ilike(users.fullName, searchTerm),
-          ilike(users.email, searchTerm),
-          ilike(studentProfiles.studentCode, searchTerm),
-          ilike(teacherProfiles.teacherCode, searchTerm),
-        ) as SQL,
+        containsAny({
+          columns: [
+            users.fullName,
+            users.email,
+            studentProfiles.studentCode,
+            teacherProfiles.teacherCode,
+          ],
+          term: query.search,
+        }),
       );
     }
 
@@ -275,61 +278,73 @@ export class UsersService {
     };
 
     try {
-      created = await this.database.transaction(async (tx) => {
-        const [newUser] = await tx
-          .insert(users)
-          .values({
-            email: normalizedEmail,
-            fullName: data.fullName,
-            role: data.role,
-            avatarUrl: data.avatarUrl ?? null,
-            gender: data.gender ?? null,
-            firebaseUid,
-            isActive: true,
-          })
-          .returning();
+      const userId = crypto.randomUUID();
+      const studentData = data.studentProfile;
+      const teacherData = data.teacherProfile;
 
-        if (!newUser) {
-          throw new BadRequestError(
-            "Lỗi hệ thống: Không thể khởi tạo người dùng trong cơ sở dữ liệu.",
-          );
-        }
+      await runBatch(this.database, [
+        this.database.insert(users).values({
+          id: userId,
+          email: normalizedEmail,
+          fullName: data.fullName,
+          role: data.role,
+          avatarUrl: data.avatarUrl ?? null,
+          gender: data.gender ?? null,
+          firebaseUid,
+          isActive: true,
+        }),
+        ...(data.role === "student"
+          ? [
+              this.database.insert(studentProfiles).values({
+                userId,
+                studentCode: await issueStudentCode(this.database),
+                grade: studentData?.grade ?? null,
+                schoolName: studentData?.schoolName ?? null,
+                dateOfBirth: studentData?.dateOfBirth ? studentData.dateOfBirth : null,
+                parentPhone: studentData?.parentPhone ?? null,
+              }),
+            ]
+          : []),
+        ...(data.role === "teacher"
+          ? [
+              this.database.insert(teacherProfiles).values({
+                userId,
+                teacherCode: teacherData?.teacherCode ?? null,
+                department: teacherData?.department ?? null,
+                bio: teacherData?.bio ?? null,
+              }),
+            ]
+          : []),
+      ]);
 
-        let studentProfileRecord: TStudentProfile | null = null;
-        let teacherProfileRecord: TTeacherProfile | null = null;
+      const [newUser] = await this.database.select().from(users).where(eq(users.id, userId));
 
-        if (data.role === "student") {
-          const profileData = data.studentProfile;
-          const [createdProfile] = await tx
-            .insert(studentProfiles)
-            .values({
-              userId: newUser.id,
-              studentCode: await issueStudentCode(tx),
-              grade: profileData?.grade ?? null,
-              schoolName: profileData?.schoolName ?? null,
-              dateOfBirth: profileData?.dateOfBirth ? profileData.dateOfBirth : null,
-              parentPhone: profileData?.parentPhone ?? null,
-            })
-            .returning();
+      if (!newUser) {
+        throw new BadRequestError(
+          "Lỗi hệ thống: Không thể khởi tạo người dùng trong cơ sở dữ liệu.",
+        );
+      }
 
-          studentProfileRecord = createdProfile ?? null;
-        } else if (data.role === "teacher") {
-          const profileData = data.teacherProfile;
-          const [createdProfile] = await tx
-            .insert(teacherProfiles)
-            .values({
-              userId: newUser.id,
-              teacherCode: profileData?.teacherCode ?? null,
-              department: profileData?.department ?? null,
-              bio: profileData?.bio ?? null,
-            })
-            .returning();
+      const [studentProfileRecord] =
+        data.role === "student"
+          ? await this.database
+              .select()
+              .from(studentProfiles)
+              .where(eq(studentProfiles.userId, userId))
+          : [];
+      const [teacherProfileRecord] =
+        data.role === "teacher"
+          ? await this.database
+              .select()
+              .from(teacherProfiles)
+              .where(eq(teacherProfiles.userId, userId))
+          : [];
 
-          teacherProfileRecord = createdProfile ?? null;
-        }
-
-        return { newUser, studentProfileRecord, teacherProfileRecord };
-      });
+      created = {
+        newUser,
+        studentProfileRecord: studentProfileRecord ?? null,
+        teacherProfileRecord: teacherProfileRecord ?? null,
+      };
     } catch (error) {
       await this.rollbackFirebaseUser(firebaseUid);
 

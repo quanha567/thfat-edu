@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { createModuleLogger } from "../config/logger";
-import { closeProcessDatabase, db } from "./index";
+import { db } from "./index";
 import { articleCategories, articles, users } from "./schema";
 import { SEED_ARTICLE_CATEGORIES, SEED_ARTICLES } from "./seed-articles.data";
 
@@ -62,12 +62,8 @@ export async function seedArticles(): Promise<void> {
 }
 
 if ((import.meta as { main?: boolean }).main) {
-  seedArticles()
-    .catch((err) => {
-      seedLogger.error({ err }, "seeding articles failed");
-      process.exit(1);
-    })
-    .finally(async () => {
-      await closeProcessDatabase();
-    });
+  seedArticles().catch((err) => {
+    seedLogger.error({ err }, "seeding articles failed");
+    process.exit(1);
+  });
 }

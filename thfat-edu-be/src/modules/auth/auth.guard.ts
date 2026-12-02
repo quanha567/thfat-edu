@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 
 import { ForbiddenError, UnauthorizedError } from "../../middlewares/error-handler";
-import { extractSessionToken, SESSION_COOKIE_NAME } from "./auth.cookie";
+import { extractSessionToken, SESSION_COOKIE_NAME, SESSION_HINT_COOKIE_NAME } from "./auth.cookie";
 import { type TUserResponse } from "./auth.model";
 import { type AuthService, authService as defaultAuthService } from "./auth.service";
 
@@ -57,12 +57,27 @@ export function requireAuth(options: TRequireAuthOptions = {}) {
       throw new UnauthorizedError(unauthorizedMessage);
     }
 
-    const currentUser = await authService.getCurrentUser(sessionToken);
+    const currentUser = await authService.getCurrentUser(sessionToken).catch((error: unknown) => {
+      if (error instanceof UnauthorizedError) clearStaleSessionCookies(context);
+
+      throw error;
+    });
 
     assertRole({ user: currentUser, roles, forbiddenMessage });
 
     return { currentUser, sessionToken };
   });
+}
+
+/**
+ * Session không còn trong DB (hết hạn, bị thu hồi, hoặc DB được chuyển): xóa cookie hỏng để
+ * `proxy.ts` của FE không còn coi là đã đăng nhập và không chặn trang `/login`.
+ */
+function clearStaleSessionCookies(context: unknown): void {
+  const { cookie } = context as { cookie?: Record<string, { remove?: () => void } | undefined> };
+
+  cookie?.[SESSION_COOKIE_NAME]?.remove?.();
+  cookie?.[SESSION_HINT_COOKIE_NAME]?.remove?.();
 }
 
 /** Optional Auth: Guest vẫn đi qua với `currentUser = null`; Session hợp lệ cho `currentUser`. */

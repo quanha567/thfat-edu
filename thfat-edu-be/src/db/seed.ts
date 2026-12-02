@@ -4,7 +4,7 @@ import { env } from "../config/env";
 import { createFirebaseUser, getFirebaseUidByEmail } from "../config/firebase";
 import { createModuleLogger } from "../config/logger";
 import { issueStudentCode } from "../modules/users/student-code";
-import { closeProcessDatabase, db } from "./index";
+import { db } from "./index";
 import { examAttempts, quizzes, studentProfiles, teacherProfiles, users } from "./schema";
 import { seedArticles } from "./seed-articles";
 import { SEED_STUDENTS_DATA } from "./seed-students.data";
@@ -313,12 +313,8 @@ export async function seedStudentResults(): Promise<void> {
 }
 
 if ((import.meta as { main?: boolean }).main) {
-  seedDatabase()
-    .catch((err) => {
-      seedLogger.error({ err }, "seeding failed");
-      process.exit(1);
-    })
-    .finally(async () => {
-      await closeProcessDatabase();
-    });
+  seedDatabase().catch((err) => {
+    seedLogger.error({ err }, "seeding failed");
+    process.exit(1);
+  });
 }

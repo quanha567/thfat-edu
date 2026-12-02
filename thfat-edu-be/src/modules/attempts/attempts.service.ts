@@ -1,7 +1,7 @@
-import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
-import { containsPattern } from "../../db/like";
+import { containsAny } from "../../db/like";
 import {
   examAnswers,
   examAttempts,
@@ -227,10 +227,9 @@ export class AttemptsService {
     const baseConditions = [eq(quizzes.status, "published"), sql`${quizzes.deletedAt} IS NULL`];
 
     if (options.search) {
-      const pattern = containsPattern(options.search);
-      const searchCondition = or(ilike(quizzes.title, pattern), ilike(quizzes.code, pattern));
-
-      if (searchCondition) baseConditions.push(searchCondition);
+      baseConditions.push(
+        containsAny({ columns: [quizzes.title, quizzes.code], term: options.search }),
+      );
     }
 
     const whereClause = and(...baseConditions);

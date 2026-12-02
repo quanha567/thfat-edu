@@ -17,9 +17,12 @@ export const EnvSchema = t.Object({
       t.Literal("silent"),
     ]),
   ),
-  /** `cloudflare` khi chạy trên Workers: DB đi qua Hyperdrive nên không cần DATABASE_URL. */
+  /** `cloudflare` khi chạy trên Workers: DB là binding D1 nên không cần các biến CLOUDFLARE_*. */
   RUNTIME: t.Optional(t.Union([t.Literal("cloudflare"), t.Literal("node")])),
-  DATABASE_URL: t.Optional(t.String({ minLength: 1 })),
+  /** Chỉ cần khi chạy ngoài Workers (dev, script): nối D1 qua HTTP API (xem src/db/remote-d1.ts). */
+  CLOUDFLARE_ACCOUNT_ID: t.Optional(t.String({ minLength: 1 })),
+  CLOUDFLARE_API_TOKEN: t.Optional(t.String({ minLength: 1 })),
+  D1_DATABASE_ID: t.Optional(t.String({ minLength: 1 })),
   /** Đặt "false" để tắt import đề PDF (route trả 503). Mặc định bật. */
   EXAM_IMPORT_ENABLED: t.Optional(t.String()),
   FRONTEND_URL: t.String({ default: "http://localhost:3000" }),
@@ -47,8 +50,9 @@ function loadEnv(): TEnv {
     PORT: process.env.PORT ?? "3001",
     LOG_LEVEL: process.env.LOG_LEVEL || undefined,
     RUNTIME: process.env.RUNTIME || undefined,
-    DATABASE_URL:
-      process.env.DATABASE_URL ?? (isTest ? "postgres://localhost:5432/test_db" : undefined),
+    CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID || undefined,
+    CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN || undefined,
+    D1_DATABASE_ID: process.env.D1_DATABASE_ID || undefined,
     EXAM_IMPORT_ENABLED: process.env.EXAM_IMPORT_ENABLED,
     FRONTEND_URL: process.env.FRONTEND_URL ?? "http://localhost:3000",
     JWT_SECRET:
@@ -77,15 +81,7 @@ function loadEnv(): TEnv {
     );
   }
 
-  const parsed = Value.Cast(EnvSchema, rawEnv);
-
-  if (!parsed.DATABASE_URL && parsed.RUNTIME !== "cloudflare") {
-    throw new Error(
-      "❌ Invalid environment configuration:\n  - DATABASE_URL: required unless RUNTIME=cloudflare (Hyperdrive)",
-    );
-  }
-
-  return parsed;
+  return Value.Cast(EnvSchema, rawEnv);
 }
 
 export const env = loadEnv();
