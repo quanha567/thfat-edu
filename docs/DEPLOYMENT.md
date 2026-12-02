@@ -2,6 +2,8 @@
 
 Tài liệu này hướng dẫn thiết lập và triển khai **`thfat-edu`** lên **Cloudflare Workers (gói Workers Paid, $5/tháng)** thông qua **GitHub Actions**.
 
+> **Sắp thay đổi:** DB sẽ chuyển từ Postgres/Hyperdrive sang D1 và ảnh từ ImageKit sang R2 (xem `docs/adr/0007-d1-and-r2-replace-postgres-and-imagekit.md`). Các mục về Hyperdrive, ImageKit, migration và chạy local bên dưới sẽ được cập nhật trong từng PR triển khai; đến lúc đó, tài liệu này vẫn mô tả trạng thái hiện tại.
+
 ---
 
 ## 1. Kiến trúc tổng quan
@@ -18,7 +20,8 @@ Hai Worker, một origin duy nhất:
 - **Database**: Postgres hiện tại (Singapore), nối qua **Hyperdrive** (`env.HYPERDRIVE`). Mỗi request tạo một client `postgres-js` riêng (`max: 5`).
 - **Cache của FE**: R2 (incremental cache) + D1 (tag cache cho `updateTag`/`revalidateTag`).
 - **Rate limit**: Rate Limiting binding (`RL_LOGIN`, `RL_REGISTER`, `RL_EXPENSIVE`, `RL_WRITE`, `RL_READ`).
-- **Giữ nguyên**: Firebase Auth (BE verify token bằng `jose`), ImageKit, NVIDIA NIM.
+- **Ảnh tải lên**: R2 bucket `thfat-edu-media` (binding `MEDIA`), phục vụ công khai qua `https://cdn.thfat-edu.vn`.
+- **Giữ nguyên**: Firebase Auth (BE verify token bằng `jose`), NVIDIA NIM.
 
 ### Giới hạn đã biết
 
@@ -48,6 +51,14 @@ Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux
    bunx wrangler r2 bucket create thfat-edu-next-cache
    ```
 
+   **R2 bucket cho ảnh tải lên** (ADR 0007, làm **trước khi deploy BE**):
+
+   ```bash
+   bunx wrangler r2 bucket create thfat-edu-media
+   ```
+
+   Rồi vào Dashboard $\rightarrow$ R2 $\rightarrow$ `thfat-edu-media` $\rightarrow$ Settings $\rightarrow$ **Custom Domains** $\rightarrow$ thêm `cdn.thfat-edu.vn` (domain phải nằm trong cùng Cloudflare account). Không bật `r2.dev`. Binding `MEDIA` đã khai báo trong `thfat-edu-be/wrangler.jsonc` với `remote: true`, nên `bun run dev:be` cũng ghi vào bucket này.
+
 4. **D1 database** (tag cache; bảng `revalidations` do `opennextjs-cloudflare deploy` tự tạo):
 
    ```bash
@@ -64,13 +75,12 @@ Cần cài `wrangler` và đăng nhập (`bunx wrangler login`) trên máy Linux
 
 **`thfat-edu-be/wrangler.jsonc`** — thay các giá trị `REPLACE_ME`:
 
-| Khoá                         | Giá trị                                                      |
-| :--------------------------- | :----------------------------------------------------------- |
-| `hyperdrive[0].id`           | ID Hyperdrive ở bước 1                                       |
-| `vars.FRONTEND_URL`          | `https://thfat-edu.vn` (domain của FE, xem `docs/DOMAIN.md`) |
-| `vars.FIREBASE_PROJECT_ID`   | Project ID Firebase                                          |
-| `vars.IMAGEKIT_PUBLIC_KEY`   | Public key ImageKit                                          |
-| `vars.IMAGEKIT_URL_ENDPOINT` | URL endpoint ImageKit                                        |
+| Khoá                       | Giá trị                                                      |
+| :------------------------- | :----------------------------------------------------------- |
+| `hyperdrive[0].id`         | ID Hyperdrive ở bước 1                                       |
+| `vars.FRONTEND_URL`        | `https://thfat-edu.vn` (domain của FE, xem `docs/DOMAIN.md`) |
+| `vars.FIREBASE_PROJECT_ID` | Project ID Firebase                                          |
+| `vars.MEDIA_PUBLIC_URL`    | `https://cdn.thfat-edu.vn` (custom domain của bucket R2)     |
 
 **`thfat-edu-fe/wrangler.jsonc`** — thay `d1_databases[0].database_id` bằng ID D1 ở bước 1 (và tên bucket R2 nếu bạn đặt khác).
 
@@ -89,7 +99,7 @@ GitHub Repo $\rightarrow$ **Settings** $\rightarrow$ **Secrets and variables** $
 
 **Variables** (giá trị công khai, được nhúng vào bundle FE lúc build):
 
-`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY`, `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`.
+`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`.
 
 > Không đặt `NEXT_PUBLIC_API_URL`: trình duyệt gọi `/api` cùng origin.
 
@@ -105,7 +115,6 @@ bunx wrangler deploy                      # tạo Worker lần đầu
 bunx wrangler secret put JWT_SECRET
 bunx wrangler secret put FIREBASE_CLIENT_EMAIL
 bunx wrangler secret put FIREBASE_PRIVATE_KEY
-bunx wrangler secret put IMAGEKIT_PRIVATE_KEY
 bunx wrangler secret put NVIDIA_API_KEY
 bunx wrangler secret put ADMIN_EMAIL
 ```

@@ -20,13 +20,16 @@
     // Origin của FE (khớp chính xác với CORS). Phải trùng domain của FE.
     "FRONTEND_URL": "https://thfat-edu.vn",
     "FIREBASE_PROJECT_ID": "thfat-edu",
-    "IMAGEKIT_PUBLIC_KEY": "public_RbHSU3XAs8Q/L5+E7Ty4JXqXMMk=",
-    "IMAGEKIT_URL_ENDPOINT": "https://ik.imagekit.io/thfat",
+    // Origin công khai của bucket R2 (custom domain gắn vào bucket, xem docs/DEPLOYMENT.md).
+    "MEDIA_PUBLIC_URL": "https://cdn.thfat-edu.vn",
   },
 
+  // R2 bucket chứa ảnh tải lên (avatar, bài viết, đề thi). `remote: true` để `wrangler dev` ghi vào
+  // bucket thật (ADR 0007). Dưới `bun run dev` thì ghi qua CLI wrangler (src/runtime/media-bucket.ts).
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "thfat-edu-media", "remote": true }],
+
   // Secrets (đặt bằng `wrangler secret put <TÊN>`):
-  //   JWT_SECRET, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, IMAGEKIT_PRIVATE_KEY,
-  //   NVIDIA_API_KEY, ADMIN_EMAIL
+  //   JWT_SECRET, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, NVIDIA_API_KEY, ADMIN_EMAIL
 
   // Cron (UTC): mỗi 5 phút thu các bài thi quá hạn mà học sinh bỏ dở (xem `scheduled` trong worker.ts).
   "triggers": { "crons": ["*/5 * * * *"] },

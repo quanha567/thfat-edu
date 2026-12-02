@@ -46,7 +46,6 @@ const SENSITIVE_KEYS = [
   "idToken",
   "sessionToken",
   "FIREBASE_PRIVATE_KEY",
-  "IMAGEKIT_PRIVATE_KEY",
   "NVIDIA_API_KEY",
   "JWT_SECRET",
 ];

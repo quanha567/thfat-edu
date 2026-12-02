@@ -28,11 +28,11 @@ import { useRef, useState } from "react";
 
 export type TTiptapToolbarProps = {
   editor: Editor | null;
-  /** ImageKit folder for file uploads, e.g. /articles/content */
-  uploadFolder?: string;
+  /** Whether the toolbar offers the image upload button. */
+  canUploadImages?: boolean;
 };
 
-export function TiptapToolbar({ editor, uploadFolder }: TTiptapToolbarProps) {
+export function TiptapToolbar({ editor, canUploadImages }: TTiptapToolbarProps) {
   const [linkUrl, setLinkUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [isLinkOpen, setIsLinkOpen] = useState(false);
@@ -67,7 +67,7 @@ export function TiptapToolbar({ editor, uploadFolder }: TTiptapToolbarProps) {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
-    if (!file || !uploadFolder) {
+    if (!file || !canUploadImages) {
       return;
     }
 
@@ -279,8 +279,8 @@ export function TiptapToolbar({ editor, uploadFolder }: TTiptapToolbarProps) {
         </PopoverContent>
       </Popover>
 
-      {/* Upload image file (only when uploadFolder is provided) */}
-      {uploadFolder && (
+      {/* Upload image file (only when canUploadImages is set) */}
+      {canUploadImages && (
         <>
           <input
             ref={fileInputRef}

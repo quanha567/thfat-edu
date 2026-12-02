@@ -17,7 +17,6 @@ export type TArticleSidebarSettingsProps = {
   setValue: UseFormSetValue<TArticleFormValues>;
   isPending: boolean;
   isEditing: boolean;
-  articleId: string;
 };
 
 function getStatusBadgeVariant(status: TArticleStatus): "default" | "secondary" | "outline" {
@@ -39,7 +38,6 @@ export function ArticleSidebarSettings({
   setValue,
   isPending,
   isEditing,
-  articleId,
 }: TArticleSidebarSettingsProps) {
   const status = watch("status");
   const thumbnailUrl = watch("thumbnailUrl");
@@ -64,9 +62,7 @@ export function ArticleSidebarSettings({
       return;
     }
 
-    const folder = `/articles/thumbnails/${articleId}`;
-
-    uploadMedia.mutate({ file, folder, fileName: "thumbnail" });
+    uploadMedia.mutate({ file, category: "articles" });
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";

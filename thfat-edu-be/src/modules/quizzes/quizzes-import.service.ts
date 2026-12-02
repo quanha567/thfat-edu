@@ -321,10 +321,7 @@ export async function processExamPdfImport(
       "Đang lưu hình ảnh của đề thi lên kho lưu trữ...",
     );
 
-    const imported = await uploadImportImages({
-      sections,
-      folder: `/exams/imports/${jobId}`,
-    });
+    const imported = await uploadImportImages({ sections });
 
     if (imported.failed > 0) {
       importLogger.warn({ jobId, failed: imported.failed }, "exam import images failed to upload");
