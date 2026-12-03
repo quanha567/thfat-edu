@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
+import { chunkForD1 } from "../../db/batch";
 import { containsAny } from "../../db/like";
 import {
   examAnswers,
@@ -198,6 +199,13 @@ export type TExamRoomData = {
 /** Chờ thêm để frontend (đồng hồ đếm ngược) tự nộp trước khi cron thu bài. */
 const EXPIRED_ATTEMPT_GRACE_SECONDS = 120;
 const EXPIRED_ATTEMPT_BATCH_SIZE = 50;
+
+/**
+ * Số tham số mỗi dòng `exam_answers` khi INSERT (drizzle bind cả cột có giá trị mặc định: id,
+ * attempt_id, sub_item_id, selected_answer, is_correct, points_earned, is_flagged, updated_at). Câu
+ * `ON CONFLICT DO UPDATE` còn thêm 1 tham số cho `updated_at`; 8 x 12 + 1 = 97 ≤ 100.
+ */
+const EXAM_ANSWER_PARAMETERS = 8;
 
 export type TSubmitExpiredAttemptsOptions = {
   graceSeconds?: number;
@@ -522,11 +530,12 @@ export class AttemptsService {
       const withFlag = uniqueItems.filter((item) => item.isFlagged !== undefined);
       const withoutFlag = uniqueItems.filter((item) => item.isFlagged === undefined);
 
-      if (withFlag.length > 0) {
+      for (const chunk of chunkForD1(withFlag, EXAM_ANSWER_PARAMETERS)) {
+        // oxlint-disable-next-line no-await-in-loop -- tuần tự, mỗi lô một câu lệnh
         await this.database
           .insert(examAnswers)
           .values(
-            withFlag.map((item) => ({
+            chunk.map((item) => ({
               attemptId,
               subItemId: item.subItemId,
               selectedAnswer: item.selectedAnswer,
@@ -543,11 +552,12 @@ export class AttemptsService {
           });
       }
 
-      if (withoutFlag.length > 0) {
+      for (const chunk of chunkForD1(withoutFlag, EXAM_ANSWER_PARAMETERS)) {
+        // oxlint-disable-next-line no-await-in-loop -- tuần tự, mỗi lô một câu lệnh
         await this.database
           .insert(examAnswers)
           .values(
-            withoutFlag.map((item) => ({
+            chunk.map((item) => ({
               attemptId,
               subItemId: item.subItemId,
               selectedAnswer: item.selectedAnswer,
@@ -902,16 +912,9 @@ export class AttemptsService {
     }
   }
 
-  /** Ghi điểm từng câu con theo lô (một câu lệnh cho mỗi 500 dòng) thay vì từng dòng một. */
+  /** Ghi điểm từng câu con theo lô (chia theo giới hạn tham số của D1) thay vì từng dòng một. */
   private async upsertGradedAnswers(rows: TGradedAnswerRow[]): Promise<void> {
-    const BATCH_SIZE = 500;
-    const batches: TGradedAnswerRow[][] = [];
-
-    for (let index = 0; index < rows.length; index += BATCH_SIZE) {
-      batches.push(rows.slice(index, index + BATCH_SIZE));
-    }
-
-    for (const batch of batches) {
+    for (const batch of chunkForD1(rows, EXAM_ANSWER_PARAMETERS)) {
       // oxlint-disable-next-line no-await-in-loop -- tuần tự để không vượt kết nối của lambda
       await this.database
         .insert(examAnswers)
