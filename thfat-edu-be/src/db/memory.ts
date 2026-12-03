@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 
+import { D1_MAX_BOUND_PARAMETERS } from "./batch";
 import * as schema from "./schema";
 
 const MIGRATIONS_DIR = join(import.meta.dir, "migrations");
@@ -24,6 +25,13 @@ function runStatement(
   sqlite: SqliteDatabase,
   statement: { sql: string; params: unknown[]; method: TProxyMethod },
 ) {
+  // Giữ đúng giới hạn của D1 để test bắt được truy vấn vượt 100 tham số (SQLite thường cho tới 32766).
+  if (statement.params.length > D1_MAX_BOUND_PARAMETERS) {
+    throw new Error(
+      `D1 allows at most ${D1_MAX_BOUND_PARAMETERS} bound parameters, got ${statement.params.length}`,
+    );
+  }
+
   const prepared = sqlite.prepare(statement.sql);
   const params = statement.params as never[];
 

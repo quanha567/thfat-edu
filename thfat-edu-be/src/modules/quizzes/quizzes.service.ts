@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
-import { runBatch } from "../../db/batch";
+import { queryInChunks, runBatch } from "../../db/batch";
 import { containsAny } from "../../db/like";
 import { examAttempts } from "../../db/schema/attempts";
 import { quizCodeCounters, quizSections, quizzes, type TQuiz } from "../../db/schema/quizzes";
@@ -86,25 +86,19 @@ export class QuizzesService {
       quizList.map((quiz) => quiz.id),
     );
 
-    const attemptRows =
-      quizList.length === 0
-        ? []
-        : await this.database
-            .select({
-              quizId: examAttempts.quizId,
-              attemptCount: sql<number>`count(*)`,
-            })
-            .from(examAttempts)
-            .where(
-              and(
-                inArray(
-                  examAttempts.quizId,
-                  quizList.map((quiz) => quiz.id),
-                ),
-                eq(examAttempts.status, "submitted"),
-              ),
-            )
-            .groupBy(examAttempts.quizId);
+    const attemptRows = await queryInChunks({
+      ids: quizList.map((quiz) => quiz.id),
+      extraParameters: 1,
+      run: (chunk) =>
+        this.database
+          .select({
+            quizId: examAttempts.quizId,
+            attemptCount: sql<number>`count(*)`,
+          })
+          .from(examAttempts)
+          .where(and(inArray(examAttempts.quizId, chunk), eq(examAttempts.status, "submitted")))
+          .groupBy(examAttempts.quizId),
+    });
     const attemptCounts = new Map(attemptRows.map((row) => [row.quizId, row.attemptCount]));
 
     const items = quizList.map((quiz) => ({
