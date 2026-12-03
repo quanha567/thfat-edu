@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
-import { chunkForD1 } from "../../db/batch";
+import { chunkForD1, queryInChunks } from "../../db/batch";
 import { containsAny } from "../../db/like";
 import {
   examAnswers,
@@ -808,11 +808,16 @@ export class AttemptsService {
       return byQuiz;
     }
 
-    const rows = await this.database
-      .select()
-      .from(examAttempts)
-      .where(and(eq(examAttempts.userId, userId), inArray(examAttempts.quizId, quizIds)))
-      .orderBy(desc(examAttempts.createdAt));
+    const rows = await queryInChunks({
+      ids: quizIds,
+      extraParameters: 1,
+      run: (chunk) =>
+        this.database
+          .select()
+          .from(examAttempts)
+          .where(and(eq(examAttempts.userId, userId), inArray(examAttempts.quizId, chunk)))
+          .orderBy(desc(examAttempts.createdAt)),
+    });
 
     for (const row of rows) {
       const bucket = byQuiz.get(row.quizId);
@@ -900,12 +905,17 @@ export class AttemptsService {
   }
 
   private async assertSubItemsBelongToQuiz(quizId: string, subItemIds: string[]): Promise<void> {
-    const rows = await this.database
-      .select({ id: quizSubItems.id })
-      .from(quizSubItems)
-      .innerJoin(quizQuestions, eq(quizSubItems.questionId, quizQuestions.id))
-      .innerJoin(quizSections, eq(quizQuestions.sectionId, quizSections.id))
-      .where(and(eq(quizSections.quizId, quizId), inArray(quizSubItems.id, subItemIds)));
+    const rows = await queryInChunks({
+      ids: subItemIds,
+      extraParameters: 1,
+      run: (chunk) =>
+        this.database
+          .select({ id: quizSubItems.id })
+          .from(quizSubItems)
+          .innerJoin(quizQuestions, eq(quizSubItems.questionId, quizQuestions.id))
+          .innerJoin(quizSections, eq(quizQuestions.sectionId, quizSections.id))
+          .where(and(eq(quizSections.quizId, quizId), inArray(quizSubItems.id, chunk))),
+    });
 
     if (rows.length !== subItemIds.length) {
       throw new BadRequestError("Có câu trả lời không thuộc đề thi này.");

@@ -1,6 +1,7 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
 
 import { type Database } from "../../db";
+import { queryInChunks } from "../../db/batch";
 import { quizQuestions, quizSections, quizSubItems } from "../../db/schema/quizzes";
 
 type TSectionRow = typeof quizSections.$inferSelect;
@@ -45,30 +46,26 @@ export async function loadQuizStructure(
     return [];
   }
 
-  const questions = await database
-    .select()
-    .from(quizQuestions)
-    .where(
-      inArray(
-        quizQuestions.sectionId,
-        sections.map((section) => section.id),
-      ),
-    )
-    .orderBy(asc(quizQuestions.orderIndex));
+  // Mỗi section/câu hỏi nằm trọn trong một lô nên thứ tự `orderIndex` trong nhóm vẫn đúng.
+  const questions = await queryInChunks({
+    ids: sections.map((section) => section.id),
+    run: (chunk) =>
+      database
+        .select()
+        .from(quizQuestions)
+        .where(inArray(quizQuestions.sectionId, chunk))
+        .orderBy(asc(quizQuestions.orderIndex)),
+  });
 
-  const subItems =
-    questions.length === 0
-      ? []
-      : await database
-          .select()
-          .from(quizSubItems)
-          .where(
-            inArray(
-              quizSubItems.questionId,
-              questions.map((question) => question.id),
-            ),
-          )
-          .orderBy(asc(quizSubItems.orderIndex));
+  const subItems = await queryInChunks({
+    ids: questions.map((question) => question.id),
+    run: (chunk) =>
+      database
+        .select()
+        .from(quizSubItems)
+        .where(inArray(quizSubItems.questionId, chunk))
+        .orderBy(asc(quizSubItems.orderIndex)),
+  });
 
   const subItemsByQuestion = groupBy(subItems, (item) => item.questionId);
   const questionsBySection = groupBy(questions, (question) => question.sectionId);
@@ -95,17 +92,21 @@ export async function loadQuizCounts(
     return result;
   }
 
-  const rows = await database
-    .select({
-      quizId: quizSections.quizId,
-      totalQuestions: sql<number>`count(distinct ${quizQuestions.id})`,
-      totalSubItems: sql<number>`count(${quizSubItems.id})`,
-    })
-    .from(quizSections)
-    .leftJoin(quizQuestions, eq(quizQuestions.sectionId, quizSections.id))
-    .leftJoin(quizSubItems, eq(quizSubItems.questionId, quizQuestions.id))
-    .where(inArray(quizSections.quizId, quizIds))
-    .groupBy(quizSections.quizId);
+  const rows = await queryInChunks({
+    ids: quizIds,
+    run: (chunk) =>
+      database
+        .select({
+          quizId: quizSections.quizId,
+          totalQuestions: sql<number>`count(distinct ${quizQuestions.id})`,
+          totalSubItems: sql<number>`count(${quizSubItems.id})`,
+        })
+        .from(quizSections)
+        .leftJoin(quizQuestions, eq(quizQuestions.sectionId, quizSections.id))
+        .leftJoin(quizSubItems, eq(quizSubItems.questionId, quizQuestions.id))
+        .where(inArray(quizSections.quizId, chunk))
+        .groupBy(quizSections.quizId),
+  });
 
   for (const row of rows) {
     result.set(row.quizId, {

@@ -57,6 +57,38 @@ describe("QuizzesService (SQLite)", () => {
     expect(detail.sections).toHaveLength(1);
   });
 
+  it("loads a quiz with more than 100 questions without exceeding D1's parameter limit", async () => {
+    const [section] = buildSections(1);
+    const [question] = section?.questions ?? [];
+    const questions = Array.from({ length: 130 }, (_, index) => ({
+      ...(question as NonNullable<typeof question>),
+      orderIndex: index + 1,
+    }));
+    const quiz = await service.createQuiz({
+      title: "Đề nhiều câu",
+      sections: [{ ...(section as NonNullable<typeof section>), questions }],
+    });
+
+    const detail = await service.getQuizById(quiz.id);
+    const [firstSection] = detail.sections as { questions: { orderIndex: number }[] }[];
+    const loaded = firstSection?.questions ?? [];
+
+    expect(loaded).toHaveLength(130);
+    expect(loaded[0]?.orderIndex).toBe(1);
+    expect(loaded[129]?.orderIndex).toBe(130);
+  });
+
+  it("lists 100 quizzes in one page with counts", async () => {
+    for (let index = 0; index < 100; index += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- mã đề tăng tuần tự
+      await service.createQuiz({ title: `Đề ${index}` });
+    }
+
+    const result = await service.listQuizzes({ page: 1, limit: 100 });
+
+    expect(result.items).toHaveLength(100);
+  });
+
   it("replaces the structure atomically on update", async () => {
     const quiz = await service.createQuiz({ title: "Đề", sections: buildSections(3) });
 

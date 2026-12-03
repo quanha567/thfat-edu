@@ -22,6 +22,34 @@ export function chunkForD1<TItem>(items: readonly TItem[], parametersPerItem: nu
   return chunks;
 }
 
+type TQueryInChunksOptions<TId, TRow> = {
+  ids: readonly TId[];
+  /** Số tham số ràng buộc khác ngoài danh sách id trong cùng câu lệnh (ví dụ `eq(userId)`). */
+  extraParameters?: number;
+  run: (chunk: TId[]) => Promise<TRow[]>;
+};
+
+/**
+ * Chạy truy vấn `IN (...)` theo từng lô id để không vượt 100 tham số của D1, rồi nối kết quả.
+ * `ORDER BY` chỉ còn đúng trong từng lô; nơi gọi phải tự sắp xếp lại nếu cần thứ tự toàn cục.
+ */
+export async function queryInChunks<TId, TRow>({
+  ids,
+  extraParameters = 0,
+  run,
+}: TQueryInChunksOptions<TId, TRow>): Promise<TRow[]> {
+  const size = Math.max(1, D1_MAX_BOUND_PARAMETERS - extraParameters);
+  const chunks: TId[][] = [];
+
+  for (let start = 0; start < ids.length; start += size) {
+    chunks.push(ids.slice(start, start + size));
+  }
+
+  const results = await Promise.all(chunks.map((chunk) => run(chunk)));
+
+  return results.flat();
+}
+
 /**
  * Chạy các câu lệnh trong một `D1.batch` (nguyên tử: một câu lỗi thì cả lô rollback). Thay cho
  * `db.transaction`, vì D1 không có transaction tương tác. Danh sách rỗng thì không làm gì.

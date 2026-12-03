@@ -15,7 +15,7 @@ export const SectionTypeSchema = t.Union([
 
 export const QuizListQuerySchema = t.Object({
   page: t.Optional(t.Numeric({ default: 1 })),
-  limit: t.Optional(t.Numeric({ default: 10 })),
+  limit: t.Optional(t.Numeric({ default: 10, minimum: 1, maximum: 100 })),
   status: t.Optional(QuizStatusSchema),
   search: t.Optional(t.String()),
 });
