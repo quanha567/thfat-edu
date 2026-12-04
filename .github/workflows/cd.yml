@@ -48,7 +48,7 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.context.outputs.sha }}
           # Cần đủ lịch sử để so với lần deploy thành công trước, dù PR có nhiều commit.
