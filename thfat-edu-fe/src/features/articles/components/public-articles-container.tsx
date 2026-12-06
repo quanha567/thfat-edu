@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHero } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategories } from "@/features/categories";
@@ -101,49 +102,53 @@ export function PublicArticlesContainer() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="space-y-2">
-        <h1 className="text-foreground text-3xl font-black tracking-tight sm:text-4xl">
-          Tin tức <span className="text-primary-600">&amp; Cẩm nang</span>
-        </h1>
-        <p className="text-muted-foreground text-base">Thông tin kỳ thi và kinh nghiệm ôn luyện.</p>
+    <>
+      <PageHero
+        title={
+          <>
+            Tin tức <span className="text-primary">&amp; Cẩm nang</span>
+          </>
+        }
+        description="Thông tin kỳ thi và kinh nghiệm ôn luyện."
+      >
+        <ArticlePublicFilters
+          categories={categories}
+          categorySlug={categorySlug}
+          onCategoryChange={handleCategoryChange}
+          search={search}
+          onSearchChange={handleSearchChange}
+        />
+      </PageHero>
+
+      <div className="app-container space-y-8 py-8">
+        {renderContent()}
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => handlePageChange(page - 1)}
+              className="rounded-full"
+            >
+              Trang trước
+            </Button>
+            <span className="text-muted-foreground text-sm">
+              {page} / {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages}
+              onClick={() => handlePageChange(page + 1)}
+              className="rounded-full"
+            >
+              Trang sau
+            </Button>
+          </div>
+        )}
       </div>
-
-      <ArticlePublicFilters
-        categories={categories}
-        categorySlug={categorySlug}
-        onCategoryChange={handleCategoryChange}
-        search={search}
-        onSearchChange={handleSearchChange}
-      />
-
-      {renderContent()}
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => handlePageChange(page - 1)}
-            className="rounded-full"
-          >
-            Trang trước
-          </Button>
-          <span className="text-muted-foreground text-sm">
-            {page} / {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => handlePageChange(page + 1)}
-            className="rounded-full"
-          >
-            Trang sau
-          </Button>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

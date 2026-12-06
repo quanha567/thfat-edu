@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { type ReactNode } from "react";
 
 type TFadeInViewProps = {
@@ -17,16 +17,26 @@ export function FadeInView({
   className = "",
   delay = 0,
   duration = 0.5,
-  yOffset = 20,
+  yOffset = 16,
   id,
 }: TFadeInViewProps) {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return (
+      <div id={id} className={className}>
+        {children}
+      </div>
+    );
+  }
+
   return (
     <motion.div
       id={id}
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration, delay }}
+      transition={{ duration, delay, ease: "easeOut" }}
       className={className}
     >
       {children}

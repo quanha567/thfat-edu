@@ -1,132 +1,159 @@
 export type TNavigationItem = {
   label: string;
   href: string;
-  active?: boolean;
-  isResourceDropdown?: boolean;
-  children?: Array<{
-    label: string;
-    href: string;
-  }>;
+  /** Chỉ hiện với User đã đăng nhập. */
+  requiresAuth?: boolean;
 };
 
-export type TFeatureItem = {
+export type THomeIconName =
+  | "Ticket"
+  | "Timer"
+  | "Trophy"
+  | "FileCheck"
+  | "CalendarDays"
+  | "BarChart3"
+  | "Target"
+  | "Layers"
+  | "Lightbulb";
+
+type TStepItem = {
+  /** Ảnh 3D thay cho icon Lucide khi có (public/images/home). */
+  imageSrc?: string;
   id: string;
   title: string;
   description: string;
-  iconName: "FileText" | "BarChart3" | "Target" | "Award";
-  accent: "blue" | "purple" | "rose" | "amber";
-  href: string;
-  imageSrc?: string;
+  iconName: THomeIconName;
 };
 
-export type TExamMetric = {
-  label: string;
-  detail: string;
-  iconName: "Calendar" | "Clock" | "CheckSquare" | "TrendingUp";
+type TFaqItem = {
+  id: string;
+  question: string;
+  answer: string;
 };
 
 export const HOME_NAV_LINKS: TNavigationItem[] = [
-  { label: "Trang chủ", href: "/", active: true },
-  { label: "Bảng vinh danh", href: "/leaderboard" },
+  { label: "Trang chủ", href: "/" },
   { label: "Thi thử", href: "/exams" },
+  { label: "Bảng vinh danh", href: "/leaderboard" },
+  { label: "Bài viết", href: "/articles" },
+  { label: "Lịch học", href: "/schedule", requiresAuth: true },
+];
+
+export const HOME_HERO_DATA = {
+  /**
+   * Các câu slogan luân phiên ở tiêu đề hero; câu đầu cũng là tiêu đề cho trình đọc màn hình. Mỗi
+   * câu hai dòng.
+   */
+  slogans: [
+    ["Ôn luyện có trọng tâm", "Vững vàng môn Hóa"],
+    ["Học đúng trọng tâm", "Luyện đúng dạng đề"],
+    ["Kèm sát đến khi hiểu", "Tự tin vào phòng thi"],
+    ["Học chắc bản chất", "Vững vàng phòng thi"],
+  ] satisfies [string, string][],
+  description: "Luyện đề V-SAT môn Hóa trên đề thi thử có bấm giờ, chấm điểm ngay và xếp hạng.",
+  accountHint: "Tài khoản được cấp qua link mời của Thầy Fat.",
+};
+
+export const HOME_STEPS: TStepItem[] = [
   {
-    label: "Tài nguyên",
-    href: "/articles",
-    isResourceDropdown: true,
+    id: "account",
+    title: "Nhận tài khoản từ Thầy Fat",
+    description: "Thầy Fat gửi link mời qua email. Bạn bấm vào link để kích hoạt tài khoản.",
+    iconName: "Ticket",
+    imageSrc: "/images/home/step-account.webp",
+  },
+  {
+    id: "exam",
+    title: "Thi thử như thi thật",
+    description: "Làm bài với đồng hồ đếm ngược thật, trên giao diện chỉ có đề và bảng câu hỏi.",
+    iconName: "Timer",
+    imageSrc: "/images/home/step-exam.webp",
+  },
+  {
+    id: "result",
+    title: "Xem điểm và bảng vinh danh",
+    description: "Nộp bài là có điểm ngay, kèm vị trí của bạn trên bảng vinh danh.",
+    iconName: "Trophy",
+    imageSrc: "/images/home/step-result.webp",
   },
 ];
 
-export const HOME_FEATURES: TFeatureItem[] = [
+export const HOME_METHOD_DATA = {
+  title: "Phương pháp của Thầy Fat",
+  principles: [
+    {
+      id: "focus",
+      title: "Học đúng trọng tâm",
+      description: "Bỏ phần lý thuyết thừa, chỉ giữ chuyên đề cốt lõi của kỳ thi.",
+      iconName: "Target",
+      imageSrc: "/images/home/method-focus.webp",
+    },
+    {
+      id: "practice",
+      title: "Luyện đúng dạng đề",
+      description: "Làm các dạng câu hỏi theo đúng cấu trúc đề thi thật.",
+      iconName: "Layers",
+      imageSrc: "/images/home/method-practice.webp",
+    },
+    {
+      id: "understand",
+      title: "Kèm sát đến khi hiểu",
+      description: "Hiểu vì sao phản ứng xảy ra, không học thuộc lòng.",
+      iconName: "Lightbulb",
+      imageSrc: "/images/home/method-understand.webp",
+    },
+  ] satisfies TStepItem[],
+};
+
+export const HOME_FAQ: TFaqItem[] = [
   {
-    id: "v-sat-exam",
-    title: "Thi thử V-SAT",
-    description: "Đề thi bám sát cấu trúc và định dạng mới nhất",
-    iconName: "FileText",
-    accent: "blue",
-    href: "/exams",
-    imageSrc: "/images/home/feature-exam-3d.png",
+    id: "account",
+    question: "Làm sao để có tài khoản?",
+    answer:
+      "Tài khoản được cấp qua link mời do Thầy Fat gửi. Nếu bạn chưa nhận được link, hãy liên hệ qua email hoặc mạng xã hội ở cuối trang.",
   },
   {
-    id: "performance-analytics",
-    title: "Phân tích năng lực",
-    description: "Biết điểm mạnh, yếu để học đúng trọng tâm",
-    iconName: "BarChart3",
-    accent: "purple",
-    href: "/analytics",
-    imageSrc: "/images/home/feature-analytics-3d.png",
+    id: "attempts",
+    question: "Tôi có thể làm một đề mấy lần?",
+    answer:
+      "Số lần làm bài và thời gian nghỉ giữa các lần được quy định riêng cho từng đề. Bạn xem thông tin này ở trang đề thi trước khi bắt đầu.",
   },
   {
-    id: "topic-practice",
-    title: "Luyện tập theo chủ đề",
-    description: "Hệ thống câu hỏi đa dạng, phân loại rõ ràng",
-    iconName: "Target",
-    accent: "rose",
-    href: "/practice",
-    imageSrc: "/images/home/feature-target-3d.png",
+    id: "after-submit",
+    question: "Sau khi nộp bài tôi xem được gì?",
+    answer:
+      "Bạn xem được điểm số, số câu đúng, số câu sai và vị trí trên bảng vinh danh. Lời giải chi tiết được mở theo quy định của từng đề.",
   },
   {
-    id: "student-honor",
-    title: "Vinh danh học sinh",
-    description: "Cùng tỏa sáng và khẳng định bản thân",
-    iconName: "Award",
-    accent: "amber",
-    href: "/leaderboard",
-    imageSrc: "/images/home/feature-trophy-3d.png",
+    id: "timeout",
+    question: "Hết giờ mà chưa nộp thì sao?",
+    answer:
+      "Hệ thống tự động thu bài và chấm điểm dựa trên các câu bạn đã trả lời. Đồng hồ được tính ở máy chủ nên không thể kéo dài thời gian.",
+  },
+  {
+    id: "mobile",
+    question: "Dùng được trên điện thoại không?",
+    answer:
+      "Được. Bạn có thể làm bài trên điện thoại, máy tính bảng hoặc máy tính. Nên thi thử trên máy tính để giống phòng thi nhất.",
+  },
+  {
+    id: "formula",
+    question: "Công thức hóa học hiển thị có đúng không?",
+    answer:
+      "Đề thi dùng bộ hiển thị công thức chuyên cho Hóa học, nên công thức, ion và phương trình phản ứng hiển thị đúng chỉ số trên, chỉ số dưới.",
   },
 ];
-
-export const HOME_ABOUT_DATA = {
-  tagline: "Về ThFat Edu",
-  title: "Luyện thi thông minh",
-  subtitle: "Kiến tạo tương lai",
-  description:
-    "ThFat Edu mang đến giải pháp luyện thi V-SAT hiện đại, ứng dụng công nghệ tiên tiến, giúp học sinh ôn luyện hiệu quả, đánh giá chính xác và chinh phục ước mơ đại học.",
-  ctaText: "Tìm hiểu thêm",
-  ctaHref: "/about",
-  imageSrc: "/images/home/chemistry-flask-3d.png",
-};
-
-export const HOME_EXAM_INFO_DATA = {
-  tagline: "Thông tin kỳ thi V-SAT",
-  title: "Cấu trúc đề thi đánh giá đầu vào V-SAT",
-  ctaText: "Tìm hiểu chi tiết",
-  ctaHref: "/exam-structure",
-  metrics: [
-    {
-      label: "8 môn thi",
-      detail: "Toán, Lý, Hóa, Sinh, Anh, Sử, Địa, Văn",
-      iconName: "Calendar",
-    },
-    {
-      label: "60 đến 90 phút",
-      detail: "Thời gian làm bài",
-      iconName: "Clock",
-    },
-    {
-      label: "4 dạng câu hỏi",
-      detail: "Đúng/sai, ghép đôi, nhiều lựa chọn, trả lời ngắn",
-      iconName: "CheckSquare",
-    },
-    {
-      label: "150 điểm",
-      detail: "Tổng điểm tối đa",
-      iconName: "TrendingUp",
-    },
-  ] satisfies TExamMetric[],
-};
 
 export const HOME_CTA_DATA = {
-  title: "Kiểm tra năng lực với\nđề thi thử V-SAT",
-  description: "Làm quen với cấu trúc câu hỏi, áp lực thời gian và hệ thống chấm điểm tự động.",
-  ctaText: "Làm bài thi thử",
-  ctaHref: "/exams",
-  imageSrc: "/images/home/rocket-3d.jpg",
+  title: "Làm thử một đề V⁠-⁠SAT ngay hôm nay",
+  guestDescription: "Đăng nhập bằng tài khoản Thầy Fat cấp và vào làm đề.",
+  studentDescription: "Chọn một đề và bắt đầu làm bài.",
 };
 
 export const HOME_FOOTER_LINKS = [
   { label: "Trang chủ", href: "/" },
-  { label: "Bảng vinh danh", href: "/leaderboard" },
   { label: "Thi thử", href: "/exams" },
-  { label: "Tài nguyên", href: "/articles" },
-  { label: "Liên hệ", href: "/contact" },
+  { label: "Bảng vinh danh", href: "/leaderboard" },
+  { label: "Bài viết", href: "/articles" },
+  { label: "Liên hệ", href: "/#faq" },
 ];

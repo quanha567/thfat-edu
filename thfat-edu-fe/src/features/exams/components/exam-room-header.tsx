@@ -76,7 +76,7 @@ export function ExamRoomHeader({
   return (
     <>
       <header className="border-border bg-card/95 sticky top-0 z-40 w-full border-b shadow-xs backdrop-blur-md">
-        <div className="container mx-auto flex items-center justify-between px-3 py-4 sm:px-6">
+        <div className="app-container flex items-center justify-between py-4">
           <div className="flex items-center gap-2 overflow-hidden sm:gap-3">
             <Button
               type="button"

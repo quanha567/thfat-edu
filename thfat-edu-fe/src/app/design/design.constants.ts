@@ -24,7 +24,11 @@ export type TColorScale = {
 };
 
 export const COLOR_SCALES: TColorScale[] = [
-  { name: "Primary", key: "primary", desc: "Brand royal cobalt blue — Electric Royal Blue" },
+  {
+    name: "Primary",
+    key: "primary",
+    desc: "Brand action blue — 600 for buttons/links, 700+ for hover and text",
+  },
   {
     name: "Gold (Accent)",
     key: "gold",
@@ -75,6 +79,12 @@ export type TTypeScaleItem = {
 };
 
 export const TYPE_SCALE: TTypeScaleItem[] = [
+  {
+    cls: "text-hero",
+    label: "Hero",
+    spec: "1.875 → 3.5rem từ 1280px (responsive) · 800 · 1.08",
+    sample: "Vững vàng môn Hóa",
+  },
   {
     cls: "text-display",
     label: "Display",

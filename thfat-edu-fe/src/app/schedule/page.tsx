@@ -14,7 +14,7 @@ export default function SchedulePage() {
   return (
     <div className="bg-background text-foreground selection:bg-primary-600 flex min-h-screen flex-col selection:text-white">
       <MainNavbar />
-      <main className="flex-1 bg-neutral-50/60 pt-16">
+      <main className="flex-1">
         <SchedulePageContent />
       </main>
       <MainFooter />

@@ -120,8 +120,8 @@ function renderTrigger(
       <button
         type="button"
         className={cn(
-          "group flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-white/20 bg-white/10 p-1.5 pr-4 text-white shadow-xs backdrop-blur-md transition-all outline-none",
-          "hover:border-white/35 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-primary/40 data-[state=open]:border-primary data-[state=open]:bg-white/20",
+          "group flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card p-1.5 pr-4 text-foreground shadow-xs transition-colors outline-none",
+          "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-primary data-[state=open]:bg-accent",
           className,
         )}
       >
@@ -130,17 +130,17 @@ function renderTrigger(
           name={user.fullName ?? undefined}
           gender={user.gender}
           size="default"
-          className="ring-1 ring-white/30"
+          className="ring-border ring-1"
         />
         <div className="flex flex-col justify-center text-left">
-          <span className="max-w-[120px] truncate text-xs leading-tight font-bold text-white">
+          <span className="text-foreground max-w-[120px] truncate text-xs leading-tight font-bold">
             {user.fullName || "Tài khoản"}
           </span>
-          <span className="text-primary-200 text-xxs leading-tight font-medium">
+          <span className="text-primary-700 text-xxs leading-tight font-medium">
             {getRoleLabel(user.role)}
           </span>
         </div>
-        <ChevronDown className="size-3.5 text-white/70 transition-transform duration-200 group-hover:text-white group-data-[state=open]:rotate-180" />
+        <ChevronDown className="text-muted-foreground group-hover:text-foreground size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" />
       </button>
     );
   }

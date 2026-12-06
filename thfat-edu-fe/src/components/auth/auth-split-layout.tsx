@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand";
 import { type WithChildren } from "@thfat-edu/shared";
 
 import { AuthHero } from "./auth-hero";
@@ -15,7 +16,10 @@ export function AuthSplitLayout({ children }: WithChildren) {
         <div className="bg-primary-100/40 pointer-events-none absolute -top-40 -right-40 size-96 rounded-full blur-3xl" />
         <div className="bg-accent/40 pointer-events-none absolute -bottom-40 -left-40 size-96 rounded-full blur-3xl" />
 
-        <div className="relative z-10 flex w-full justify-center">{children}</div>
+        <div className="relative z-10 flex w-full flex-col items-center gap-8">
+          <BrandLogo size="lg" theme="light" className="lg:hidden" />
+          {children}
+        </div>
       </section>
     </main>
   );

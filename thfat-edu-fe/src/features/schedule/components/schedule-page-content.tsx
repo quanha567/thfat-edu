@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHero } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { useRouter } from "next/navigation";
@@ -64,14 +65,12 @@ export function SchedulePageContent() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <h1 className="text-foreground text-2xl font-bold">Lịch học</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Thời khóa biểu hàng tuần của {user?.role === "teacher" ? "các lớp bạn dạy" : "lớp bạn"}.
-        </p>
-      </div>
-      {renderBody()}
-    </div>
+    <>
+      <PageHero
+        title="Lịch học"
+        description={`Thời khóa biểu hàng tuần của ${user?.role === "teacher" ? "các lớp bạn dạy" : "lớp bạn"}.`}
+      />
+      <div className="app-container py-8">{renderBody()}</div>
+    </>
   );
 }

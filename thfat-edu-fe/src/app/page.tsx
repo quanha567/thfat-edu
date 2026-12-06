@@ -2,13 +2,14 @@ import { MainFooter, MainNavbar } from "@/components/layout";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site.config";
 import {
-  AboutPreviewSection,
   ArticlesPreviewSection,
   CtaSection,
-  FeaturesSection,
+  ExamPreviewSection,
+  FaqSection,
   HeroSection,
-  HeroWave,
+  HowItWorksSection,
   LeaderboardPreviewSection,
+  MethodSection,
 } from "@/features/home/components";
 
 const homeSchemas = {
@@ -39,45 +40,29 @@ export default function HomePage() {
     <div className="bg-background text-foreground selection:bg-primary-600 flex min-h-screen flex-col selection:text-white">
       <JsonLd data={homeSchemas} />
 
-      {/* Shared Navigation Header */}
+      <a
+        href="#main-content"
+        className="bg-background text-primary focus:ring-ring sr-only z-[60] rounded-md px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:ring-2"
+      >
+        Bỏ qua tới nội dung
+      </a>
+
       <MainNavbar />
 
-      <main className="flex-1">
-        {/* Hero Banner with Teacher Visual & Molecular Effects */}
+      <main
+        id="main-content"
+        className="from-background via-primary-50/70 to-background flex-1 bg-gradient-to-b"
+      >
         <HeroSection />
-
-        {/* Organic wave transition into the page body */}
-        <HeroWave />
-
-        {/* 4 Feature Highlights */}
-        <FeaturesSection />
-
-        {/* Core Spotlight: About ThFat Edu & Leaderboard Preview */}
-        <section className="bg-background pb-12 md:pb-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-              <div className="flex flex-col lg:col-span-7">
-                <AboutPreviewSection />
-              </div>
-              <div className="flex flex-col lg:col-span-5">
-                <LeaderboardPreviewSection />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Latest Articles & News */}
+        <ExamPreviewSection />
+        <HowItWorksSection />
+        <LeaderboardPreviewSection />
+        <MethodSection />
         <ArticlesPreviewSection />
-
-        {/* Rocket CTA Banner */}
-        <section className="bg-background pb-20 md:pb-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <CtaSection />
-          </div>
-        </section>
+        <FaqSection />
+        <CtaSection />
       </main>
 
-      {/* Shared Footer */}
       <MainFooter />
     </div>
   );
