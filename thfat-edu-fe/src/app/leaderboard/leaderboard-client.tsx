@@ -82,7 +82,7 @@ export function LeaderboardClient() {
           <div className="pointer-events-none absolute top-1/3 right-10 h-80 w-80 rounded-full bg-cyan-400/15 blur-3xl" />
 
           {/* Hero & Podium Content */}
-          <div className="relative z-10 mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+          <div className="app-container relative z-10 space-y-8">
             <LeaderboardHero>
               <LeaderboardQuizSelect
                 quizzes={quizzes}
@@ -114,7 +114,7 @@ export function LeaderboardClient() {
 
         {/* Table Section cleanly overlapping wave */}
         {!isLoading && (
-          <section className="relative z-20 mx-auto -mt-12 max-w-7xl px-4 sm:-mt-18 sm:px-6 lg:px-8">
+          <section className="app-container relative z-20 -mt-12 sm:-mt-18">
             <div className="space-y-4">
               <LeaderboardTable items={items} currentUserId={myRank?.userId} />
 

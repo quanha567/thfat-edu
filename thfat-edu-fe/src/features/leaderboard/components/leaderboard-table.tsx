@@ -19,6 +19,8 @@ import { type TLeaderboardItem } from "../types/leaderboard.types";
 export type TLeaderboardTableProps = {
   items: TLeaderboardItem[];
   currentUserId?: string;
+  /** Bản gọn cho khối nhỏ: chỉ hiện hạng, học viên và điểm số. */
+  isCompact?: boolean;
 };
 
 function RankBadge({ rank }: { rank: number }) {
@@ -56,7 +58,11 @@ function RankBadge({ rank }: { rank: number }) {
   return <span className="text-muted-foreground text-xs font-semibold sm:text-sm">{rank}</span>;
 }
 
-export function LeaderboardTable({ items, currentUserId }: TLeaderboardTableProps) {
+export function LeaderboardTable({
+  items,
+  currentUserId,
+  isCompact = false,
+}: TLeaderboardTableProps) {
   if (items.length === 0) {
     return (
       <div className="border-border bg-card rounded-2xl border p-12 text-center shadow-md">
@@ -70,20 +76,24 @@ export function LeaderboardTable({ items, currentUserId }: TLeaderboardTableProp
   return (
     <div className="border-border bg-card overflow-hidden rounded-2xl border shadow-md">
       <div className="overflow-x-auto">
-        <Table className="w-full min-w-[620px]">
+        <Table className={isCompact ? "w-full" : "w-full min-w-[620px]"}>
           <TableHeader>
             <TableRow className="border-border bg-muted/50 hover:bg-muted/50 border-b">
               <TableHead className="text-muted-foreground w-20 text-center text-xs font-bold">
                 Hạng
               </TableHead>
               <TableHead className="text-muted-foreground text-xs font-bold">Học viên</TableHead>
-              <TableHead className="text-muted-foreground text-xs font-bold">Trường</TableHead>
+              {!isCompact && (
+                <TableHead className="text-muted-foreground text-xs font-bold">Trường</TableHead>
+              )}
               <TableHead className="text-muted-foreground text-center text-xs font-bold">
                 Điểm số
               </TableHead>
-              <TableHead className="text-muted-foreground text-center text-xs font-bold">
-                Thời gian
-              </TableHead>
+              {!isCompact && (
+                <TableHead className="text-muted-foreground text-center text-xs font-bold">
+                  Thời gian
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -136,9 +146,11 @@ export function LeaderboardTable({ items, currentUserId }: TLeaderboardTableProp
                   </TableCell>
 
                   {/* School Column */}
-                  <TableCell className="text-muted-foreground text-sm">
-                    <span className="line-clamp-1">{item.schoolName || "—"}</span>
-                  </TableCell>
+                  {!isCompact && (
+                    <TableCell className="text-muted-foreground text-sm">
+                      <span className="line-clamp-1">{item.schoolName || "—"}</span>
+                    </TableCell>
+                  )}
 
                   {/* Score Column */}
                   <TableCell className="text-foreground text-center text-sm font-bold">
@@ -146,9 +158,11 @@ export function LeaderboardTable({ items, currentUserId }: TLeaderboardTableProp
                   </TableCell>
 
                   {/* Duration Column */}
-                  <TableCell className="text-muted-foreground text-center text-sm">
-                    {formatLeaderboardDuration(item.totalDurationSeconds)}
-                  </TableCell>
+                  {!isCompact && (
+                    <TableCell className="text-muted-foreground text-center text-sm">
+                      {formatLeaderboardDuration(item.totalDurationSeconds)}
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}

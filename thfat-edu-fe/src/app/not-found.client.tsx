@@ -12,7 +12,12 @@ export function NotFoundGoBackButton() {
   }
 
   return (
-    <Button variant="outline" size="lg" onClick={handleGoBack} className="gap-2">
+    <Button
+      variant="outline"
+      size="lg"
+      onClick={handleGoBack}
+      className="h-12 gap-2 rounded-full px-8 text-base font-semibold"
+    >
       <ArrowLeft className="size-4" />
       <span>Quay lại trang trước</span>
     </Button>

@@ -96,7 +96,7 @@ export function ExamQuestionBottomBar({
       </div>
 
       {/* Hàng danh sách câu hỏi + Nút chuyển trái phải */}
-      <div className="container mx-auto flex items-center justify-between gap-2 px-3 pt-1.5 sm:gap-3 sm:px-6">
+      <div className="app-container flex items-center justify-between gap-2 pt-1.5 sm:gap-3">
         <Button
           type="button"
           variant="outline"

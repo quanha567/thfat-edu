@@ -20,7 +20,7 @@ export function AuthHero() {
 
       {/* Center Headline & Value Proposition */}
       <div className="relative z-10 my-auto py-12">
-        <h1 className="text-h1 xl:text-display font-extrabold tracking-tight text-white">
+        <h1 className="text-hero font-extrabold tracking-tight text-white">
           Học chắc bản chất
           <span className="text-highlight mt-1 block">Vững vàng môn Hóa</span>
         </h1>

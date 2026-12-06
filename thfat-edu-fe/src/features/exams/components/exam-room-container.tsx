@@ -156,7 +156,7 @@ export function ExamRoomContainer({ params }: TExamRoomContainerProps) {
         isSubmitting={submitMutation.isPending}
       />
 
-      <main className="container mx-auto w-full flex-1 px-4 pt-4 pb-52 sm:px-6 sm:pt-6 sm:pb-60">
+      <main className="app-container flex-1 pt-4 pb-52 sm:pt-6 sm:pb-60">
         <ExamQuestionList
           sections={roomData.quiz.sections}
           answersMap={answersMap}

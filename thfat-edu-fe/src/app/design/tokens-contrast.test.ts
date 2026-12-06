@@ -68,6 +68,9 @@ const SEMANTIC_PAIRS: TPair[] = [
   { foreground: "--primary", background: "--background", min: 4.5 },
   { foreground: "--primary", background: "--card", min: 4.5 },
   { foreground: "--ring", background: "--background", min: 3 },
+  { foreground: "--primary", background: "--secondary", min: 4.5 },
+  { foreground: "--primary", background: "--accent", min: 4.5 },
+  { foreground: "--primary-700", background: "--primary-100", min: 4.5 },
 ];
 
 describe("design tokens: WCAG 2.2 AA contrast", () => {

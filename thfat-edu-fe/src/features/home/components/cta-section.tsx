@@ -1,62 +1,68 @@
+"use client";
+
 import { FadeInView } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Zap } from "lucide-react";
+import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
+import { HOME_CTA_DATA } from "@/features/home/constants/home.data";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { HOME_CTA_DATA } from "../constants/home.data";
+import { FlowingLines, GlassBubble } from "./home-decor";
 
 export function CtaSection() {
+  const { data: user } = useAuthUser();
+
   return (
-    <FadeInView delay={0.15} className="w-full">
-      <div className="from-surface-dark-mid via-surface-dark-high to-primary-700 relative overflow-hidden rounded-3xl bg-gradient-to-r px-6 py-8 text-white shadow-xl sm:px-10 sm:py-10 md:px-12">
-        {/* Decorative subtle lighting */}
-        <div className="pointer-events-none absolute -top-12 -right-12 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
-        <div className="bg-gold-400/10 pointer-events-none absolute -bottom-12 left-1/3 h-48 w-48 rounded-full blur-3xl" />
+    <section className="pt-4 pb-16 md:pb-20">
+      <div className="app-container">
+        <FadeInView className="from-primary-500 via-primary-700 to-primary-900 relative flex overflow-hidden rounded-3xl bg-gradient-to-br text-white">
+          <div
+            aria-hidden="true"
+            className="bg-primary-300/40 pointer-events-none absolute -top-24 left-1/3 size-72 rounded-full blur-3xl"
+          />
+          <FlowingLines className="absolute inset-x-0 bottom-0 h-full w-full text-white/10" />
+          <GlassBubble className="top-8 left-[46%] hidden size-6 md:block" />
 
-        <div className="relative z-10 flex flex-col items-center justify-between gap-6 md:flex-row md:gap-8">
-          {/* Left info */}
-          <div className="flex items-start gap-4">
-            <div className="bg-gold-400/20 text-gold-300 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl backdrop-blur-sm">
-              <Zap className="fill-gold-300 h-6 w-6" />
-            </div>
-
-            <div className="space-y-1 text-left">
-              <h3 className="text-h3 sm:text-h2 font-extrabold tracking-tight text-white">
-                Kiểm tra năng lực với đề thi thử V-SAT
-              </h3>
-              <p className="text-body-sm text-primary-100/90 sm:text-body font-medium">
-                {HOME_CTA_DATA.description}
+          <div className="relative flex flex-1 flex-col items-start gap-6 p-8 sm:p-10 lg:p-14">
+            <div className="max-w-xl space-y-3">
+              <h2 className="text-h2 font-extrabold tracking-tight text-balance">
+                {HOME_CTA_DATA.title}
+              </h2>
+              <p className="text-body-lg text-primary-100">
+                {user ? HOME_CTA_DATA.studentDescription : HOME_CTA_DATA.guestDescription}
               </p>
             </div>
-          </div>
 
-          {/* Right: Yellow CTA button & 3D Rocket */}
-          <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
             <Button
               asChild
               size="lg"
-              className="bg-gold-400 text-primary-950 shadow-gold-500/25 hover:bg-gold-300 rounded-full px-7 py-3 text-base font-bold shadow-lg transition-all hover:scale-105"
+              className="text-primary-700 hover:bg-primary-50 group h-12 rounded-full bg-white px-8 text-base font-semibold shadow-lg transition-transform hover:-translate-y-0.5"
             >
-              <Link href={HOME_CTA_DATA.ctaHref} className="flex items-center gap-2">
-                <span>{HOME_CTA_DATA.ctaText}</span>
-                <ArrowRight className="h-4 w-4" />
+              <Link href={user ? "/exams" : "/login"}>
+                {user ? "Chọn đề thi" : "Thi thử V-SAT"}
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
             </Button>
-
-            {/* 3D Rocket visual */}
-            <div className="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28">
-              <Image
-                src={HOME_CTA_DATA.imageSrc}
-                alt="3D Rocket Launching"
-                fill
-                className="object-contain drop-shadow-lg"
-                sizes="112px"
-              />
-            </div>
           </div>
-        </div>
+
+          <div
+            aria-hidden="true"
+            className="relative m-4 hidden w-60 shrink-0 items-center justify-center rounded-[2rem] bg-white shadow-xl ring-1 ring-white/60 md:flex lg:m-5 lg:w-96"
+          >
+            <Image
+              src="/images/home/cta-rocket.webp"
+              alt=""
+              width={480}
+              height={480}
+              className="size-48 mix-blend-multiply lg:size-72"
+            />
+          </div>
+        </FadeInView>
       </div>
-    </FadeInView>
+    </section>
   );
 }

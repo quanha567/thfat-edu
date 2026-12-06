@@ -1,5 +1,6 @@
 "use client";
 
+import { TextReveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArticleCard, useArticles } from "@/features/articles";
@@ -19,27 +20,27 @@ export function ArticlesPreviewSection() {
   }
 
   return (
-    <section className="bg-background border-border/60 border-t py-16 md:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="articles" className="scroll-mt-20 py-12 md:py-16">
+      <div className="app-container">
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
-            <h2 className="text-foreground text-2xl font-black tracking-tight sm:text-3xl">
-              Tin tức & Cẩm nang ôn thi
-            </h2>
-            <p className="text-muted-foreground text-xs sm:text-sm">
-              Các thông báo mới nhất và bài viết hướng dẫn phương pháp giải đề Hóa học.
-            </p>
+            <TextReveal
+              as="h2"
+              whileInView
+              stagger={0.07}
+              text="Bài viết Hóa học mới nhất"
+              className="text-h2 text-foreground font-extrabold tracking-tight"
+            />
           </div>
 
           <Button
             asChild
             variant="outline"
-            size="sm"
-            className="gap-1.5 self-start text-xs font-semibold sm:self-auto"
+            className="min-h-11 gap-1.5 self-start rounded-full font-semibold sm:self-auto"
           >
             <Link href="/articles">
               Xem tất cả bài viết
-              <ArrowRight className="size-3.5" />
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </Button>
         </div>

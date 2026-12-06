@@ -1,11 +1,8 @@
-export { AboutPreviewSection } from "./about-preview-section";
 export { ArticlesPreviewSection } from "./articles-preview-section";
 export { CtaSection } from "./cta-section";
-export { ExamInfoSection } from "./exam-info-section";
-export { FeatureCard } from "./feature-card";
-export { FeaturesSection } from "./features-section";
+export { ExamPreviewSection } from "./exam-preview-section";
+export { FaqSection } from "./faq-section";
 export { HeroSection } from "./hero-section";
-export { HeroWave } from "./hero-wave";
+export { HowItWorksSection } from "./how-it-works-section";
 export { LeaderboardPreviewSection } from "./leaderboard-preview-section";
-export { MetricCard } from "./metric-card";
-export { StudentRow } from "./student-row";
+export { MethodSection } from "./method-section";

@@ -66,7 +66,7 @@ function renderSecondaryAction(canTakeExam: boolean, cooldownRemaining: number, 
       <Button
         asChild
         size="lg"
-        className="bg-primary-600 hover:bg-primary-700 flex-1 rounded-xl font-semibold text-white"
+        className="bg-primary-600 hover:bg-primary-700 flex-1 rounded-full font-semibold text-white"
       >
         <Link href={`/exams/${examId}/room`}>
           <RotateCcw className="h-4 w-4" />
@@ -82,7 +82,7 @@ function renderSecondaryAction(canTakeExam: boolean, cooldownRemaining: number, 
         disabled
         variant="outline"
         size="lg"
-        className="flex-1 rounded-xl text-xs font-medium"
+        className="flex-1 rounded-full text-xs font-medium"
       >
         Chờ {Math.ceil(cooldownRemaining / 60)}p
       </Button>
@@ -120,7 +120,7 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
   const scorePercentage = Math.min(100, Math.max(0, Math.round((scoreNum / totalNum) * 100)));
 
   return (
-    <Card className="border-border bg-card flex h-full flex-col gap-5 rounded-2xl border p-6 shadow-xs transition-shadow hover:shadow-md">
+    <Card className="border-border bg-card group flex h-full flex-col gap-5 rounded-3xl border p-6 shadow-[var(--elevation-1)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[var(--elevation-3)]">
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted-foreground font-mono text-xs font-medium tracking-wide">
           {exam.code}
@@ -135,7 +135,7 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-foreground line-clamp-2 text-lg leading-snug font-bold tracking-tight">
+        <h3 className="text-primary-900 line-clamp-2 text-lg leading-snug font-bold tracking-tight">
           {exam.title}
         </h3>
 
@@ -175,7 +175,7 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
           <Button
             asChild
             size="lg"
-            className="bg-warning-500 hover:bg-warning-600 w-full rounded-xl font-semibold text-white"
+            className="bg-warning-500 hover:bg-warning-600 w-full rounded-full font-semibold text-white"
           >
             <Link href={`/exams/${exam.id}/room`}>
               <Play className="h-4 w-4 fill-current" />
@@ -186,7 +186,12 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
 
         {!isInProgress && isCompleted && (
           <div className="flex w-full items-center gap-2">
-            <Button asChild variant="outline" size="lg" className="flex-1 rounded-xl font-semibold">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="flex-1 rounded-full font-semibold"
+            >
               <Link href={`/exams/${exam.id}/result`}>Xem kết quả</Link>
             </Button>
             {renderSecondaryAction(canTakeExam, cooldownRemaining, exam.id)}
@@ -197,7 +202,7 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
           <Button
             asChild
             size="lg"
-            className="bg-primary-600 hover:bg-primary-700 w-full rounded-xl font-semibold text-white"
+            className="bg-primary-600 hover:bg-primary-700 w-full rounded-full font-semibold text-white"
           >
             <Link href={`/exams/${exam.id}/room`}>
               <Play className="h-4 w-4 fill-current" />
@@ -212,13 +217,13 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
 
 export function ExamCardSkeleton() {
   return (
-    <div className="border-border bg-card flex flex-col gap-5 rounded-2xl border p-6">
+    <div className="border-border bg-card flex flex-col gap-5 rounded-3xl border p-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-20 rounded-md" />
         <Skeleton className="h-6 w-20 rounded-full" />
       </div>
       <Skeleton className="h-12 w-full rounded-md" />
-      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-full" />
     </div>
   );
 }

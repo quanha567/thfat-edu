@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHero } from "@/components/layout";
 import {
   Pagination,
   PaginationContent,
@@ -16,7 +17,6 @@ import { useMemo } from "react";
 import { StudentExamCard, ExamCardSkeleton } from "./student-exam-card";
 import { StudentExamEmptyState } from "./student-exam-empty-state";
 import { StudentExamFilterBar, type TExamFilterCounts } from "./student-exam-filter-bar";
-import { StudentExamListHero } from "./student-exam-list-hero";
 
 const PAGE_SIZE = 9;
 const SKELETON_KEYS = Array.from({ length: PAGE_SIZE }, (_, i) => `exam-skeleton-${i + 1}`);
@@ -108,62 +108,71 @@ export function StudentExamListContainer() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <StudentExamListHero />
+    <>
+      <PageHero
+        title={
+          <>
+            Thi thử <span className="text-primary">Hóa học</span>
+          </>
+        }
+        description="Đề mô phỏng cấu trúc V-SAT của Bộ GD&ĐT"
+      >
+        <StudentExamFilterBar
+          status={status}
+          onStatusChange={handleStatusChange}
+          search={search}
+          onSearchChange={handleSearchChange}
+          counts={counts}
+          totalFiltered={filteredExams.length}
+          totalCount={allItems.length}
+          onResetFilters={handleResetFilters}
+        />
+      </PageHero>
 
-      <StudentExamFilterBar
-        status={status}
-        onStatusChange={handleStatusChange}
-        search={search}
-        onSearchChange={handleSearchChange}
-        counts={counts}
-        totalFiltered={filteredExams.length}
-        totalCount={allItems.length}
-        onResetFilters={handleResetFilters}
-      />
+      <div className="app-container space-y-8 py-8">
+        {renderContent({
+          isLoading,
+          exams: paginatedExams,
+          hasActiveFilter: status !== "all" || Boolean(search),
+          onResetFilters: handleResetFilters,
+        })}
 
-      {renderContent({
-        isLoading,
-        exams: paginatedExams,
-        hasActiveFilter: status !== "all" || Boolean(search),
-        onResetFilters: handleResetFilters,
-      })}
-
-      {totalPages > 1 && (
-        <Pagination>
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                onClick={() => handlePageChange(safePage - 1)}
-                aria-disabled={safePage === 1}
-                className={safePage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-              />
-            </PaginationItem>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-              <PaginationItem key={pageNum}>
-                <PaginationLink
-                  onClick={() => handlePageChange(pageNum)}
-                  isActive={pageNum === safePage}
-                  className="cursor-pointer"
-                >
-                  {pageNum}
-                </PaginationLink>
+        {totalPages > 1 && (
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  onClick={() => handlePageChange(safePage - 1)}
+                  aria-disabled={safePage === 1}
+                  className={safePage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                />
               </PaginationItem>
-            ))}
 
-            <PaginationItem>
-              <PaginationNext
-                onClick={() => handlePageChange(safePage + 1)}
-                aria-disabled={safePage === totalPages}
-                className={
-                  safePage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
-                }
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      )}
-    </div>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                <PaginationItem key={pageNum}>
+                  <PaginationLink
+                    onClick={() => handlePageChange(pageNum)}
+                    isActive={pageNum === safePage}
+                    className="cursor-pointer"
+                  >
+                    {pageNum}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+
+              <PaginationItem>
+                <PaginationNext
+                  onClick={() => handlePageChange(safePage + 1)}
+                  aria-disabled={safePage === totalPages}
+                  className={
+                    safePage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
+      </div>
+    </>
   );
 }

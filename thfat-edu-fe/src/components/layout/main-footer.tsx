@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { HOME_FOOTER_LINKS } from "@/features/home/constants/home.data";
 import { SOCIAL_FIELDS } from "@/features/settings/constants/site-info.constants";
 import { getSiteInfo } from "@/features/settings/server/get-site-info";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 
 function getCurrentYear(): number {
@@ -21,11 +22,13 @@ export async function MainFooter() {
   })).filter((link) => link.href !== "");
 
   return (
-    <footer className="relative border-t border-neutral-200/80 bg-white text-neutral-900">
-      {/* Decorative subtle molecular background watermarks */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-30">
+    <footer className="relative overflow-hidden border-t border-neutral-200/80 bg-white text-neutral-900">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-30"
+      >
         <svg
-          className="text-primary-300 absolute -bottom-8 left-4 h-48 w-48"
+          className="text-primary-300 absolute -bottom-10 left-4 h-48 w-48"
           viewBox="0 0 100 100"
           fill="none"
           stroke="currentColor"
@@ -39,9 +42,8 @@ export async function MainFooter() {
           <circle cx="20" cy="68" r="3" fill="currentColor" />
           <circle cx="20" cy="32" r="3" fill="currentColor" />
         </svg>
-
         <svg
-          className="text-primary-200 absolute right-8 -bottom-10 h-56 w-56"
+          className="text-primary-200 absolute right-8 -bottom-12 h-56 w-56"
           viewBox="0 0 100 100"
           fill="none"
           stroke="currentColor"
@@ -54,66 +56,63 @@ export async function MainFooter() {
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          {/* Brand with Light Theme */}
-          <BrandLogo theme="light" showSlogan={siteInfo.slogan !== ""} slogan={siteInfo.slogan} />
+      <div className="app-container relative z-10 pt-12 pb-8">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-md">
+            <BrandLogo theme="light" showSlogan={siteInfo.slogan !== ""} slogan={siteInfo.slogan} />
+          </div>
 
-          {/* Navigation Links */}
-          <nav className="text-body-sm flex flex-wrap items-center justify-center gap-4 text-neutral-600 sm:gap-6">
-            {HOME_FOOTER_LINKS.map((link, idx) => (
-              <div key={link.label} className="flex items-center gap-4 sm:gap-6">
-                <Link
-                  href={link.href}
-                  className="hover:text-primary-600 font-medium transition-colors"
-                >
-                  {link.label}
-                </Link>
-                {idx < HOME_FOOTER_LINKS.length - 1 && (
-                  <span className="text-neutral-300 select-none">|</span>
-                )}
-              </div>
-            ))}
+          <nav aria-label="Điều hướng chân trang">
+            <ul className="flex flex-wrap gap-x-8 gap-y-1">
+              {HOME_FOOTER_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-body-sm hover:text-primary-600 inline-flex min-h-11 items-center font-semibold text-neutral-700 transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
-
-          {/* Contact & Social Links */}
-          {(socialLinks.length > 0 || siteInfo.contactEmail !== "") && (
-            <div className="text-body-sm flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-neutral-600">
-              {siteInfo.contactEmail !== "" && (
-                <a
-                  href={`mailto:${siteInfo.contactEmail}`}
-                  className="hover:text-primary-600 font-medium transition-colors"
-                >
-                  {siteInfo.contactEmail}
-                </a>
-              )}
-              {socialLinks.length > 0 && (
-                <div className="flex items-center gap-1">
-                  {socialLinks.map((link) => (
-                    <a
-                      key={link.name}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={link.label}
-                      title={link.label}
-                      className="hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-ring flex size-9 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                    >
-                      <SocialIcon name={link.name} className="size-5" />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* Divider & Copyright */}
         <Separator className="mt-8 bg-neutral-200" />
-        <div className="pt-6 text-center">
+
+        <div className="flex flex-col-reverse items-center justify-between gap-4 pt-4 sm:flex-row">
           <p className="text-caption text-neutral-500">
             © {year} {siteInfo.siteName}. Mọi quyền được bảo lưu.
           </p>
+
+          {(socialLinks.length > 0 || siteInfo.contactEmail !== "") && (
+            <div className="text-body-sm flex flex-wrap items-center justify-center gap-x-4 text-neutral-600">
+              {siteInfo.contactEmail !== "" && (
+                <a
+                  href={`mailto:${siteInfo.contactEmail}`}
+                  className="hover:text-primary-600 inline-flex min-h-11 items-center gap-2 font-medium transition-colors"
+                >
+                  <Mail className="size-4 shrink-0" aria-hidden="true" />
+                  {siteInfo.contactEmail}
+                </a>
+              )}
+              <div className="flex items-center gap-1">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    title={link.label}
+                    className="hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-ring flex size-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                  >
+                    <SocialIcon name={link.name} className="size-5" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </footer>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHero } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { ProfileEditForm } from "@/features/profile/components/profile-edit-form";
@@ -19,7 +20,7 @@ export function ProfileClient() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="app-container pt-32 pb-10">
         <div className="mb-6">
           <Skeleton className="h-7 w-48" />
           <Skeleton className="mt-1.5 h-4 w-72" />
@@ -37,20 +38,16 @@ export function ProfileClient() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-foreground text-2xl font-bold">Thông tin cá nhân</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Quản lý thông tin hồ sơ và bảo mật tài khoản của bạn.
-        </p>
-      </div>
+    <>
+      <PageHero
+        title="Thông tin cá nhân"
+        description="Quản lý thông tin hồ sơ và bảo mật tài khoản của bạn."
+      />
 
-      {/* 2-col layout */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
+      <div className="app-container grid grid-cols-1 gap-6 py-8 lg:grid-cols-[280px_1fr]">
         <ProfileInfoCard user={user} />
         <ProfileEditForm user={user} />
       </div>
-    </div>
+    </>
   );
 }

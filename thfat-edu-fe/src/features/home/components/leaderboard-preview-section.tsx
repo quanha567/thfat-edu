@@ -1,79 +1,84 @@
 "use client";
 
 import { FadeInView } from "@/components/motion";
-import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LeaderboardPodium, LeaderboardTable } from "@/features/leaderboard/components";
 import { useLeaderboard } from "@/features/leaderboard/hooks/use-leaderboard";
 import { useLeaderboardQuizzes } from "@/features/leaderboard/hooks/use-leaderboard-quizzes";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
-import { StudentRow } from "./student-row";
+import { AnalyticsPreview } from "./analytics-preview";
 
 const PODIUM_SIZE = 3;
+const PREVIEW_SIZE = 8;
 
-/** Top 3 của đề mới nhất có thí sinh nộp bài (cũng là đề mặc định của trang /leaderboard). */
+/**
+ * Hàng hai khối: minh họa theo dõi luyện đề và bục vinh danh top 3 của đề mới nhất. Bục dùng lại
+ * đúng `LeaderboardPodium` của trang /leaderboard (cùng dữ liệu, cùng quy tắc ẩn danh cho khách)
+ * trên cùng nền xanh đậm của trang đó.
+ */
 export function LeaderboardPreviewSection() {
   const { data: quizzesData, isLoading: isQuizzesLoading } = useLeaderboardQuizzes({ limit: 1 });
   const latestQuiz = quizzesData?.items[0];
 
   const { data: leaderboard, isLoading: isLeaderboardLoading } = useLeaderboard({
     quizId: latestQuiz?.id,
-    limit: PODIUM_SIZE,
+    limit: PREVIEW_SIZE,
   });
 
-  const students = (leaderboard?.items ?? []).filter((item) => item.rank <= PODIUM_SIZE);
+  const allItems = leaderboard?.items ?? [];
+  const topItems = allItems.filter((item) => item.rank <= PODIUM_SIZE);
+  const runnerUps = allItems.filter((item) => item.rank > PODIUM_SIZE);
   const isLoading = isQuizzesLoading || isLeaderboardLoading;
+  const hasBoard = isLoading || topItems.length > 0;
 
   return (
-    <FadeInView id="leaderboard" delay={0.15} className="h-full">
-      <Card className="border-border bg-card flex h-full flex-col justify-between rounded-3xl border p-7 shadow-xs transition-all hover:shadow-md sm:p-8">
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="relative h-6 w-6 shrink-0">
-                <Image
-                  src="/images/home/feature-trophy-3d.png"
-                  alt="Cúp vinh danh"
-                  fill
-                  className="object-contain"
-                />
+    <section id="leaderboard" className="scroll-mt-20 py-8 md:py-12">
+      <div className="app-container grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <AnalyticsPreview className={hasBoard ? "xl:col-span-6" : "xl:col-span-12"} />
+
+        {hasBoard && (
+          <FadeInView
+            delay={0.08}
+            className="from-surface-dark via-surface-dark-high to-primary-700 relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-b p-6 text-white shadow-[var(--elevation-2)] sm:p-8 xl:col-span-6"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+              <div>
+                <h2 className="text-h3 font-bold">Bảng vinh danh</h2>
+                {latestQuiz && (
+                  <p className="text-primary-100 mt-1 line-clamp-1 text-sm">
+                    Top 3 đề {latestQuiz.title}
+                  </p>
+                )}
               </div>
-              <h3 className="text-foreground text-lg font-bold sm:text-xl">Bảng vinh danh</h3>
+
+              <Link
+                href="/leaderboard"
+                className="focus-visible:ring-ring inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-semibold text-white hover:underline focus-visible:ring-2 focus-visible:outline-none"
+              >
+                Xem bảng xếp hạng
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
             </div>
 
-            <Link
-              href="/leaderboard"
-              className="text-primary-600 hover:text-primary-700 inline-flex items-center gap-1 text-sm font-semibold transition-colors"
-            >
-              <span>Xem tất cả</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <p className="text-muted-foreground mb-4 line-clamp-1 text-xs sm:text-sm">
-            {latestQuiz
-              ? `Top 3 đề ${latestQuiz.title}`
-              : "Những gương mặt xuất sắc nhất từng đề thi"}
-          </p>
-
-          {!isLoading && students.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
-              Chưa có thí sinh nào trên bảng vinh danh.
-            </p>
-          ) : (
-            <div className="divide-border/60 divide-y">
-              {students.map((student, idx) => (
-                <StudentRow
-                  key={student.userId}
-                  student={student}
-                  isLast={idx === students.length - 1}
-                />
-              ))}
+            <div className="mt-4 flex flex-1 flex-col justify-center">
+              {isLoading ? (
+                <Skeleton className="h-64 w-full rounded-2xl bg-white/10" />
+              ) : (
+                <>
+                  <LeaderboardPodium topItems={topItems} />
+                  {runnerUps.length > 0 && (
+                    <div className="mt-6">
+                      <LeaderboardTable items={runnerUps} isCompact />
+                    </div>
+                  )}
+                </>
+              )}
             </div>
-          )}
-        </div>
-      </Card>
-    </FadeInView>
+          </FadeInView>
+        )}
+      </div>
+    </section>
   );
 }
