@@ -100,6 +100,27 @@ function mapRowToLeaderboardItem(row: TRankedRow): TLeaderboardItem {
   };
 }
 
+/**
+ * Rút gọn họ tên cho khách: giữ từ đầu và từ cuối, các từ giữa chỉ còn chữ cái đầu ("Nguyễn Thành
+ * Công" → "Nguyễn T. Công"). Tên một hoặc hai từ giữ nguyên.
+ */
+export function abbreviateFullName(fullName: string): string {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+
+  if (words.length <= 2) return words.join(" ");
+
+  const first = words[0];
+  const last = words[words.length - 1];
+  const middle = words.slice(1, -1).map((word) => `${Array.from(word)[0]}.`);
+
+  return [first, ...middle, last].join(" ");
+}
+
+/** Khách không có Session: rút gọn tên và ẩn trường (xem GLOSSARY: Bảng vinh danh). */
+function maskForGuest(item: TLeaderboardItem): TLeaderboardItem {
+  return { ...item, fullName: abbreviateFullName(item.fullName), schoolName: null };
+}
+
 export class LeaderboardService {
   constructor(private readonly db: Database = defaultDb) {}
 
@@ -123,7 +144,8 @@ export class LeaderboardService {
       .orderBy(asc(ranked.rank))
       .limit(limit)
       .offset(offset);
-    const items = rows.map(mapRowToLeaderboardItem);
+    const mapped = rows.map(mapRowToLeaderboardItem);
+    const items = currentUserId ? mapped : mapped.map(maskForGuest);
 
     let myRank: TLeaderboardItem | null = null;
 
