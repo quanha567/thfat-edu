@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "bun:test";
 import type { Database } from "../../db";
 import { createMemoryDatabase } from "../../db/memory";
 import { examAttempts, quizzes, studentProfiles, users } from "../../db/schema";
-import { LeaderboardService } from "./leaderboard.service";
+import { abbreviateFullName, LeaderboardService } from "./leaderboard.service";
 
 type TAttemptSeed = {
   quizId: string;
@@ -86,7 +86,7 @@ describe("LeaderboardService.getQuizLeaderboard", () => {
     await seedAttempt({ quizId, userId: fast, score: "40.00", seconds: 100 });
     await seedAttempt({ quizId, userId: low, score: "50.00", seconds: 100 });
 
-    const res = await service.getQuizLeaderboard(quizId, {});
+    const res = await service.getQuizLeaderboard(quizId, {}, fast);
 
     expect(res.total).toBe(3);
     expect(res.items.map((item) => item.fullName)).toEqual(["Fast", "Slow", "Low"]);
@@ -185,5 +185,49 @@ describe("LeaderboardService.listQuizzes", () => {
     await seedAttempt({ quizId: draft, userId: student, score: "10.00", seconds: 60 });
 
     expect((await service.listQuizzes({})).total).toBe(0);
+  });
+});
+
+describe("abbreviateFullName", () => {
+  it("keeps first and last word and shortens middle words to an initial", () => {
+    expect(abbreviateFullName("Nguyễn Thành Công")).toBe("Nguyễn T. Công");
+    expect(abbreviateFullName("Nguyễn Thị Thu Hà")).toBe("Nguyễn T. T. Hà");
+  });
+
+  it("leaves one- and two-word names unchanged", () => {
+    expect(abbreviateFullName("Khánh")).toBe("Khánh");
+    expect(abbreviateFullName("Lê Khánh")).toBe("Lê Khánh");
+  });
+
+  it("collapses extra whitespace", () => {
+    expect(abbreviateFullName("  Đức   Toàn  ")).toBe("Đức Toàn");
+  });
+});
+
+describe("LeaderboardService guest privacy", () => {
+  it("abbreviates names and hides the school for guests", async () => {
+    const quizId = await seedQuiz({ code: "VSAT-0001" });
+    const student = await seedUser({ name: "Nguyễn Thành Công" });
+
+    await seedAttempt({ quizId, userId: student, score: "90.00", seconds: 300 });
+
+    const res = await service.getQuizLeaderboard(quizId, {});
+
+    expect(res.items[0]).toMatchObject({ fullName: "Nguyễn T. Công", schoolName: null });
+  });
+
+  it("shows full details to a signed-in user, including their own rank", async () => {
+    const quizId = await seedQuiz({ code: "VSAT-0001" });
+    const student = await seedUser({ name: "Nguyễn Thành Công" });
+
+    await seedAttempt({ quizId, userId: student, score: "90.00", seconds: 300 });
+
+    const res = await service.getQuizLeaderboard(quizId, {}, student);
+
+    expect(res.items[0]).toMatchObject({
+      fullName: "Nguyễn Thành Công",
+      schoolName: "THPT Chuyen",
+    });
+    expect(res.myRank?.fullName).toBe("Nguyễn Thành Công");
   });
 });
