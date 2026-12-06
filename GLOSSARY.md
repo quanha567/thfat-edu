@@ -35,7 +35,7 @@ Hệ thống 9 cấp typography semantic: `display`, `h1`, `h2`, `h3`, `body-lg`
 _Avoid_: font scale, text scale
 
 **Brand Color**:
-Màu xanh cobalt đậm `--primary-700` (`oklch(0.4 0.22 258)`), dùng cho nút chính, link và chữ nhấn trên nền sáng. Là màu chính của hệ thống; logo ThFat Edu sáng hơn một chút (nằm quanh `--primary-500/600`).
+Màu xanh cobalt sáng `--primary-600` (`oklch(0.52 0.23 260)`, ADR 0008), dùng cho nút chính, link và focus trên nền sáng; `--primary-700` trở lên dùng cho hover, chữ nhấn và tiêu đề. Là màu chính của hệ thống; logo ThFat Edu nằm quanh `--primary-500/600`. Giao diện chỉ có bản sáng, không có theme tối.
 
 **Accent Color**:
 Màu gold hue ~70 (vàng cam, lấy từ ngôi sao trong logo), token `--gold-*` và `--highlight`. Chỉ dùng cho thành tích, xếp hạng và điểm nhấn — không dùng cho trạng thái hay nút chính. Làm chữ trên nền sáng phải dùng `--gold-700` trở lên.
@@ -106,7 +106,7 @@ User có vai trò học sinh, là người duy nhất làm bài thi thử. Hiể
 _Avoid_: Learner, trainee
 
 **Bảng vinh danh (Leaderboard)**:
-Bảng xếp hạng học sinh theo **từng đề thi**, công khai cho Guest; User có Session thấy thêm hạng của mình. Mỗi học sinh một dòng, lấy lượt làm có điểm cao nhất của đề; xếp theo điểm cao → làm nhanh → nộp sớm. Chỉ tính Student đang hoạt động và bài có trả lời ít nhất một câu. Không có bảng tổng theo tuần/tháng. Tên hiển thị thống nhất là "Bảng vinh danh".
+Bảng xếp hạng học sinh theo **từng đề thi**, công khai cho Guest; User có Session thấy thêm hạng của mình. Mỗi học sinh một dòng, lấy lượt làm có điểm cao nhất của đề; xếp theo điểm cao → làm nhanh → nộp sớm. Chỉ tính Student đang hoạt động và bài có trả lời ít nhất một câu. Không có bảng tổng theo tuần/tháng. Với Guest, tên học sinh được rút gọn (ví dụ "Nguyễn T. Công") và không hiện trường; User có Session thấy thông tin đầy đủ. Tên hiển thị thống nhất là "Bảng vinh danh".
 _Avoid_: Bảng xếp hạng, bảng vàng, ranking, bảng tổng điểm
 
 **Student Code**:
