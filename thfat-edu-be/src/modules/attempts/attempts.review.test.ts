@@ -17,6 +17,7 @@ import {
   users,
 } from "../../db/schema";
 import { ForbiddenError, NotFoundError } from "../../middlewares/error-handler";
+import { SettingsService } from "../settings/settings.service";
 import { AttemptsService } from "./attempts.service";
 
 type TIds = {
@@ -116,7 +117,7 @@ async function seedAttempt({
 
 beforeEach(async () => {
   database = createMemoryDatabase().db as unknown as Database;
-  service = new AttemptsService(database);
+  service = new AttemptsService(database, new SettingsService(database));
 
   const quiz = await seedQuiz({ allowAnswerReview: true });
   const people = {
