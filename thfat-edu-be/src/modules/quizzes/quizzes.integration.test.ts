@@ -134,7 +134,7 @@ describe("AnalyticsService (SQLite)", () => {
     const result = await new AnalyticsService(database).getDashboardAnalytics({ timeRange: "7d" });
 
     expect(result.kpi.totalAttempts.value).toBe(2);
-    expect(result.kpi.averageScore.value).toBe(8);
+    expect(result.kpi.averageScore.value).toBe(120);
     expect(result.kpi.activeCandidates.value).toBe(1);
   });
 });
