@@ -2,8 +2,6 @@ import { type Nullable } from "@thfat-edu/shared";
 
 export type TScorePolicy = "highest" | "latest";
 
-export type TShowExplanationPolicy = "immediately" | "exam_closed" | "never";
-
 export type TSettingsMeta = {
   updatedAt: Nullable<string>;
   updatedByName: Nullable<string>;
@@ -14,7 +12,6 @@ export type TExamSettingsValues = {
   scorePolicy: TScorePolicy;
   cooldownMinutes: number;
   showScoreImmediately: boolean;
-  showExplanationPolicy: TShowExplanationPolicy;
 };
 
 export type TExamSettings = TExamSettingsValues & TSettingsMeta;

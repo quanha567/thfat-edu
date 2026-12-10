@@ -1,5 +1,4 @@
-import { getAvatarGradient, getDefaultAvatar, getInitials } from "@/components/base";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/user-avatar";
 import { Clock, Trophy } from "lucide-react";
 
 import {
@@ -25,21 +24,13 @@ export function LeaderboardPinnedBar({ myRank }: TLeaderboardPinnedBarProps) {
             #{myRank.rank}
           </div>
 
-          <Avatar className="border-primary-100 h-9 w-9 border">
-            {(myRank.avatarUrl || getDefaultAvatar(myRank.fullName, myRank.gender)) && (
-              <AvatarImage
-                src={
-                  myRank.avatarUrl || getDefaultAvatar(myRank.fullName, myRank.gender) || undefined
-                }
-                alt={myRank.fullName}
-              />
-            )}
-            <AvatarFallback
-              className={`bg-gradient-to-br ${getAvatarGradient(myRank.fullName)} text-xs font-bold text-white shadow-inner ring-1 ring-white/20 select-none`}
-            >
-              {getInitials(myRank.fullName)}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar
+            src={myRank.avatarUrl}
+            name={myRank.fullName}
+            gender={myRank.gender}
+            size="md"
+            className="border-primary-100 border"
+          />
 
           <div className="min-w-0">
             <p className="text-foreground truncate text-sm font-bold">

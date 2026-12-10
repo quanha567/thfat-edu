@@ -43,6 +43,7 @@ export type TQuizDetail = {
   totalPoints: string;
   status: TExamStatus;
   pdfUrl?: string | null;
+  allowAnswerReview?: boolean;
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -89,6 +90,7 @@ export type TCreateQuizInput = {
   totalPoints?: string;
   status?: TExamStatus;
   pdfUrl?: string;
+  allowAnswerReview?: boolean;
   sections?: TQuizSection[];
 };
 
@@ -132,7 +134,9 @@ export type TStudentExamListItem = {
   attemptCount?: number;
   canTakeExam?: boolean;
   cooldownRemainingSeconds?: number;
+  remainingSeconds?: number | null;
   displayScore?: string | null;
+  allowAnswerReview: boolean;
 };
 
 export type TStudentExamListResponse = {
@@ -227,5 +231,52 @@ export type TAttemptResult = {
   submittedAt: string;
   durationMinutes: number;
   timeSpentSeconds: number;
+  allowAnswerReview?: boolean;
   sections?: TAttemptSectionResult[];
+};
+
+export type TAttemptReviewSubItem = {
+  subItemId: string;
+  label: string;
+  content: string;
+  options: string[] | null;
+  selectedAnswer: string | null;
+  correctAnswer: string | null;
+  acceptableAnswers: string[] | null;
+  explanation: string | null;
+  isCorrect: boolean | null;
+  /** Null ở dạng Đúng/Sai: điểm tính theo cả câu (xem `points` của câu hỏi). */
+  pointsEarned: string | null;
+  points: string | null;
+  isFlagged: boolean;
+};
+
+export type TAttemptReviewQuestion = {
+  questionId: string;
+  contextContent: string;
+  imageUrl: string | null;
+  /** Điểm do backend tính; frontend chỉ hiển thị. */
+  points: { earned: string; max: string };
+  subItems: TAttemptReviewSubItem[];
+};
+
+export type TAttemptReviewSection = {
+  sectionId: string;
+  sectionType: TSectionType;
+  title: string;
+  questions: TAttemptReviewQuestion[];
+};
+
+export type TAttemptReviewViewer = "owner" | "staff";
+
+export type TAttemptReview = {
+  attemptId: string;
+  quizId: string;
+  quizTitle: string;
+  viewer: TAttemptReviewViewer;
+  student: { id: string; fullName: string; studentCode: string | null };
+  score: string | null;
+  totalPoints: string;
+  submittedAt: string;
+  sections: TAttemptReviewSection[];
 };

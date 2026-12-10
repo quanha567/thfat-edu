@@ -1,4 +1,3 @@
-import { BaseAvatar } from "@/components/base";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { UserAvatar } from "@/components/user-avatar";
 import { format, parseISO } from "date-fns";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -96,8 +96,9 @@ export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProp
                     <TableRow key={attempt.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <BaseAvatar
+                          <UserAvatar
                             src={attempt.studentAvatar}
+                            gender={attempt.studentGender}
                             name={attempt.studentName}
                             size="sm"
                             className="size-7"
@@ -121,13 +122,31 @@ export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProp
                         </Link>
                       </TableCell>
                       <TableCell className="text-xs font-bold">
-                        {attempt.normalizedScore !== null ? `${attempt.normalizedScore}đ` : "—"}
+                        {attempt.score !== null ? (
+                          <>
+                            {attempt.score}
+                            {attempt.totalPoints !== null && (
+                              <span className="text-muted-foreground font-normal">
+                                /{attempt.totalPoints}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          "—"
+                        )}
                       </TableCell>
                       <TableCell>{getStatusBadge(attempt.status)}</TableCell>
                       <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
                         {formattedDate}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right whitespace-nowrap">
+                        {attempt.status === "submitted" && (
+                          <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                            <Link href={`/exams/${attempt.quizId}/review/${attempt.id}`}>
+                              Xem bài
+                            </Link>
+                          </Button>
+                        )}
                         <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
                           <Link href={`/admin/exams/${attempt.quizId}/edit`}>Chi tiết</Link>
                         </Button>

@@ -14,13 +14,21 @@ import { embedLegacyImages } from "../utils/question-images";
 import { validateExamSections } from "../utils/validate-exam";
 import { useUpdateExam } from "./use-update-exam";
 
-export function useExamEditorState(initialExam: TQuizDetail) {
+export type TExamEditorStateOptions = {
+  /** Chỉ admin được đổi công tắc xem đáp án; giáo viên gửi trường này sẽ bị server từ chối. */
+  canChangeAnswerReview: boolean;
+};
+
+export function useExamEditorState(initialExam: TQuizDetail, options: TExamEditorStateOptions) {
   const [title, setTitle] = useState(initialExam.title ?? "");
   const [description, setDescription] = useState(initialExam.description ?? "");
   const [durationMinutes, setDurationMinutes] = useState(initialExam.durationMinutes ?? 50);
   const [totalPoints, setTotalPoints] = useState(initialExam.totalPoints ?? "150.00");
   const [status, setStatus] = useState<TExamStatus>(initialExam.status ?? "draft");
   const [pdfUrl, setPdfUrl] = useState(initialExam.pdfUrl ?? "");
+  const [allowAnswerReview, setAllowAnswerReview] = useState(
+    initialExam.allowAnswerReview ?? false,
+  );
 
   const [sections, setSections] = useState<TQuizSection[]>(() => {
     if (initialExam.sections && initialExam.sections.length > 0) {
@@ -29,6 +37,10 @@ export function useExamEditorState(initialExam: TQuizDetail) {
 
     return createDefaultSections();
   });
+
+  // Snapshot cấu trúc ban đầu để chỉ gửi `sections` khi cấu trúc thực sự thay đổi
+  // (backend từ chối đổi cấu trúc nếu đề đã có bài làm).
+  const [initialSectionsJson] = useState(() => JSON.stringify(sections));
 
   const [isDirty, setIsDirty] = useState(false);
   const [errorKeys, setErrorKeys] = useState<Set<string>>(new Set());
@@ -60,6 +72,7 @@ export function useExamEditorState(initialExam: TQuizDetail) {
     if (field === "totalPoints") setTotalPoints(String(value));
     if (field === "status") setStatus(value as TExamStatus);
     if (field === "pdfUrl") setPdfUrl(String(value));
+    if (field === "allowAnswerReview") setAllowAnswerReview(Boolean(value));
   };
 
   const updateQuestion = (sIdx: number, qIdx: number, updated: TQuizQuestion) => {
@@ -170,6 +183,8 @@ export function useExamEditorState(initialExam: TQuizDetail) {
   const handleSave = async () => {
     if (!validate()) return;
 
+    const sectionsChanged = JSON.stringify(sections) !== initialSectionsJson;
+
     try {
       await updateMutation.mutateAsync({
         id: initialExam.id,
@@ -179,7 +194,8 @@ export function useExamEditorState(initialExam: TQuizDetail) {
         totalPoints,
         status,
         pdfUrl,
-        sections,
+        ...(options.canChangeAnswerReview ? { allowAnswerReview } : {}),
+        ...(sectionsChanged ? { sections } : {}),
       });
 
       setIsDirty(false);
@@ -190,7 +206,17 @@ export function useExamEditorState(initialExam: TQuizDetail) {
   };
 
   return {
-    state: { title, description, durationMinutes, totalPoints, status, pdfUrl, sections, isDirty },
+    state: {
+      title,
+      description,
+      durationMinutes,
+      totalPoints,
+      status,
+      pdfUrl,
+      allowAnswerReview,
+      sections,
+      isDirty,
+    },
     errorKeys,
     isSaving: updateMutation.isPending,
     updateOverview,

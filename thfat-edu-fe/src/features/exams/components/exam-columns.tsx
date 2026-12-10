@@ -22,6 +22,7 @@ export function createExamColumns({
     getDataTableSelectColumn<TQuizListItem>((exam) => exam.title),
     {
       id: "code",
+      meta: { mobile: "secondary" },
       header: "Mã đề",
       cell: ({ row }) => {
         const code = row.original.code;
@@ -35,6 +36,7 @@ export function createExamColumns({
     },
     {
       accessorKey: "title",
+      meta: { mobile: "primary" },
       header: "Tên đề thi",
       cell: ({ row }) => (
         <span className="text-foreground line-clamp-1 font-semibold" title={row.original.title}>
@@ -67,6 +69,7 @@ export function createExamColumns({
     },
     {
       id: "attempts",
+      meta: { mobile: "secondary" },
       header: "Lượt thi",
       cell: ({ row }) => {
         const attempts = getExamAttempts(row.original);
@@ -76,11 +79,13 @@ export function createExamColumns({
     },
     {
       accessorKey: "status",
+      meta: { mobile: "secondary" },
       header: "Trạng thái",
       cell: ({ row }) => <ExamStatusBadge status={row.original.status} />,
     },
     {
       id: "actions",
+      meta: { mobile: "actions" },
       header: () => <div className="text-right">Thao tác</div>,
       cell: ({ row }) => {
         const exam = row.original;

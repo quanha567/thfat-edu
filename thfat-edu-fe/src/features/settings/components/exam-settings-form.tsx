@@ -20,7 +20,6 @@ function toFormValues(settings: TExamSettings): TExamSettingsFormValues {
     scorePolicy: settings.scorePolicy,
     cooldownMinutes: settings.cooldownMinutes,
     showScoreImmediately: settings.showScoreImmediately,
-    showExplanationPolicy: settings.showExplanationPolicy,
   };
 }
 

@@ -31,7 +31,6 @@ export function DashboardHeader({
   return (
     <AdminPageHeader
       title="Tổng quan"
-      description="Thống kê vận hành và hoạt động khảo thí toàn hệ thống"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Select

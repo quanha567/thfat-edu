@@ -153,7 +153,7 @@ export class AnalyticsService {
       .select({
         totalAttempts: sql<number>`count(${examAttempts.id})`,
         submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
-        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score} / ${quizzes.totalPoints}) * 10 else null end), 0)`,
+        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' then ${examAttempts.score} else null end), 0)`,
         activeCandidates: sql<number>`count(distinct ${examAttempts.userId})`,
       })
       .from(examAttempts)
@@ -170,7 +170,7 @@ export class AnalyticsService {
         .select({
           totalAttempts: sql<number>`count(${examAttempts.id})`,
           submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
-          averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score} / ${quizzes.totalPoints}) * 10 else null end), 0)`,
+          averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' then ${examAttempts.score} else null end), 0)`,
           activeCandidates: sql<number>`count(distinct ${examAttempts.userId})`,
         })
         .from(examAttempts)
@@ -222,7 +222,7 @@ export class AnalyticsService {
       value: currAvgScore,
       previousValue: prevAvgScore,
       changePercentage: this.calculatePercentageChange(currAvgScore, prevAvgScore),
-      subText: "Thang điểm 10 quy chuẩn",
+      subText: "Thang điểm gốc của đề (tối đa 150)",
       sparkline: scoreSparkline,
     };
 
@@ -340,30 +340,26 @@ export class AnalyticsService {
   private async fetchScoreDistribution(
     condition: ReturnType<typeof and> | ReturnType<typeof inArray> | undefined,
   ): Promise<TScoreTier[]> {
+    // Phân loại theo thang 150 điểm (quy theo tỷ lệ so với tổng điểm của đề).
+    const scoreOn150 = sql`(${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 150`;
+    const tierCase = sql`
+      case
+        when ${scoreOn150} < 52.5 then 'kem'
+        when ${scoreOn150} < 75 then 'yeu'
+        when ${scoreOn150} < 97.5 then 'trung_binh'
+        when ${scoreOn150} < 120 then 'kha'
+        else 'gioi'
+      end
+    `;
     const rows = await this.database
       .select({
-        scoreTier: sql<string>`
-          case
-            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 3.5 then 'kem'
-            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 5.0 then 'yeu'
-            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 6.5 then 'trung_binh'
-            when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 8.0 then 'kha'
-            else 'gioi'
-          end
-        `,
+        scoreTier: sql<string>`${tierCase}`,
         count: sql<number>`count(${examAttempts.id})`,
       })
       .from(examAttempts)
       .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))
-      .where(and(eq(examAttempts.status, "submitted"), condition)).groupBy(sql`
-        case
-          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 3.5 then 'kem'
-          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 5.0 then 'yeu'
-          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 6.5 then 'trung_binh'
-          when (${examAttempts.score} / nullif(${quizzes.totalPoints}, 0)) * 10 < 8.0 then 'kha'
-          else 'gioi'
-        end
-      `);
+      .where(and(eq(examAttempts.status, "submitted"), condition))
+      .groupBy(tierCase);
 
     const countMap = new Map<string, number>();
     let totalSubmitted = 0;
@@ -374,11 +370,11 @@ export class AnalyticsService {
     }
 
     const tiers = [
-      { tier: "kem", label: "Kém", rangeLabel: "0 - 3.4đ" },
-      { tier: "yeu", label: "Yếu", rangeLabel: "3.5 - 4.9đ" },
-      { tier: "trung_binh", label: "Trung bình", rangeLabel: "5.0 - 6.4đ" },
-      { tier: "kha", label: "Khá", rangeLabel: "6.5 - 7.9đ" },
-      { tier: "gioi", label: "Giỏi & Xuất sắc", rangeLabel: "8.0 - 10đ" },
+      { tier: "kem", label: "Kém", rangeLabel: "0 - 52đ" },
+      { tier: "yeu", label: "Yếu", rangeLabel: "52.5 - 74.5đ" },
+      { tier: "trung_binh", label: "Trung bình", rangeLabel: "75 - 97đ" },
+      { tier: "kha", label: "Khá", rangeLabel: "97.5 - 119.5đ" },
+      { tier: "gioi", label: "Giỏi & Xuất sắc", rangeLabel: "120 - 150đ" },
     ];
 
     return tiers.map((t) => {
@@ -407,6 +403,7 @@ export class AnalyticsService {
         studentName: users.fullName,
         studentEmail: users.email,
         studentAvatar: users.avatarUrl,
+        studentGender: users.gender,
         status: examAttempts.status,
         score: examAttempts.score,
         totalPoints: quizzes.totalPoints,
@@ -423,10 +420,6 @@ export class AnalyticsService {
     return rows.map((row) => {
       const rawScore = row.score !== null ? Number(row.score) : null;
       const totalPoints = row.totalPoints !== null ? Number(row.totalPoints) : null;
-      const normalizedScore =
-        rawScore !== null && totalPoints && totalPoints > 0
-          ? Math.round((rawScore / totalPoints) * 100) / 10
-          : rawScore;
 
       return {
         id: row.id,
@@ -436,10 +429,10 @@ export class AnalyticsService {
         studentName: row.studentName,
         studentEmail: row.studentEmail,
         studentAvatar: row.studentAvatar,
+        studentGender: row.studentGender,
         status: row.status,
         score: rawScore,
         totalPoints,
-        normalizedScore,
         startedAt: row.startedAt.toISOString(),
         submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null,
       };
@@ -457,7 +450,7 @@ export class AnalyticsService {
         durationMinutes: quizzes.durationMinutes,
         totalAttempts: sql<number>`count(${examAttempts.id})`,
         submittedAttempts: sql<number>`count(case when ${examAttempts.status} = 'submitted' then 1 end)`,
-        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' and ${quizzes.totalPoints} > 0 then (${examAttempts.score} / ${quizzes.totalPoints}) * 10 else null end), 0)`,
+        averageScore: sql<number>`coalesce(avg(case when ${examAttempts.status} = 'submitted' then ${examAttempts.score} else null end), 0)`,
       })
       .from(examAttempts)
       .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))

@@ -8,6 +8,20 @@
       "when": 1796228157462,
       "tag": "0000_baseline_d1",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796835620113,
+      "tag": "0001_drop_show_explanation_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796835620837,
+      "tag": "0002_add_allow_answer_review",
+      "breakpoints": true
     }
   ]
 }

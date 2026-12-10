@@ -66,7 +66,7 @@ describe("Analytics Types & Structure", () => {
         {
           tier: "gioi",
           label: "Giỏi & Xuất sắc",
-          rangeLabel: "8.0 - 10đ",
+          rangeLabel: "120 - 150đ",
           count: 45,
           percentage: 33.3,
         },
@@ -83,7 +83,6 @@ describe("Analytics Types & Structure", () => {
           status: "submitted",
           score: 8.5,
           totalPoints: 10,
-          normalizedScore: 8.5,
           startedAt: "2026-11-21T00:00:00.000Z",
           submittedAt: "2026-11-21T00:45:00.000Z",
         },

@@ -33,12 +33,12 @@ import { createClassColumns } from "./classes-columns";
 type TConfirmTarget = { type: "close" | "delete"; item: TClass };
 
 export type TClassesTableProps = {
-  onViewStudents: (item: TClass) => void;
-  onEdit: (item: TClass) => void;
+  onManage: (item: TClass) => void;
 };
 
-export function ClassesTable({ onViewStudents, onEdit }: TClassesTableProps) {
+export function ClassesTable({ onManage }: TClassesTableProps) {
   const [status, setStatus] = useQueryState("status", parseAsString.withDefault("all"));
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
@@ -50,6 +50,7 @@ export function ClassesTable({ onViewStudents, onEdit }: TClassesTableProps) {
     page,
     limit: pageSize,
     status: status as TClassStatusFilter,
+    search,
   });
   const closeMutation = useCloseClass();
   const deleteMutation = useDeleteClass();
@@ -58,16 +59,16 @@ export function ClassesTable({ onViewStudents, onEdit }: TClassesTableProps) {
   const columns = useMemo(
     () =>
       createClassColumns({
-        onViewStudents,
-        onEdit,
+        onManage,
         onClose: (item) => setConfirm({ type: "close", item }),
         onDelete: (item) => setConfirm({ type: "delete", item }),
       }),
-    [onViewStudents, onEdit],
+    [onManage],
   );
 
   function handleResetFilters() {
     setStatus("all");
+    setSearch("");
     setPage(1);
   }
 
@@ -99,6 +100,12 @@ export function ClassesTable({ onViewStudents, onEdit }: TClassesTableProps) {
           setPage(1);
         }}
         itemName="lớp học"
+        searchValue={search}
+        searchPlaceholder="Tìm theo mã hoặc tên lớp"
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
         filters={
           <div className="flex flex-wrap items-center gap-2">
             <Select
@@ -119,7 +126,7 @@ export function ClassesTable({ onViewStudents, onEdit }: TClassesTableProps) {
                 ))}
               </SelectContent>
             </Select>
-            {status !== "all" && (
+            {(status !== "all" || search) && (
               <Button
                 variant="ghost"
                 size="sm"

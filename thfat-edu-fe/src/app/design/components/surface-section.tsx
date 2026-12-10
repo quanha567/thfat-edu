@@ -1,4 +1,3 @@
-import { BaseAvatar } from "@/components/base";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UserAvatar } from "@/components/user-avatar";
 
 import { Demo, Section } from "./section-wrapper";
 
@@ -72,12 +72,12 @@ export function SurfaceSection() {
         </div>
       </Demo>
 
-      <Demo label="BaseAvatar (Base Component)">
+      <Demo label="UserAvatar: ảnh tải lên → mặc định theo giới tính → chữ cái đầu">
         <div className="flex items-center gap-4">
-          <BaseAvatar name="Nguyễn Minh Anh" size="xl" />
-          <BaseAvatar name="Trần Gia Huy" size="lg" />
-          <BaseAvatar name="Lê Thảo Vy" size="default" />
-          <BaseAvatar name="Phạm Tuấn" size="sm" />
+          <UserAvatar name="Nguyễn Minh Anh" gender="female" size="xl" />
+          <UserAvatar name="Trần Gia Huy" gender="male" size="lg" />
+          <UserAvatar name="Lê Thảo Vy" size="default" />
+          <UserAvatar name="Phạm Tuấn" size="sm" />
         </div>
       </Demo>
 

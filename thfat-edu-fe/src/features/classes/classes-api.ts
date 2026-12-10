@@ -27,7 +27,10 @@ export async function requestClasses<TResponse>({
     credentials: "include",
     ...(body === undefined
       ? {}
-      : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      : {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
   });
 
   if (!res.ok) {

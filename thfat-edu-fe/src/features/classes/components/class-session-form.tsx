@@ -3,7 +3,13 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -52,18 +58,18 @@ export function ClassSessionForm({ classId, editing, onDone }: TClassSessionForm
           <Label htmlFor="session-day" className="text-xs">
             Thứ
           </Label>
-          <NativeSelect
-            id="session-day"
-            className="w-full"
-            value={dayOfWeek}
-            onChange={(e) => setDayOfWeek(e.target.value)}
-          >
-            {DAY_OF_WEEK_OPTIONS.map((option) => (
-              <NativeSelectOption key={option.value} value={option.value}>
-                {option.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
+            <SelectTrigger id="session-day" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DAY_OF_WEEK_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={String(option.value)}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-1">
           <Label htmlFor="session-start" className="text-xs">

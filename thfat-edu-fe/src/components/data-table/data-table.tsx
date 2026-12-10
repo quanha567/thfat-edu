@@ -20,6 +20,7 @@ import {
 } from "@tanstack/react-table";
 
 import { DataTableEmpty } from "./data-table-empty";
+import { DataTableMobileList } from "./data-table-mobile-list";
 import { DataTablePagination } from "./data-table-pagination";
 import { DataTableToolbar } from "./data-table-toolbar";
 import { type TDataTableProps } from "./data-table.types";
@@ -156,7 +157,17 @@ export function DataTable<TData, TValue = unknown>({
     >
       <div className="shrink-0">{renderHeaderToolbar()}</div>
 
-      <div className="relative min-h-0 w-full flex-1 overflow-y-auto">
+      <div className="relative min-h-0 w-full flex-1 overflow-y-auto lg:hidden">
+        <DataTableMobileList
+          table={table}
+          isLoading={isLoading}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          onResetFilters={onResetFilters}
+        />
+      </div>
+
+      <div className="relative hidden min-h-0 w-full flex-1 overflow-y-auto lg:block">
         <Table>
           <TableHeader className="border-border/70 sticky top-0 z-10 border-y bg-neutral-50/85 backdrop-blur-xs">
             {table.getHeaderGroups().map((headerGroup) => (

@@ -1,5 +1,6 @@
 import { type Static, t } from "elysia";
 
+import { UserGenderSchema } from "../users/user-gender.model";
 import { TIME_PATTERN } from "./class-schedule.utils";
 
 export const ClassTeacherRoleSchema = t.Union([t.Literal("lead"), t.Literal("assistant")]);
@@ -9,6 +10,8 @@ export const ClassTeacherResponseSchema = t.Object({
   teacherId: t.String(),
   fullName: t.String(),
   email: t.String(),
+  avatarUrl: t.Nullable(t.String()),
+  gender: t.Nullable(UserGenderSchema),
   role: ClassTeacherRoleSchema,
 });
 export type TClassTeacherResponse = Static<typeof ClassTeacherResponseSchema>;

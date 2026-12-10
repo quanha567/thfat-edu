@@ -1,0 +1,1 @@
+ALTER TABLE `quizzes` ADD `allow_answer_review` integer DEFAULT false NOT NULL;

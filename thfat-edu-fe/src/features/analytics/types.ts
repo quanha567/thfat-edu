@@ -31,10 +31,10 @@ export type TRecentAttempt = {
   studentName: string;
   studentEmail: string;
   studentAvatar: string | null;
+  studentGender?: "male" | "female" | "other" | null;
   status: string;
   score: number | null;
   totalPoints: number | null;
-  normalizedScore: number | null;
   startedAt: string;
   submittedAt: string | null;
 };

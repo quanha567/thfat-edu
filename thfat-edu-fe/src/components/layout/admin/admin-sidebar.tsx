@@ -31,8 +31,8 @@ export function AdminSidebar() {
   }
 
   return (
-    <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader className="border-sidebar-border border-b p-2.5">
+    <Sidebar variant="sidebar" collapsible="icon">
+      <SidebarHeader className="border-sidebar-border flex h-14 justify-center border-b px-3 py-0 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -41,7 +41,7 @@ export function AdminSidebar() {
               className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors group-data-[collapsible=icon]:p-0"
             >
               <Link href="/admin" className="flex items-center gap-3">
-                <div className="ring-primary-500/20 relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-2xs ring-2">
+                <div className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full">
                   <Image
                     src="/brand/logo-icon.png"
                     alt="ThFat Edu"
@@ -65,14 +65,17 @@ export function AdminSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-3">
+      <SidebarContent className="px-2 py-3 group-data-[collapsible=icon]:px-0">
         {ADMIN_NAV_GROUPS.map((group) => (
-          <SidebarGroup key={group.label} className="py-1.5">
-            <SidebarGroupLabel className="text-sidebar-foreground/60 text-xxs px-2.5 font-semibold tracking-wider uppercase">
+          <SidebarGroup
+            key={group.label}
+            className="group-data-[collapsible=icon]:not-first:border-sidebar-border py-1.5 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-2 group-data-[collapsible=icon]:not-first:border-t"
+          >
+            <SidebarGroupLabel className="text-sidebar-foreground/60 text-xxs px-2.5 font-semibold tracking-wider uppercase group-data-[collapsible=icon]:hidden">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="gap-1">
+              <SidebarMenu className="gap-0.5">
                 {group.items.map((item) => {
                   const active = isItemActive(item.href);
                   const Icon = item.icon;
@@ -83,7 +86,7 @@ export function AdminSidebar() {
                         asChild
                         isActive={active}
                         tooltip={item.title}
-                        className="data-[active=true]:border-sidebar-accent-foreground/15 h-9 rounded-lg px-2.5 font-medium transition-colors data-[active=true]:border data-[active=true]:font-semibold data-[active=true]:shadow-2xs"
+                        className="h-9 rounded-lg px-2.5 font-medium transition-colors data-[active=true]:font-semibold"
                       >
                         <Link href={item.href} className="flex items-center gap-2.5">
                           <Icon className="size-4 shrink-0" />

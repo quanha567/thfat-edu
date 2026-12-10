@@ -1,7 +1,7 @@
 "use client";
 
-import { BaseAvatar } from "@/components/base";
 import { DataTableRowActions } from "@/components/data-table";
+import { UserAvatar } from "@/components/user-avatar";
 import { type ColumnDef } from "@tanstack/react-table";
 import { format, parseISO } from "date-fns";
 import { KeyRound, Lock, Pencil, RotateCcw, Trash2, Unlock } from "lucide-react";
@@ -30,13 +30,14 @@ export function createUserColumns({
   return [
     {
       id: "userInfo",
+      meta: { mobile: "primary" },
       header: "Họ và tên / Email",
       cell: ({ row }) => {
         const user = row.original;
 
         return (
           <div className="flex items-center gap-3">
-            <BaseAvatar src={user.avatarUrl} name={user.fullName} gender={user.gender} size="md" />
+            <UserAvatar src={user.avatarUrl} name={user.fullName} gender={user.gender} size="md" />
             <div className="flex flex-col">
               <span className="text-foreground line-clamp-1 text-sm font-semibold">
                 {user.fullName}
@@ -49,6 +50,7 @@ export function createUserColumns({
     },
     {
       accessorKey: "role",
+      meta: { mobile: "secondary" },
       header: "Vai trò",
       cell: ({ row }) => <UserRoleBadge role={row.original.role} />,
     },
@@ -98,6 +100,7 @@ export function createUserColumns({
     },
     {
       id: "status",
+      meta: { mobile: "secondary" },
       header: "Trạng thái",
       cell: ({ row }) => {
         const user = row.original;
@@ -120,6 +123,7 @@ export function createUserColumns({
     },
     {
       id: "actions",
+      meta: { mobile: "actions" },
       header: () => <div className="text-right">Thao tác</div>,
       cell: ({ row }) => {
         const user = row.original;

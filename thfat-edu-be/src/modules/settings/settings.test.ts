@@ -128,7 +128,7 @@ describe("Settings Module (Routes & Access Control)", () => {
     expect(data.scorePolicy).toBe("highest");
     expect(data.cooldownMinutes).toBe(0);
     expect(data.showScoreImmediately).toBe(true);
-    expect(data.showExplanationPolicy).toBe("immediately");
+    expect(data.showExplanationPolicy).toBeUndefined();
   });
 
   it("cho phép admin cập nhật cấu hình thi mới (200 OK)", async () => {
@@ -137,7 +137,6 @@ describe("Settings Module (Routes & Access Control)", () => {
       scorePolicy: "latest",
       cooldownMinutes: 15,
       showScoreImmediately: true,
-      showExplanationPolicy: "never",
     };
 
     const res = await testApp.handle(
@@ -156,7 +155,6 @@ describe("Settings Module (Routes & Access Control)", () => {
     expect(data.maxAttempts).toBe(3);
     expect(data.scorePolicy).toBe("latest");
     expect(data.cooldownMinutes).toBe(15);
-    expect(data.showExplanationPolicy).toBe("never");
   });
 
   it("trả thông tin site công khai cho khách không đăng nhập (200 OK)", async () => {

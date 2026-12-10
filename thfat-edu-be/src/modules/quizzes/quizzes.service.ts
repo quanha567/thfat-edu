@@ -158,6 +158,7 @@ export class QuizzesService {
         totalPoints: input.totalPoints ?? "150.00",
         status: input.status ?? "draft",
         pdfUrl: input.pdfUrl,
+        allowAnswerReview: input.allowAnswerReview ?? false,
         createdBy: userId,
       }),
       ...buildStructureInserts({
@@ -211,6 +212,7 @@ export class QuizzesService {
           totalPoints: input.totalPoints ?? existing.totalPoints,
           status: input.status ?? existing.status,
           pdfUrl: input.pdfUrl !== undefined ? input.pdfUrl : existing.pdfUrl,
+          allowAnswerReview: input.allowAnswerReview ?? existing.allowAnswerReview,
           updatedAt: new Date(),
         })
         .where(eq(quizzes.id, id)),

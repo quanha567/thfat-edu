@@ -1,9 +1,9 @@
 "use client";
 
-import { BaseAvatar } from "@/components/base";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { UserAvatar } from "@/components/user-avatar";
 import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import { HOME_NAV_LINKS } from "@/features/home/constants/home.data";
@@ -51,7 +51,7 @@ export function MobileNavSheet({ ref }: TMobileNavSheetProps) {
           {user && (
             <div className="border-border bg-card mb-6 rounded-xl border p-3">
               <div className="flex items-center gap-3">
-                <BaseAvatar
+                <UserAvatar
                   src={user.avatarUrl}
                   name={user.fullName ?? undefined}
                   gender={user.gender}

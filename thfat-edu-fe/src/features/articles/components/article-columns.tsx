@@ -45,6 +45,7 @@ export function createArticleColumns({
     getDataTableSelectColumn<TArticleItem>((article) => article.title),
     {
       id: "articleInfo",
+      meta: { mobile: "primary" },
       header: "Bài viết",
       cell: ({ row }) => {
         const article = row.original;
@@ -93,11 +94,13 @@ export function createArticleColumns({
     },
     {
       id: "status",
+      meta: { mobile: "secondary" },
       header: "Trạng thái",
       cell: ({ row }) => <ArticleStatusBadge status={row.original.status} />,
     },
     {
       id: "viewCount",
+      meta: { mobile: "secondary" },
       header: "Lượt xem",
       cell: ({ row }) => (
         <span className="text-muted-foreground flex items-center gap-1 font-medium">
@@ -108,6 +111,7 @@ export function createArticleColumns({
     },
     {
       id: "actions",
+      meta: { mobile: "actions" },
       header: () => <div className="text-right">Thao tác</div>,
       cell: ({ row }) => {
         const article = row.original;

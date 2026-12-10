@@ -17,6 +17,8 @@ export type TClassStudent = {
   userId: string;
   fullName: string;
   email: string;
+  avatarUrl: string | null;
+  gender: "male" | "female" | "other" | null;
   studentCode: string | null;
   joinedAt: string;
 };
@@ -27,6 +29,8 @@ export type TClassTeacher = {
   teacherId: string;
   fullName: string;
   email: string;
+  avatarUrl: string | null;
+  gender: "male" | "female" | "other" | null;
   role: TClassTeacherRole;
 };
 

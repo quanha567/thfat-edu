@@ -54,6 +54,8 @@ export function ClassStudentsPanel({ detail }: TClassStudentsPanelProps) {
                   key={user.id}
                   className="bg-background"
                   name={user.fullName}
+                  avatarUrl={user.avatarUrl}
+                  gender={user.gender}
                   subtitle={`${user.studentProfile?.studentCode ?? user.email}${
                     user.currentClass ? ` · đang ở lớp ${user.currentClass.code}` : ""
                   }`}
@@ -91,6 +93,8 @@ export function ClassStudentsPanel({ detail }: TClassStudentsPanelProps) {
           <ClassPersonRow
             key={student.userId}
             name={student.fullName}
+            avatarUrl={student.avatarUrl}
+            gender={student.gender}
             subtitle={student.studentCode ?? "Chưa có mã"}
             actions={
               <Button

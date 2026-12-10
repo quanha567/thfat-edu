@@ -45,7 +45,7 @@ export const quizzes = sqliteTable(
     scorePolicy: text("score_policy"),
     cooldownMinutes: integer("cooldown_minutes"),
     showScoreImmediately: booleanColumn("show_score_immediately"),
-    showExplanationPolicy: text("show_explanation_policy"),
+    allowAnswerReview: booleanColumn("allow_answer_review").default(false).notNull(),
     createdBy: uuidColumn("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn(),

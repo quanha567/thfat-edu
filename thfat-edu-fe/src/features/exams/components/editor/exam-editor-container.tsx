@@ -1,11 +1,13 @@
 "use client";
 
+import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { useAutoSolveQuestion } from "../../hooks/use-auto-solve-question";
 import { useExamEditorState } from "../../hooks/use-exam-editor-state";
 import { type TQuizDetail } from "../../types";
+import { ExamEditorAnswerReviewCard } from "./exam-editor-answer-review-card";
 import { ExamEditorHeader } from "./exam-editor-header";
 import { ExamEditorOverviewCard } from "./exam-editor-overview-card";
 import { ExamEditorSectionCard } from "./exam-editor-section-card";
@@ -17,6 +19,8 @@ export type TExamEditorContainerProps = {
 
 export function ExamEditorContainer({ exam }: TExamEditorContainerProps) {
   const router = useRouter();
+  const { data: user } = useAuthUser();
+  const isAdmin = user?.role === "admin";
   const [editorMode, setEditorMode] = useState<"edit" | "preview">("edit");
   const [activeKey, setActiveKey] = useState<string>("0-0");
   const [collapsedKeys, setCollapsedKeys] = useState<Set<string>>(new Set());
@@ -32,7 +36,7 @@ export function ExamEditorContainer({ exam }: TExamEditorContainerProps) {
     duplicateQuestion,
     deleteQuestion,
     handleSave,
-  } = useExamEditorState(exam);
+  } = useExamEditorState(exam, { canChangeAnswerReview: isAdmin });
 
   const { solvingKey, handleAutoSolveQuestion } = useAutoSolveQuestion(
     state.sections,
@@ -141,6 +145,12 @@ export function ExamEditorContainer({ exam }: TExamEditorContainerProps) {
               status={state.status}
               pdfUrl={state.pdfUrl}
               onChange={updateOverview}
+            />
+
+            <ExamEditorAnswerReviewCard
+              checked={state.allowAnswerReview}
+              canEdit={isAdmin}
+              onChange={(checked) => updateOverview("allowAnswerReview", checked)}
             />
 
             {state.sections.map((section, sIdx) => (

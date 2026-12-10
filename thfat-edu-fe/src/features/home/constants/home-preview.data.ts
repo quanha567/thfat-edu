@@ -1,3 +1,5 @@
+import { type TPartTrendData } from "@/components/progress";
+
 export type TPaletteState = "done" | "active" | "todo";
 
 type TPaletteCell = { state: TPaletteState; isFlagged?: boolean };
@@ -31,47 +33,79 @@ export const EXAM_PREVIEW_DATA = {
   },
 };
 
-export type TActivityLevel = 0 | 1 | 2 | 3 | 4;
-
-type TActivityCell = { id: string; week: number; day: number; level: TActivityLevel };
-
-export const ACTIVITY_WEEKS = 16;
+const PREVIEW_ACTIVITY_WEEKS = 16;
+/** Số lượt nộp mẫu ứng với từng mức màu 0–4 của lịch. */
+const PREVIEW_LEVEL_COUNTS = [0, 1, 2, 3, 5];
 
 /** Sinh dữ liệu mẫu cố định (không ngẫu nhiên giữa các lần render): ngày luyện đề dày dần về cuối. */
-function buildActivity(): TActivityCell[] {
+function buildActivity(): number[][] {
   let seed = 7;
-  const cells: TActivityCell[] = [];
 
-  for (let week = 0; week < ACTIVITY_WEEKS; week += 1) {
-    for (let day = 0; day < 7; day += 1) {
+  return Array.from({ length: PREVIEW_ACTIVITY_WEEKS }, (_week, week) =>
+    Array.from({ length: 7 }, (_day, day) => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
       const roll = (seed % 1000) / 1000;
-      const chance = 0.18 + (week / ACTIVITY_WEEKS) * 0.5 + (day >= 5 ? 0.1 : 0);
+      const chance = 0.18 + (week / PREVIEW_ACTIVITY_WEEKS) * 0.5 + (day >= 5 ? 0.1 : 0);
       const level = roll > chance ? 0 : 1 + Math.min(3, Math.floor((roll / chance) * 4));
 
-      cells.push({ id: `w${week}d${day}`, week, day, level: level as TActivityLevel });
-    }
-  }
-
-  return cells;
+      return PREVIEW_LEVEL_COUNTS[level] ?? 0;
+    }),
+  );
 }
+
+function toPreviewPart({
+  key,
+  label,
+  max,
+  scores,
+}: {
+  key: string;
+  label: string;
+  max: number;
+  scores: number[];
+}): TPartTrendData {
+  return { key, label, points: scores.map((earned) => ({ earned, max })) };
+}
+
+const PREVIEW_ACTIVITY = buildActivity();
 
 export const ANALYTICS_PREVIEW_DATA = {
   title: "Theo dõi quá trình luyện đề",
-  badge: "Giao diện minh họa · Sắp ra mắt",
+  badge: "Giao diện minh họa",
   /**
-   * Mỗi phần tử là một tuần, mỗi tuần 7 ngày (thứ 2 đến chủ nhật); giá trị là mức luyện đề trong
+   * Mỗi phần tử là một tuần, mỗi tuần 7 ngày (thứ 2 đến chủ nhật); giá trị là số lượt nộp trong
    * ngày.
    */
-  activity: buildActivity(),
+  activity: PREVIEW_ACTIVITY,
+  activeDays: PREVIEW_ACTIVITY.flat().filter((count) => count > 0).length,
   /** Số đề mẫu hiển thị trên biểu đồ tiến bộ. */
   examCount: 6,
   /** Điểm mẫu từng phần qua 6 đề liên tiếp, theo đề V-SAT thật (tổng 150 điểm: 54 + 36 + 30 + 30). */
   parts: [
-    { label: "Phần I · Đúng / sai", max: 54, scores: [28, 31, 35, 38, 41, 44] },
-    { label: "Phần II · Trắc nghiệm nhóm", max: 36, scores: [18, 20, 24, 26, 28, 30] },
-    { label: "Phần III · Ghép đôi", max: 30, scores: [10.5, 12, 15, 16.5, 19.5, 21] },
-    { label: "Phần IV · Trả lời ngắn", max: 30, scores: [6, 9, 12, 12, 15, 18] },
+    toPreviewPart({
+      key: "true_false",
+      label: "Phần I · Đúng / sai",
+      max: 54,
+      scores: [28, 31, 35, 38, 41, 44],
+    }),
+    toPreviewPart({
+      key: "group_mcq",
+      label: "Phần II · Trắc nghiệm nhóm",
+      max: 36,
+      scores: [18, 20, 24, 26, 28, 30],
+    }),
+    toPreviewPart({
+      key: "matching",
+      label: "Phần III · Ghép đôi",
+      max: 30,
+      scores: [10.5, 12, 15, 16.5, 19.5, 21],
+    }),
+    toPreviewPart({
+      key: "short_answer",
+      label: "Phần IV · Trả lời ngắn",
+      max: 30,
+      scores: [6, 9, 12, 12, 15, 18],
+    }),
   ],
 };
 

@@ -19,6 +19,7 @@ export const queryKeys = {
       [...queryKeys.studentExams.all, "list", params] as const,
     room: (quizId: string) => [...queryKeys.studentExams.all, "room", quizId] as const,
     result: (quizId: string) => [...queryKeys.studentExams.all, "result", quizId] as const,
+    review: (attemptId: string) => [...queryKeys.studentExams.all, "review", attemptId] as const,
   },
   users: {
     all: ["users"] as const,
@@ -33,6 +34,10 @@ export const queryKeys = {
   schedule: {
     all: ["schedule"] as const,
     me: () => [...queryKeys.schedule.all, "me"] as const,
+  },
+  progress: {
+    all: ["progress"] as const,
+    me: () => [...queryKeys.progress.all, "me"] as const,
   },
   inviteCodes: {
     all: ["invite-codes"] as const,

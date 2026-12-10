@@ -20,6 +20,7 @@ export function createCategoryColumns({
   return [
     {
       id: "name",
+      meta: { mobile: "primary" },
       header: "Tên chuyên mục",
       cell: ({ row }) => {
         const cat = row.original;
@@ -45,6 +46,7 @@ export function createCategoryColumns({
     },
     {
       id: "articleCount",
+      meta: { mobile: "secondary" },
       header: "Số bài viết",
       cell: ({ row }) => (
         <Badge variant="secondary" className="text-xxs font-semibold">
@@ -65,6 +67,7 @@ export function createCategoryColumns({
     },
     {
       id: "actions",
+      meta: { mobile: "actions" },
       header: () => <div className="text-right">Thao tác</div>,
       cell: ({ row }) => {
         const category = row.original;
