@@ -1,5 +1,4 @@
-import { getAvatarGradient, getDefaultAvatar, getInitials } from "@/components/base";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/user-avatar";
 import { User } from "lucide-react";
 
 import { formatLeaderboardScore } from "../constants/leaderboard.constants";
@@ -114,23 +113,14 @@ export function LeaderboardPodium({ topItems }: TLeaderboardPodiumProps) {
               {/* Avatar Wrapped in Laurel Wreath, Royal Crown & Halo Glow */}
               <div className="relative mb-3.5 flex flex-col items-center">
                 <LeaderboardWreath rank={rank}>
-                  <Avatar className={`${cfg.avatarSize} shadow-inner ring-2 ring-white/95`}>
-                    {(item.avatarUrl || getDefaultAvatar(item.fullName, item.gender)) && (
-                      <AvatarImage
-                        src={
-                          item.avatarUrl ||
-                          getDefaultAvatar(item.fullName, item.gender) ||
-                          undefined
-                        }
-                        alt={item.fullName}
-                      />
-                    )}
-                    <AvatarFallback
-                      className={`bg-gradient-to-br ${getAvatarGradient(item.fullName)} font-black tracking-wider text-white shadow-inner ring-1 ring-white/30 select-none ${cfg.avatarTextSize}`}
-                    >
-                      {getInitials(item.fullName)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    src={item.avatarUrl}
+                    name={item.fullName}
+                    gender={item.gender}
+                    size="2xl"
+                    className={`${cfg.avatarSize} shadow-inner ring-2 ring-white/95`}
+                    fallbackClassName={cfg.avatarTextSize}
+                  />
                 </LeaderboardWreath>
               </div>
 

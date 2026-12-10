@@ -1,5 +1,7 @@
 import { t } from "elysia";
 
+import { type TUserGender, UserGenderSchema } from "../users/user-gender.model";
+
 export const AnalyticsTimeRangeEnum = t.Union([
   t.Literal("today"),
   t.Literal("7d"),
@@ -71,10 +73,10 @@ export const RecentAttemptSchema = t.Object({
   studentName: t.String(),
   studentEmail: t.String(),
   studentAvatar: t.Nullable(t.String()),
+  studentGender: t.Nullable(UserGenderSchema),
   status: t.String(),
   score: t.Nullable(t.Number()),
   totalPoints: t.Nullable(t.Number()),
-  normalizedScore: t.Nullable(t.Number()),
   startedAt: t.String(),
   submittedAt: t.Nullable(t.String()),
 });
@@ -87,10 +89,10 @@ export type TRecentAttempt = {
   studentName: string;
   studentEmail: string;
   studentAvatar: string | null;
+  studentGender: TUserGender | null;
   status: string;
   score: number | null;
   totalPoints: number | null;
-  normalizedScore: number | null;
   startedAt: string;
   submittedAt: string | null;
 };

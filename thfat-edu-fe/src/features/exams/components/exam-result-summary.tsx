@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, ListChecks, Printer } from "lucide-react";
 import { Playfair_Display } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
@@ -128,13 +128,24 @@ export function ExamResultSummary({ result }: TExamResultSummaryProps) {
           </Link>
         </Button>
 
-        <Button
-          onClick={() => window.print()}
-          className="bg-primary-700 hover:bg-primary-800 w-full gap-2 sm:w-auto"
-        >
-          <Printer className="h-4 w-4" />
-          In / Lưu PDF
-        </Button>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          {result.allowAnswerReview && (
+            <Button asChild variant="outline" className="w-full gap-2 sm:w-auto">
+              <Link href={`/exams/${result.quizId}/review/${result.attemptId}`}>
+                <ListChecks className="h-4 w-4" aria-hidden="true" />
+                Xem đáp án
+              </Link>
+            </Button>
+          )}
+
+          <Button
+            onClick={() => window.print()}
+            className="bg-primary-700 hover:bg-primary-800 w-full gap-2 sm:w-auto"
+          >
+            <Printer className="h-4 w-4" />
+            In / Lưu PDF
+          </Button>
+        </div>
       </div>
 
       <p className="text-muted-foreground mt-3 text-xs print:hidden">

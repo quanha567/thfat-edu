@@ -1,24 +1,26 @@
+import { UserAvatar, type TUserGender } from "@/components/user-avatar";
 import { cn } from "cn";
 import { type ReactNode } from "react";
 
 export type TClassPersonRowProps = {
   name: string;
+  avatarUrl?: string | null;
+  gender?: TUserGender | null;
   subtitle?: string;
   /** Nút hành động hiển thị bên phải. */
   actions?: ReactNode;
   className?: string;
 };
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  const last = parts.at(-1)?.[0] ?? "";
-  const first = parts.length > 1 ? (parts[0]?.[0] ?? "") : "";
-
-  return (first + last).toUpperCase();
-}
-
-/** Một dòng người (học sinh / giáo viên) có avatar chữ cái đầu. */
-export function ClassPersonRow({ name, subtitle, actions, className }: TClassPersonRowProps) {
+/** Một dòng người (học sinh / giáo viên) kèm avatar. */
+export function ClassPersonRow({
+  name,
+  avatarUrl,
+  gender,
+  subtitle,
+  actions,
+  className,
+}: TClassPersonRowProps) {
   return (
     <div
       className={cn(
@@ -26,12 +28,7 @@ export function ClassPersonRow({ name, subtitle, actions, className }: TClassPer
         className,
       )}
     >
-      <div
-        aria-hidden
-        className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-      >
-        {getInitials(name)}
-      </div>
+      <UserAvatar src={avatarUrl} name={name} gender={gender} size="md" />
       <div className="min-w-0 flex-1">
         <div className="text-foreground truncate text-sm font-medium">{name}</div>
         {subtitle && <div className="text-muted-foreground truncate text-xs">{subtitle}</div>}

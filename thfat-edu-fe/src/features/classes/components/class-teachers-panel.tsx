@@ -3,7 +3,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useUsers } from "@/features/users/hooks/use-users";
 import { Plus, Search, UserMinus } from "lucide-react";
 import { useState } from "react";
@@ -47,16 +53,15 @@ export function ClassTeachersPanel({ detail }: TClassTeachersPanelProps) {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <NativeSelect
-            aria-label="Vai trò khi gán"
-            value={role}
-            onChange={(e) => setRole(e.target.value as TClassTeacherRole)}
-          >
-            <NativeSelectOption value="lead">{CLASS_TEACHER_ROLE_LABELS.lead}</NativeSelectOption>
-            <NativeSelectOption value="assistant">
-              {CLASS_TEACHER_ROLE_LABELS.assistant}
-            </NativeSelectOption>
-          </NativeSelect>
+          <Select value={role} onValueChange={(value) => setRole(value as TClassTeacherRole)}>
+            <SelectTrigger aria-label="Vai trò khi gán" className="w-36 shrink-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="lead">{CLASS_TEACHER_ROLE_LABELS.lead}</SelectItem>
+              <SelectItem value="assistant">{CLASS_TEACHER_ROLE_LABELS.assistant}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         {keyword && suggestions.length === 0 && !isFetching && (
           <p className="text-muted-foreground px-1 text-xs">Không tìm thấy giáo viên phù hợp.</p>
@@ -68,6 +73,8 @@ export function ClassTeachersPanel({ detail }: TClassTeachersPanelProps) {
                 key={user.id}
                 className="bg-background"
                 name={user.fullName}
+                avatarUrl={user.avatarUrl}
+                gender={user.gender}
                 subtitle={user.email}
                 actions={
                   <Button
@@ -103,6 +110,8 @@ export function ClassTeachersPanel({ detail }: TClassTeachersPanelProps) {
           <ClassPersonRow
             key={teacher.teacherId}
             name={teacher.fullName}
+            avatarUrl={teacher.avatarUrl}
+            gender={teacher.gender}
             subtitle={teacher.email}
             actions={
               <>

@@ -82,10 +82,6 @@ export class SettingsService {
         typeof value.showScoreImmediately === "boolean"
           ? value.showScoreImmediately
           : DEFAULT_EXAM_SETTINGS.showScoreImmediately,
-      showExplanationPolicy:
-        value.showExplanationPolicy === "exam_closed" || value.showExplanationPolicy === "never"
-          ? value.showExplanationPolicy
-          : "immediately",
     };
 
     return this.cachedExamSettings;

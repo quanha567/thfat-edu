@@ -1,5 +1,6 @@
 import { type Static, t } from "elysia";
 
+import { UserGenderSchema } from "../users/user-gender.model";
 import { ClassSessionResponseSchema, ClassTeacherResponseSchema } from "./class-schedule.model";
 
 export const CLASS_CODE_PATTERN = "^[A-Za-z0-9]{1,20}$";
@@ -51,6 +52,8 @@ export const ClassStudentResponseSchema = t.Object({
   userId: t.String(),
   fullName: t.String(),
   email: t.String(),
+  avatarUrl: t.Nullable(t.String()),
+  gender: t.Nullable(UserGenderSchema),
   studentCode: t.Nullable(t.String()),
   joinedAt: t.String(),
 });

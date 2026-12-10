@@ -4,6 +4,7 @@ import { requireAuth } from "../auth/auth.guard";
 import { AuthService } from "../auth/auth.service";
 import {
   AttemptResultSchema,
+  AttemptReviewSchema,
   StudentExamListResponseSchema,
   SubmitAttemptResponseSchema,
   SyncAnswersBodySchema,
@@ -90,6 +91,28 @@ export const attemptsRoutes = new Elysia({ prefix: "/student-exams" })
       detail: {
         tags: ["Student Exams"],
         summary: "Lấy bảng điểm tổng kết bài thi thử",
+      },
+    },
+  );
+
+export const attemptReviewRoutes = new Elysia({ prefix: "/attempts" })
+  .decorate("attemptsService", new AttemptsService())
+  .decorate("authService", new AuthService())
+  .use(requireAuth({ unauthorizedMessage: "Vui lòng đăng nhập để xem lại đáp án." }))
+  .get(
+    "/:attemptId/review",
+    async ({ attemptsService, currentUser, params: { attemptId } }) => {
+      return attemptsService.getAttemptReview({
+        attemptId,
+        viewer: { id: currentUser.id, role: currentUser.role },
+      });
+    },
+    {
+      params: t.Object({ attemptId: t.String({ format: "uuid" }) }),
+      response: AttemptReviewSchema,
+      detail: {
+        tags: ["Attempts"],
+        summary: "Xem lại đáp án một lượt thi đã nộp (học sinh, giáo viên, admin)",
       },
     },
   );

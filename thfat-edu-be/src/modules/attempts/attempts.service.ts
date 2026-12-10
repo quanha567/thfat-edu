@@ -1,9 +1,11 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { type Database, db } from "../../db";
 import { chunkForD1, queryInChunks } from "../../db/batch";
 import { containsAny } from "../../db/like";
 import {
+  classEnrollments,
+  classTeachers,
   examAnswers,
   examAttempts,
   quizQuestions,
@@ -15,16 +17,19 @@ import {
   type TExamAttempt,
   users,
 } from "../../db/schema";
-import { BadRequestError, NotFoundError } from "../../middlewares/error-handler";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../../middlewares/error-handler";
 import { loadQuizCounts, loadQuizStructure } from "../quizzes/quiz-structure";
 import { type SettingsService, settingsService as defaultSettingsService } from "../settings";
 import {
   type TAttemptResult,
+  type TAttemptReview,
+  type TAttemptReviewViewer,
   type TStudentExamListItem,
   type TStudentExamListResponse,
   type TSubmitAttemptResponse,
   type TSyncAnswerItem,
 } from "./attempts.model";
+import { scoreQuestion } from "./attempts.scoring";
 
 // ── Grading Helpers ────────────────────────────────────────────────────
 
@@ -44,40 +49,6 @@ export function normalizeBooleanAnswer(value: unknown): "true" | "false" | null 
   }
 
   return null;
-}
-
-export function calculateGraduatedTrueFalsePoints(
-  correctCount: number,
-  totalPoints: number = 6.0,
-): number {
-  if (correctCount <= 0) {
-    return 0;
-  }
-
-  if (totalPoints > 2.0) {
-    const vsatScale: Record<number, number> = {
-      0: 0,
-      1: 1.0,
-      2: 2.0,
-      3: 3.0,
-      4: 6.0,
-    };
-    const base = vsatScale[correctCount] ?? 0;
-
-    return Number(((base / 6.0) * totalPoints).toFixed(2));
-  }
-
-  const moetScale: Record<number, number> = {
-    0: 0,
-    1: 0.1,
-    2: 0.25,
-    3: 0.5,
-    4: 1.0,
-  };
-
-  const ratio = moetScale[correctCount] ?? 0;
-
-  return Number((ratio * totalPoints).toFixed(2));
 }
 
 export function removeVietnameseTones(str: string): string {
@@ -261,7 +232,7 @@ export class AttemptsService {
         scorePolicy: quizzes.scorePolicy,
         cooldownMinutes: quizzes.cooldownMinutes,
         showScoreImmediately: quizzes.showScoreImmediately,
-        showExplanationPolicy: quizzes.showExplanationPolicy,
+        allowAnswerReview: quizzes.allowAnswerReview,
       })
       .from(quizzes)
       .where(whereClause)
@@ -317,10 +288,8 @@ export class AttemptsService {
       }
 
       const latestAttempt = userAttempts[0] ?? null;
-      const { attemptStatus, attemptId, score, submittedAt } = await this.resolveAttemptStatus(
-        latestAttempt,
-        quiz.durationMinutes,
-      );
+      const { attemptStatus, attemptId, score, submittedAt, remainingSeconds } =
+        await this.resolveAttemptStatus(latestAttempt, quiz.durationMinutes);
 
       const totalQuestions = countsByQuiz.get(quiz.id)?.totalQuestions ?? 0;
       const totalSubItems = countsByQuiz.get(quiz.id)?.totalSubItems ?? 0;
@@ -342,7 +311,9 @@ export class AttemptsService {
         attemptCount,
         canTakeExam,
         cooldownRemainingSeconds,
+        remainingSeconds,
         displayScore,
+        allowAnswerReview: quiz.allowAnswerReview,
       });
     }
 
@@ -634,15 +605,12 @@ export class AttemptsService {
 
     for (const section of quizWithStructure.sections) {
       for (const question of section.questions) {
-        const isTrueFalse = section.sectionType === "true_false";
-        const result = isTrueFalse
-          ? this.gradeTrueFalseQuestion(attemptId, question.subItems, answerMap)
-          : this.gradeStandardQuestion({
-              attemptId,
-              sectionType: section.sectionType,
-              subItems: question.subItems,
-              answerMap,
-            });
+        const result = this.gradeQuestion({
+          attemptId,
+          sectionType: section.sectionType,
+          subItems: question.subItems,
+          answerMap,
+        });
 
         grandTotalPoints += result.points;
         totalQuestionsAnswered += result.answeredCount;
@@ -792,9 +760,204 @@ export class AttemptsService {
       durationMinutes: quiz.durationMinutes,
       timeSpentSeconds,
       showScoreImmediately: effectiveShowScoreImmediately,
+      allowAnswerReview: quiz.allowAnswerReview,
       // Ẩn số câu đúng khi đề không cho xem điểm ngay (tránh lộ điểm gián tiếp).
       sections: effectiveShowScoreImmediately ? sectionRows : [],
     };
+  }
+
+  /**
+   * Xem lại đáp án một lượt thi đã nộp. Quyền xem do server quyết định: admin xem tất cả; giáo viên
+   * xem học sinh đang học lớp mình dạy; chủ bài chỉ xem khi đề đã bật xem đáp án và không đang làm
+   * lần thi lại. Nhân viên không phụ thuộc công tắc của đề.
+   */
+  public async getAttemptReview({
+    attemptId,
+    viewer,
+  }: {
+    attemptId: string;
+    viewer: TAttemptReviewViewer;
+  }): Promise<TAttemptReview> {
+    const [attempt] = await this.database
+      .select()
+      .from(examAttempts)
+      .where(eq(examAttempts.id, attemptId))
+      .limit(1);
+
+    if (!attempt || attempt.status !== "submitted") {
+      throw new NotFoundError("Chưa có kết quả làm bài để xem lại đáp án.");
+    }
+
+    const [quiz] = await this.database
+      .select()
+      .from(quizzes)
+      .where(eq(quizzes.id, attempt.quizId))
+      .limit(1);
+
+    if (!quiz) {
+      throw new NotFoundError("Không tìm thấy đề thi.");
+    }
+
+    const accessAs = await this.resolveReviewAccess({ attempt, quiz, viewer });
+    const [student] = await this.database
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        studentCode: studentProfiles.studentCode,
+      })
+      .from(users)
+      .leftJoin(studentProfiles, eq(users.id, studentProfiles.userId))
+      .where(eq(users.id, attempt.userId))
+      .limit(1);
+    const answerRows = await this.database
+      .select()
+      .from(examAnswers)
+      .where(eq(examAnswers.attemptId, attempt.id));
+    const answersBySubItem = new Map(answerRows.map((answer) => [answer.subItemId, answer]));
+    const structure = await loadQuizStructure(this.database, quiz.id);
+
+    return {
+      attemptId: attempt.id,
+      quizId: quiz.id,
+      quizTitle: quiz.title,
+      viewer: accessAs,
+      student: {
+        id: attempt.userId,
+        fullName: student?.fullName ?? "Thí sinh",
+        studentCode: student?.studentCode ?? null,
+      },
+      score: attempt.score,
+      totalPoints: quiz.totalPoints,
+      submittedAt: (attempt.submittedAt ?? attempt.startedAt).toISOString(),
+      sections: structure.map((section) => ({
+        sectionId: section.id,
+        sectionType: section.sectionType,
+        title: section.title,
+        questions: section.questions.map((question) =>
+          this.buildReviewQuestion({
+            question,
+            sectionType: section.sectionType,
+            answersBySubItem,
+          }),
+        ),
+      })),
+    };
+  }
+
+  /** Điểm hiển thị do backend tính theo `attempts.scoring.ts`; frontend không tự cộng điểm. */
+  private buildReviewQuestion({
+    question,
+    sectionType,
+    answersBySubItem,
+  }: {
+    question: Awaited<ReturnType<typeof loadQuizStructure>>[number]["questions"][number];
+    sectionType: string;
+    answersBySubItem: Map<string, typeof examAnswers.$inferSelect>;
+  }): TAttemptReview["sections"][number]["questions"][number] {
+    const score = scoreQuestion({
+      sectionType,
+      results: question.subItems.map(
+        (subItem) => answersBySubItem.get(subItem.id)?.isCorrect === true,
+      ),
+    });
+
+    return {
+      questionId: question.id,
+      contextContent: question.contextContent,
+      imageUrl: question.imageUrl,
+      points: { earned: score.earned.toFixed(2), max: score.max.toFixed(2) },
+      subItems: question.subItems.map((subItem, index) => {
+        const answer = answersBySubItem.get(subItem.id);
+        const subItemMax = score.subItemMax[index] ?? null;
+
+        return {
+          subItemId: subItem.id,
+          label: subItem.label,
+          content: subItem.content,
+          options: subItem.options,
+          selectedAnswer: answer?.selectedAnswer ?? null,
+          correctAnswer: subItem.correctAnswer,
+          acceptableAnswers: subItem.acceptableAnswers,
+          explanation: subItem.explanation,
+          isCorrect: answer?.isCorrect ?? null,
+          pointsEarned:
+            subItemMax === null ? null : (answer?.isCorrect ? subItemMax : 0).toFixed(2),
+          points: subItemMax === null ? null : subItemMax.toFixed(2),
+          isFlagged: answer?.isFlagged ?? false,
+        };
+      }),
+    };
+  }
+
+  private async resolveReviewAccess({
+    attempt,
+    quiz,
+    viewer,
+  }: {
+    attempt: TExamAttempt;
+    quiz: { id: string; allowAnswerReview: boolean };
+    viewer: TAttemptReviewViewer;
+  }): Promise<TAttemptReview["viewer"]> {
+    if (viewer.role === "admin") {
+      return "staff";
+    }
+
+    if (attempt.userId === viewer.id) {
+      await this.assertOwnerMayReview({ quiz, userId: viewer.id });
+
+      return "owner";
+    }
+
+    if (viewer.role === "teacher" && (await this.teachesStudent(viewer.id, attempt.userId))) {
+      return "staff";
+    }
+
+    throw new ForbiddenError("Bạn không có quyền xem bài làm này.");
+  }
+
+  private async assertOwnerMayReview({
+    quiz,
+    userId,
+  }: {
+    quiz: { id: string; allowAnswerReview: boolean };
+    userId: string;
+  }): Promise<void> {
+    if (!quiz.allowAnswerReview) {
+      throw new ForbiddenError("Đề thi này chưa mở xem đáp án.");
+    }
+
+    const [retake] = await this.database
+      .select({ id: examAttempts.id })
+      .from(examAttempts)
+      .where(
+        and(
+          eq(examAttempts.quizId, quiz.id),
+          eq(examAttempts.userId, userId),
+          eq(examAttempts.status, "in_progress"),
+        ),
+      )
+      .limit(1);
+
+    if (retake) {
+      throw new ForbiddenError("Bạn đang làm lần thi lại, hãy nộp bài trước khi xem đáp án.");
+    }
+  }
+
+  private async teachesStudent(teacherId: string, studentId: string): Promise<boolean> {
+    const [row] = await this.database
+      .select({ id: classTeachers.id })
+      .from(classTeachers)
+      .innerJoin(classEnrollments, eq(classEnrollments.classId, classTeachers.classId))
+      .where(
+        and(
+          eq(classTeachers.teacherId, teacherId),
+          eq(classEnrollments.studentId, studentId),
+          isNull(classEnrollments.leftAt),
+        ),
+      )
+      .limit(1);
+
+    return Boolean(row);
   }
 
   /** Lấy mọi lượt thi của một user cho nhiều đề trong một truy vấn (mới nhất trước). */
@@ -948,6 +1111,7 @@ export class AttemptsService {
     attemptId: string | null;
     score: string | null;
     submittedAt: string | null;
+    remainingSeconds: number | null;
   }> {
     if (!attempt) {
       return {
@@ -955,6 +1119,7 @@ export class AttemptsService {
         attemptId: null,
         score: null,
         submittedAt: null,
+        remainingSeconds: null,
       };
     }
 
@@ -964,6 +1129,7 @@ export class AttemptsService {
         attemptId: attempt.id,
         score: attempt.score,
         submittedAt: attempt.submittedAt?.toISOString() ?? null,
+        remainingSeconds: null,
       };
     }
 
@@ -975,6 +1141,7 @@ export class AttemptsService {
         attemptId: attempt.id,
         score: null,
         submittedAt: null,
+        remainingSeconds: Math.max(0, Math.ceil((expirationTime - Date.now()) / 1000)),
       };
     }
 
@@ -986,70 +1153,15 @@ export class AttemptsService {
       attemptId: attempt.id,
       score: updated?.score ?? "0.00",
       submittedAt: updated?.submittedAt?.toISOString() ?? null,
+      remainingSeconds: null,
     };
   }
 
-  private gradeTrueFalseQuestion(
-    attemptId: string,
-    subItems: Array<typeof quizSubItems.$inferSelect>,
-    answerMap: Map<string, string | null>,
-  ): { points: number; answeredCount: number; rows: TGradedAnswerRow[] } {
-    let correctCount = 0;
-    let totalPoints = 0;
-    let answeredCount = 0;
-    const rows: TGradedAnswerRow[] = [];
-
-    for (const subItem of subItems) {
-      totalPoints += Number(subItem.points || "1.50");
-      const userAnswer = answerMap.get(subItem.id);
-
-      if (userAnswer) {
-        answeredCount++;
-      }
-
-      const normalizedUser = normalizeBooleanAnswer(userAnswer);
-      const normalizedCorrect = normalizeBooleanAnswer(subItem.correctAnswer);
-
-      const isCorrect =
-        Boolean(userAnswer) &&
-        normalizedUser !== null &&
-        normalizedCorrect !== null &&
-        normalizedUser === normalizedCorrect;
-
-      if (isCorrect) {
-        correctCount++;
-      }
-
-      rows.push({
-        attemptId,
-        subItemId: subItem.id,
-        selectedAnswer: userAnswer ?? null,
-        isCorrect,
-        pointsEarned: "0.00",
-      });
-    }
-
-    let effectiveTotalPoints = 6.0;
-    if (totalPoints > 0 && totalPoints <= 6.0) {
-      effectiveTotalPoints = totalPoints;
-    }
-
-    const points = calculateGraduatedTrueFalsePoints(correctCount, effectiveTotalPoints);
-
-    if (points > 0 && correctCount > 0) {
-      const pointPerCorrect = Number((points / correctCount).toFixed(2)).toFixed(2);
-
-      for (const row of rows) {
-        if (row.isCorrect) {
-          row.pointsEarned = pointPerCorrect;
-        }
-      }
-    }
-
-    return { points, answeredCount, rows };
-  }
-
-  private gradeStandardQuestion({
+  /**
+   * Chấm một câu theo quy tắc điểm cố định ở `attempts.scoring.ts`. Điểm của từng dòng đáp án chỉ
+   * để lưu vết: Đúng/Sai chia đều điểm cả câu cho các ý đúng, dạng khác lấy điểm cố định.
+   */
+  private gradeQuestion({
     attemptId,
     sectionType,
     subItems,
@@ -1060,7 +1172,6 @@ export class AttemptsService {
     subItems: Array<typeof quizSubItems.$inferSelect>;
     answerMap: Map<string, string | null>;
   }): { points: number; answeredCount: number; rows: TGradedAnswerRow[] } {
-    let earnedPoints = 0;
     let answeredCount = 0;
     const rows: TGradedAnswerRow[] = [];
 
@@ -1071,39 +1182,57 @@ export class AttemptsService {
         answeredCount++;
       }
 
-      const isCorrect =
-        sectionType === "short_answer"
-          ? isShortAnswerCorrect(userAnswer, subItem.correctAnswer, subItem.acceptableAnswers)
-          : Boolean(userAnswer) &&
-            String(userAnswer).trim().toUpperCase() ===
-              String(subItem.correctAnswer ?? "")
-                .trim()
-                .toUpperCase();
-
-      let defaultPoint = "1.50";
-      if (sectionType === "group_mcq" || sectionType === "short_answer") {
-        defaultPoint = "6.00";
-      }
-
-      let pointsValue = Number(subItem.points || defaultPoint);
-      if (sectionType === "matching" && pointsValue > 1.5) {
-        pointsValue = 1.5;
-      }
-
-      const pointsEarned = isCorrect ? pointsValue : 0;
-
-      earnedPoints += pointsEarned;
-
       rows.push({
         attemptId,
         subItemId: subItem.id,
         selectedAnswer: userAnswer ?? null,
-        isCorrect,
-        pointsEarned: pointsEarned.toFixed(2),
+        isCorrect: this.isSubItemCorrect({ sectionType, subItem, userAnswer }),
+        pointsEarned: "0.00",
       });
     }
 
-    return { points: earnedPoints, answeredCount, rows };
+    const score = scoreQuestion({ sectionType, results: rows.map((row) => row.isCorrect) });
+    const correctRows = rows.filter((row) => row.isCorrect);
+
+    for (const row of correctRows) {
+      row.pointsEarned = (score.earned / correctRows.length).toFixed(2);
+    }
+
+    return { points: score.earned, answeredCount, rows };
+  }
+
+  private isSubItemCorrect({
+    sectionType,
+    subItem,
+    userAnswer,
+  }: {
+    sectionType: string;
+    subItem: typeof quizSubItems.$inferSelect;
+    userAnswer: string | null | undefined;
+  }): boolean {
+    if (!userAnswer) return false;
+
+    if (sectionType === "true_false") {
+      const normalizedUser = normalizeBooleanAnswer(userAnswer);
+      const normalizedCorrect = normalizeBooleanAnswer(subItem.correctAnswer);
+
+      return (
+        normalizedUser !== null &&
+        normalizedCorrect !== null &&
+        normalizedUser === normalizedCorrect
+      );
+    }
+
+    if (sectionType === "short_answer") {
+      return isShortAnswerCorrect(userAnswer, subItem.correctAnswer, subItem.acceptableAnswers);
+    }
+
+    return (
+      String(userAnswer).trim().toUpperCase() ===
+      String(subItem.correctAnswer ?? "")
+        .trim()
+        .toUpperCase()
+    );
   }
 
   private async loadExamRoomSections(quizId: string): Promise<TExamRoomSection[]> {

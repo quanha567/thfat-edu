@@ -60,7 +60,7 @@ export function ScoreDistributionChart({ scoreDistribution }: TScoreDistribution
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-bold">Phân bổ phổ điểm</CardTitle>
         <CardDescription className="text-xs">
-          Phổ điểm bài thi đã nộp theo thang điểm 10 quy chuẩn
+          Phổ điểm bài thi đã nộp theo thang điểm 150
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-2">

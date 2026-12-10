@@ -8,7 +8,10 @@ export const CLASS_STATUS_LABELS: Record<TClassStatus, string> = {
   closed: "Đã đóng",
 };
 
-export const CLASS_STATUS_FILTER_OPTIONS: { value: TClassStatusFilter; label: string }[] = [
+export const CLASS_STATUS_FILTER_OPTIONS: {
+  value: TClassStatusFilter;
+  label: string;
+}[] = [
   { value: "all", label: "Tất cả trạng thái" },
   { value: "active", label: CLASS_STATUS_LABELS.active },
   { value: "closed", label: CLASS_STATUS_LABELS.closed },
@@ -29,7 +32,11 @@ export const CLASS_TEACHER_ROLE_LABELS: Record<TClassTeacherRole, string> = {
 };
 
 /** Thứ trong tuần theo quy ước của API: 1 = thứ Hai … 7 = Chủ nhật. */
-export const DAY_OF_WEEK_OPTIONS: { value: number; label: string; short: string }[] = [
+export const DAY_OF_WEEK_OPTIONS: {
+  value: number;
+  label: string;
+  short: string;
+}[] = [
   { value: 1, label: "Thứ Hai", short: "T2" },
   { value: 2, label: "Thứ Ba", short: "T3" },
   { value: 3, label: "Thứ Tư", short: "T4" },

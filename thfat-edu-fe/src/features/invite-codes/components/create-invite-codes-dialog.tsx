@@ -11,7 +11,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { formatAcademicYear } from "@/features/classes/constants";
 import { useClasses } from "@/features/classes/hooks/use-classes";
 import { type Nullable } from "@thfat-edu/shared";
@@ -22,6 +28,9 @@ import { DEFAULT_INVITE_CODE_EXPIRES_IN_DAYS, MAX_INVITE_CODE_BATCH_SIZE } from 
 import { useCreateInviteCodes } from "../hooks/use-invite-code-mutations";
 import { type TInviteCode } from "../types";
 import { CreatedCodesResult } from "./created-codes-result";
+
+/** Radix Select không cho value rỗng, nên dùng giá trị này cho "chưa xếp lớp". */
+const NO_CLASS_VALUE = "none";
 
 export type TCreateInviteCodesDialogProps = {
   isOpen: boolean;
@@ -125,19 +134,22 @@ export function CreateInviteCodesDialog({ isOpen, onClose }: TCreateInviteCodesD
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="invite-class">Xếp vào lớp (tùy chọn)</Label>
-              <NativeSelect
-                id="invite-class"
-                className="w-full"
-                value={classId}
-                onChange={(e) => setClassId(e.target.value)}
+              <Select
+                value={classId || NO_CLASS_VALUE}
+                onValueChange={(value) => setClassId(value === NO_CLASS_VALUE ? "" : value)}
               >
-                <NativeSelectOption value="">Chưa xếp lớp</NativeSelectOption>
-                {classOptions?.items.map((item) => (
-                  <NativeSelectOption key={item.id} value={item.id}>
-                    {item.code} · {item.name} ({formatAcademicYear(item.academicYear)})
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+                <SelectTrigger id="invite-class" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_CLASS_VALUE}>Chưa xếp lớp</SelectItem>
+                  {classOptions?.items.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.code} · {item.name} ({formatAcademicYear(item.academicYear)})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleClose}>

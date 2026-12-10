@@ -61,6 +61,8 @@ export async function listClassTeachers({
       teacherId: users.id,
       fullName: users.fullName,
       email: users.email,
+      avatarUrl: users.avatarUrl,
+      gender: users.gender,
       role: classTeachers.role,
     })
     .from(classTeachers)

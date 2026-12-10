@@ -1,10 +1,21 @@
 import {
   type ColumnDef,
+  type RowData,
   type RowSelectionState,
   type Table as TanstackTable,
 } from "@tanstack/react-table";
 import { type OnChange } from "@thfat-edu/shared";
 import { type ReactNode } from "react";
+
+export type TDataTableMobileSlot = "primary" | "secondary" | "actions";
+
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/consistent-type-definitions -- module augmentation needs an interface and matching type params
+  interface ColumnMeta<TData extends RowData, TValue> {
+    /** Vị trí của cột trong dạng list dưới `lg`. Cột không khai báo sẽ ẩn trên mobile. */
+    mobile?: TDataTableMobileSlot;
+  }
+}
 
 export type TDataTableAction<TData> = {
   id: string;

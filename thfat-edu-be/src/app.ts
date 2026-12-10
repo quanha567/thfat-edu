@@ -8,12 +8,13 @@ import { rateLimitPlugin } from "./middlewares/rate-limit";
 import { requestLoggerPlugin } from "./middlewares/request-logger";
 import { analyticsRoutes } from "./modules/analytics";
 import { articlesRoutes } from "./modules/articles";
-import { attemptsRoutes } from "./modules/attempts";
+import { attemptReviewRoutes, attemptsRoutes } from "./modules/attempts";
 import { authRoutes } from "./modules/auth";
 import { classesRoutes, classScheduleRoutes, scheduleRoutes } from "./modules/classes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { inviteCodesRoutes, registerRoutes } from "./modules/invite-codes";
 import { leaderboardRoutes } from "./modules/leaderboard";
+import { progressRoutes } from "./modules/progress";
 import { quizzesRoutes } from "./modules/quizzes";
 import { settingsRoutes, siteInfoRoutes } from "./modules/settings";
 import { uploadRoutes } from "./modules/upload";
@@ -38,6 +39,7 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
     .use(authRoutes)
     .use(quizzesRoutes)
     .use(attemptsRoutes)
+    .use(attemptReviewRoutes)
     .use(usersRoutes)
     .use(classesRoutes)
     .use(classScheduleRoutes)
@@ -48,6 +50,7 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
     .use(siteInfoRoutes)
     .use(articlesRoutes)
     .use(leaderboardRoutes)
+    .use(progressRoutes)
     .use(analyticsRoutes)
     .use(uploadRoutes)
     .group("/api", (group) =>
@@ -56,6 +59,7 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
         .use(authRoutes)
         .use(quizzesRoutes)
         .use(attemptsRoutes)
+        .use(attemptReviewRoutes)
         .use(usersRoutes)
         .use(classesRoutes)
         .use(classScheduleRoutes)
@@ -66,6 +70,7 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
         .use(siteInfoRoutes)
         .use(articlesRoutes)
         .use(leaderboardRoutes)
+        .use(progressRoutes)
         .use(analyticsRoutes)
         .use(uploadRoutes),
     );

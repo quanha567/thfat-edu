@@ -1,4 +1,4 @@
-import { BaseAvatar } from "@/components/base";
+import { UserAvatar } from "@/components/user-avatar";
 
 import { type TUser } from "../types";
 import { UserRoleBadge } from "./user-role-badge";
@@ -14,7 +14,7 @@ export function UserFormSummary({ user }: TUserFormSummaryProps) {
 
   return (
     <div className="flex items-center gap-3 border-b pb-4">
-      <BaseAvatar src={user.avatarUrl} name={user.fullName} gender={user.gender} size="md" />
+      <UserAvatar src={user.avatarUrl} name={user.fullName} gender={user.gender} size="md" />
       <div className="min-w-0 flex-1">
         <div className="text-foreground truncate text-sm font-semibold">{user.fullName}</div>
         <div className="text-muted-foreground truncate text-xs">{user.email}</div>

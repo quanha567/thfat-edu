@@ -1,7 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
 import {
-  calculateGraduatedTrueFalsePoints,
   isShortAnswerCorrect,
   normalizeBooleanAnswer,
   normalizeShortAnswer,
@@ -36,29 +35,6 @@ describe("attempts.service - Grading Engine Helpers", () => {
       expect(normalizeBooleanAnswer(null)).toBeNull();
       expect(normalizeBooleanAnswer("")).toBeNull();
       expect(normalizeBooleanAnswer("invalid")).toBeNull();
-    });
-  });
-
-  describe("calculateGraduatedTrueFalsePoints", () => {
-    it("applies VSAT graduated scale accurately for 6.0 total point question", () => {
-      expect(calculateGraduatedTrueFalsePoints(0, 6.0)).toBe(0);
-      expect(calculateGraduatedTrueFalsePoints(1, 6.0)).toBe(1.0);
-      expect(calculateGraduatedTrueFalsePoints(2, 6.0)).toBe(2.0);
-      expect(calculateGraduatedTrueFalsePoints(3, 6.0)).toBe(3.0);
-      expect(calculateGraduatedTrueFalsePoints(4, 6.0)).toBe(6.0);
-    });
-
-    it("applies MOET graduated scale accurately for 1.0 total point question", () => {
-      expect(calculateGraduatedTrueFalsePoints(0, 1.0)).toBe(0);
-      expect(calculateGraduatedTrueFalsePoints(1, 1.0)).toBe(0.1);
-      expect(calculateGraduatedTrueFalsePoints(2, 1.0)).toBe(0.25);
-      expect(calculateGraduatedTrueFalsePoints(3, 1.0)).toBe(0.5);
-      expect(calculateGraduatedTrueFalsePoints(4, 1.0)).toBe(1.0);
-    });
-
-    it("scales proportionally if total point differs from 1.0", () => {
-      expect(calculateGraduatedTrueFalsePoints(4, 2.0)).toBe(2.0);
-      expect(calculateGraduatedTrueFalsePoints(2, 2.0)).toBe(0.5);
     });
   });
 

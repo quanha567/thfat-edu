@@ -1,5 +1,3 @@
-import { getAvatarGradient, getDefaultAvatar, getInitials } from "@/components/base";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Table,
   TableBody,
@@ -8,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { UserAvatar } from "@/components/user-avatar";
 import { Crown } from "lucide-react";
 
 import {
@@ -115,23 +114,13 @@ export function LeaderboardTable({
                   {/* Student Column */}
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="border-border h-9 w-9 border shadow-2xs">
-                        {(item.avatarUrl || getDefaultAvatar(item.fullName, item.gender)) && (
-                          <AvatarImage
-                            src={
-                              item.avatarUrl ||
-                              getDefaultAvatar(item.fullName, item.gender) ||
-                              undefined
-                            }
-                            alt={item.fullName}
-                          />
-                        )}
-                        <AvatarFallback
-                          className={`bg-gradient-to-br ${getAvatarGradient(item.fullName)} text-xs font-bold text-white shadow-inner ring-1 ring-white/20 select-none`}
-                        >
-                          {getInitials(item.fullName)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <UserAvatar
+                        src={item.avatarUrl}
+                        name={item.fullName}
+                        gender={item.gender}
+                        size="md"
+                        className="border-border border shadow-2xs"
+                      />
                       <div className="flex min-w-0 items-center gap-2">
                         <p className="text-foreground truncate text-sm font-semibold">
                           {item.fullName}

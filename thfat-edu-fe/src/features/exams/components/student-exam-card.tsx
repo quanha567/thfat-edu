@@ -3,10 +3,20 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock, FileText, type LucideIcon, Play, Repeat, RotateCcw } from "lucide-react";
+import {
+  Clock,
+  FileText,
+  type LucideIcon,
+  ListChecks,
+  Play,
+  Repeat,
+  RotateCcw,
+  Timer,
+} from "lucide-react";
 import Link from "next/link";
 
 import { type TStudentExamListItem } from "../types";
+import { ExamStartConfirmDialog } from "./exam-start-confirm-dialog";
 
 export type TStudentExamCardProps = {
   exam: TStudentExamListItem;
@@ -60,19 +70,37 @@ function getAttemptText(maxAttempts: number | null | undefined, attemptCount: nu
   return `${attemptCount} lượt`;
 }
 
-function renderSecondaryAction(canTakeExam: boolean, cooldownRemaining: number, examId: string) {
+function formatRemaining(seconds: number): string {
+  if (seconds <= 0) return "Sắp hết giờ";
+
+  const totalMinutes = Math.ceil(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours === 0) return `Còn khoảng ${totalMinutes} phút`;
+  if (minutes === 0) return `Còn khoảng ${hours} giờ`;
+
+  return `Còn khoảng ${hours} giờ ${minutes} phút`;
+}
+
+type TSecondaryActionOptions = {
+  canTakeExam: boolean;
+  cooldownRemaining: number;
+  exam: TStudentExamListItem;
+};
+
+function renderSecondaryAction({ canTakeExam, cooldownRemaining, exam }: TSecondaryActionOptions) {
   if (canTakeExam) {
     return (
-      <Button
-        asChild
-        size="lg"
-        className="bg-primary-600 hover:bg-primary-700 flex-1 rounded-full font-semibold text-white"
+      <ExamStartConfirmDialog
+        examTitle={exam.title}
+        durationMinutes={exam.durationMinutes}
+        href={`/exams/${exam.id}/room`}
+        triggerClassName="bg-primary-600 hover:bg-primary-700 flex-1 rounded-full font-semibold text-white"
       >
-        <Link href={`/exams/${examId}/room`}>
-          <RotateCcw className="h-4 w-4" />
-          Thi lại
-        </Link>
-      </Button>
+        <RotateCcw className="h-4 w-4" />
+        Thi lại
+      </ExamStartConfirmDialog>
     );
   }
 
@@ -119,6 +147,24 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
   const totalNum = parseFloat(exam.totalPoints) || 150;
   const scorePercentage = Math.min(100, Math.max(0, Math.round((scoreNum / totalNum) * 100)));
 
+  const secondaryAction = isCompleted
+    ? renderSecondaryAction({ canTakeExam, cooldownRemaining, exam })
+    : null;
+  const reviewButton =
+    isCompleted && exam.allowAnswerReview && exam.attemptId ? (
+      <Button
+        asChild
+        variant="outline"
+        size="lg"
+        className="text-primary-700 w-full flex-1 rounded-full font-semibold"
+      >
+        <Link href={`/exams/${exam.id}/review/${exam.attemptId}`}>
+          <ListChecks className="h-4 w-4" aria-hidden="true" />
+          Xem đáp án
+        </Link>
+      </Button>
+    ) : null;
+
   return (
     <Card className="border-border bg-card group flex h-full flex-col gap-5 rounded-3xl border p-6 shadow-[var(--elevation-1)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[var(--elevation-3)]">
       <div className="flex items-center justify-between gap-2">
@@ -151,6 +197,13 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
           />
           <Meta icon={Repeat} text={getAttemptText(exam.maxAttempts, attemptCount)} />
         </div>
+
+        {isInProgress && typeof exam.remainingSeconds === "number" && (
+          <p className="text-warning-700 inline-flex items-center gap-1.5 text-sm font-semibold">
+            <Timer className="h-4 w-4" />
+            {formatRemaining(exam.remainingSeconds)}
+          </p>
+        )}
       </div>
 
       <div className="mt-auto space-y-4">
@@ -185,30 +238,32 @@ export function StudentExamCard({ exam }: TStudentExamCardProps) {
         )}
 
         {!isInProgress && isCompleted && (
-          <div className="flex w-full items-center gap-2">
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="flex-1 rounded-full font-semibold"
-            >
-              <Link href={`/exams/${exam.id}/result`}>Xem kết quả</Link>
-            </Button>
-            {renderSecondaryAction(canTakeExam, cooldownRemaining, exam.id)}
+          <div className="space-y-2">
+            <div className="flex w-full items-center gap-2">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="flex-1 rounded-full font-semibold"
+              >
+                <Link href={`/exams/${exam.id}/result`}>Xem kết quả</Link>
+              </Button>
+              {secondaryAction ?? reviewButton}
+            </div>
+            {secondaryAction && reviewButton}
           </div>
         )}
 
         {!isInProgress && !isCompleted && (
-          <Button
-            asChild
-            size="lg"
-            className="bg-primary-600 hover:bg-primary-700 w-full rounded-full font-semibold text-white"
+          <ExamStartConfirmDialog
+            examTitle={exam.title}
+            durationMinutes={exam.durationMinutes}
+            href={`/exams/${exam.id}/room`}
+            triggerClassName="bg-primary-600 hover:bg-primary-700 w-full rounded-full font-semibold text-white"
           >
-            <Link href={`/exams/${exam.id}/room`}>
-              <Play className="h-4 w-4 fill-current" />
-              Bắt đầu làm bài
-            </Link>
-          </Button>
+            <Play className="h-4 w-4 fill-current" />
+            Bắt đầu làm bài
+          </ExamStartConfirmDialog>
         )}
       </div>
     </Card>

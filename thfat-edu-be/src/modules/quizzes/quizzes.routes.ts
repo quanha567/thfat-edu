@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 
 import { Elysia, t } from "elysia";
 
+import { ForbiddenError } from "../../middlewares/error-handler";
 import { requireAuth } from "../auth/auth.guard";
 import { assertExamImportEnabled } from "./quizzes-import.guard";
 import { examImportJobManager, processExamPdfImport } from "./quizzes-import.service";
@@ -12,6 +13,18 @@ import {
   UpdateQuizSchema,
 } from "./quizzes.model";
 import { QuizzesService } from "./quizzes.service";
+
+/** Chỉ admin được bật/tắt xem đáp án; giáo viên gửi trường này sẽ bị từ chối. */
+function assertMayChangeAnswerReview(options: {
+  role: string;
+  allowAnswerReview: boolean | undefined;
+}): void {
+  if (options.allowAnswerReview === undefined || options.role === "admin") {
+    return;
+  }
+
+  throw new ForbiddenError("Chỉ quản trị viên mới được bật/tắt xem đáp án cho đề thi.");
+}
 
 export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
   .decorate("quizzesService", new QuizzesService())
@@ -63,6 +76,11 @@ export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
   .post(
     "/",
     async ({ quizzesService, body, currentUser }) => {
+      assertMayChangeAnswerReview({
+        role: currentUser.role,
+        allowAnswerReview: body.allowAnswerReview,
+      });
+
       return quizzesService.createQuiz(body, currentUser.id);
     },
     {
@@ -75,7 +93,12 @@ export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
   )
   .put(
     "/:id",
-    async ({ quizzesService, params: { id }, body }) => {
+    async ({ quizzesService, params: { id }, body, currentUser }) => {
+      assertMayChangeAnswerReview({
+        role: currentUser.role,
+        allowAnswerReview: body.allowAnswerReview,
+      });
+
       return quizzesService.updateQuiz(id, body);
     },
     {

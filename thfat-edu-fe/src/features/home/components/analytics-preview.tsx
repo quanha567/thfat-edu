@@ -1,18 +1,20 @@
 "use client";
 
 import { FadeInView } from "@/components/motion";
+import { ActivityHeatmap, PartTrends } from "@/components/progress";
+import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { ANALYTICS_PREVIEW_DATA } from "@/features/home/constants/home-preview.data";
 import { useReducedMotion } from "framer-motion";
-
-import { ActivityHeatmap } from "./activity-heatmap";
-import { PartTrends } from "./part-trends";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 /**
  * Khối minh họa theo dõi luyện đề: lịch ngày làm đề kiểu GitHub và tiến bộ theo từng phần. Dữ liệu
- * mẫu cố định, gắn nhãn rõ (spec §4.7).
+ * mẫu cố định, gắn nhãn rõ (spec §4.7); học sinh đã đăng nhập có nút sang trang tiến trình thật.
  */
 export function AnalyticsPreview({ className = "" }: { className?: string }) {
   const shouldAnimate = !useReducedMotion();
+  const { data: user } = useAuthUser();
 
   return (
     <FadeInView
@@ -26,7 +28,11 @@ export function AnalyticsPreview({ className = "" }: { className?: string }) {
       </div>
 
       <div aria-hidden="true" className="mt-6 space-y-6">
-        <ActivityHeatmap shouldAnimate={shouldAnimate} />
+        <ActivityHeatmap
+          weeks={ANALYTICS_PREVIEW_DATA.activity}
+          activeDays={ANALYTICS_PREVIEW_DATA.activeDays}
+          shouldAnimate={shouldAnimate}
+        />
 
         <div className="border-border border-t pt-5">
           <div className="mb-3 flex items-baseline justify-between gap-2">
@@ -37,9 +43,19 @@ export function AnalyticsPreview({ className = "" }: { className?: string }) {
               Điểm từng phần, đề cũ → đề mới
             </p>
           </div>
-          <PartTrends shouldAnimate={shouldAnimate} />
+          <PartTrends parts={ANALYTICS_PREVIEW_DATA.parts} shouldAnimate={shouldAnimate} />
         </div>
       </div>
+
+      {user?.role === "student" && (
+        <Link
+          href="/progress"
+          className="text-primary-700 focus-visible:ring-ring mt-4 inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-semibold hover:underline focus-visible:ring-2 focus-visible:outline-none"
+        >
+          Xem tiến trình của bạn
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      )}
     </FadeInView>
   );
 }

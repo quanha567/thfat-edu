@@ -1,4 +1,4 @@
-import { BaseAvatar } from "@/components/base";
+import { UserAvatar } from "@/components/user-avatar";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +46,7 @@ export function ArticleDetailView({ article }: TArticleDetailViewProps) {
         )}
 
         <div className="flex items-center gap-3">
-          <BaseAvatar
+          <UserAvatar
             src={article.author?.avatarUrl}
             name={article.author?.fullName}
             size="md"

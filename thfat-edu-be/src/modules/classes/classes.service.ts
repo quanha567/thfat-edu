@@ -138,6 +138,8 @@ export class ClassesService {
         userId: users.id,
         fullName: users.fullName,
         email: users.email,
+        avatarUrl: users.avatarUrl,
+        gender: users.gender,
         studentCode: studentProfiles.studentCode,
         joinedAt: classEnrollments.joinedAt,
       })

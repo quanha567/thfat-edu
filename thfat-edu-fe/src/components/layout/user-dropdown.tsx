@@ -1,6 +1,5 @@
 "use client";
 
-import { BaseAvatar } from "@/components/base";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -11,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { UserAvatar } from "@/components/user-avatar";
 import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import type { TAuthUser, TUserRole } from "@/features/auth/types";
@@ -22,6 +22,7 @@ import {
   Home,
   LogOut,
   ShieldCheck,
+  TrendingUp,
   User,
 } from "lucide-react";
 import Link from "next/link";
@@ -97,7 +98,7 @@ function renderTrigger(
         )}
       >
         <div className="ring-primary-500/20 relative flex size-8 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
-          <BaseAvatar
+          <UserAvatar
             src={user.avatarUrl}
             name={user.fullName ?? undefined}
             gender={user.gender}
@@ -125,7 +126,7 @@ function renderTrigger(
           className,
         )}
       >
-        <BaseAvatar
+        <UserAvatar
           src={user.avatarUrl}
           name={user.fullName ?? undefined}
           gender={user.gender}
@@ -155,7 +156,7 @@ function renderTrigger(
       )}
     >
       <div className="ring-primary-500/20 relative flex size-7.5 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
-        <BaseAvatar
+        <UserAvatar
           src={user.avatarUrl}
           name={user.fullName ?? undefined}
           gender={user.gender}
@@ -204,7 +205,7 @@ export function UserDropdown({
         <DropdownMenuLabel className="p-2 font-normal">
           <div className="flex items-center gap-3">
             <div className="ring-primary-500/20 relative flex size-9 shrink-0 items-center justify-center rounded-full shadow-2xs ring-2">
-              <BaseAvatar
+              <UserAvatar
                 src={user.avatarUrl}
                 name={user.fullName ?? undefined}
                 gender={user.gender}
@@ -249,6 +250,15 @@ export function UserDropdown({
             <span>Thông tin cá nhân</span>
           </Link>
         </DropdownMenuItem>
+
+        {user.role === "student" && (
+          <DropdownMenuItem asChild className="cursor-pointer gap-2.5 px-2.5 py-2 text-sm">
+            <Link href="/progress" className="flex w-full items-center gap-2.5">
+              <TrendingUp className="text-muted-foreground size-4" />
+              <span>Tiến trình luyện đề</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
 
         {user.role !== "admin" && (
           <DropdownMenuItem asChild className="cursor-pointer gap-2.5 px-2.5 py-2 text-sm">

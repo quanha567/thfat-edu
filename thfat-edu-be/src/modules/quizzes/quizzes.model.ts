@@ -69,6 +69,7 @@ export const CreateQuizSchema = t.Object({
   totalPoints: t.Optional(t.String({ default: "150.00" })),
   status: t.Optional(QuizStatusSchema),
   pdfUrl: t.Optional(t.Nullable(t.String())),
+  allowAnswerReview: t.Optional(t.Boolean()),
   sections: t.Optional(t.Array(QuizSectionInputSchema)),
 });
 
@@ -102,6 +103,7 @@ export const UpdateQuizSchema = t.Object({
   totalPoints: t.Optional(t.String()),
   status: t.Optional(QuizStatusSchema),
   pdfUrl: t.Optional(t.Nullable(t.String())),
+  allowAnswerReview: t.Optional(t.Boolean()),
   sections: t.Optional(t.Array(QuizSectionInputSchema)),
 });
 

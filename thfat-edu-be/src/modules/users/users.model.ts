@@ -1,6 +1,7 @@
 import { type Static, t } from "elysia";
 
 import { CurrentClassSchema } from "../classes/classes.model";
+import { type TUserGender, UserGenderSchema } from "./user-gender.model";
 
 export const UserRoleSchema = t.Union([
   t.Literal("student"),
@@ -12,12 +13,7 @@ export type TUserRole = Static<typeof UserRoleSchema>;
 /** URL ảnh đại diện: chỉ https, không khoảng trắng, giới hạn độ dài. */
 export const AvatarUrlSchema = t.String({ pattern: "^https://[^\\s]+$", maxLength: 2048 });
 
-export const UserGenderSchema = t.Union([
-  t.Literal("male"),
-  t.Literal("female"),
-  t.Literal("other"),
-]);
-export type TUserGender = Static<typeof UserGenderSchema>;
+export { type TUserGender, UserGenderSchema };
 
 export const UserRoleFilterSchema = t.Union([
   t.Literal("all"),

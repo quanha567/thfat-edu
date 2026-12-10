@@ -28,6 +28,7 @@ export function createInviteCodeColumns({
   return [
     {
       accessorKey: "code",
+      meta: { mobile: "primary" },
       header: "Mã mời",
       cell: ({ row }) => (
         <span className="text-foreground font-mono text-sm font-semibold tracking-wider">
@@ -47,6 +48,7 @@ export function createInviteCodeColumns({
     },
     {
       accessorKey: "classCode",
+      meta: { mobile: "secondary" },
       header: "Lớp học",
       cell: ({ row }) =>
         row.original.classCode ? (
@@ -57,6 +59,7 @@ export function createInviteCodeColumns({
     },
     {
       accessorKey: "status",
+      meta: { mobile: "secondary" },
       header: "Trạng thái",
       cell: ({ row }) => <InviteCodeStatusBadge status={row.original.status} />,
     },
@@ -82,6 +85,7 @@ export function createInviteCodeColumns({
     },
     {
       accessorKey: "expiresAt",
+      meta: { mobile: "secondary" },
       header: "Hết hạn",
       cell: ({ row }) => (
         <span className="text-muted-foreground text-xs">
@@ -100,6 +104,7 @@ export function createInviteCodeColumns({
     },
     {
       id: "actions",
+      meta: { mobile: "actions" },
       header: () => <div className="text-right">Thao tác</div>,
       cell: ({ row }) => {
         const inviteCode = row.original;

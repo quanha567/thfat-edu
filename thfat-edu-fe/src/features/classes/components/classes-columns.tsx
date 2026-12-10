@@ -3,21 +3,19 @@
 import { DataTableRowActions } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { type ColumnDef } from "@tanstack/react-table";
-import { Lock, Pencil, Trash2, Users } from "lucide-react";
+import { Lock, Trash2, Users } from "lucide-react";
 
 import { CLASS_STATUS_LABELS, formatAcademicYear } from "../constants";
 import { type TClass } from "../types";
 
 type TCreateClassColumnsOptions = {
-  onViewStudents: (item: TClass) => void;
-  onEdit: (item: TClass) => void;
+  onManage: (item: TClass) => void;
   onClose: (item: TClass) => void;
   onDelete: (item: TClass) => void;
 };
 
 export function createClassColumns({
-  onViewStudents,
-  onEdit,
+  onManage,
   onClose,
   onDelete,
 }: TCreateClassColumnsOptions): ColumnDef<TClass>[] {
@@ -25,6 +23,7 @@ export function createClassColumns({
     {
       accessorKey: "code",
       header: "Mã lớp",
+      meta: { mobile: "secondary" },
       cell: ({ row }) => (
         <span className="text-foreground font-mono text-sm font-semibold tracking-wider">
           {row.original.code}
@@ -34,6 +33,7 @@ export function createClassColumns({
     {
       accessorKey: "name",
       header: "Tên lớp",
+      meta: { mobile: "primary" },
       cell: ({ row }) => (
         <span className="text-foreground line-clamp-1 text-sm">{row.original.name}</span>
       ),
@@ -50,11 +50,13 @@ export function createClassColumns({
     {
       accessorKey: "studentCount",
       header: "Sĩ số",
+      meta: { mobile: "secondary" },
       cell: ({ row }) => <span className="text-xs">{row.original.studentCount} học sinh</span>,
     },
     {
       accessorKey: "status",
       header: "Trạng thái",
+      meta: { mobile: "secondary" },
       cell: ({ row }) => (
         <Badge
           variant={row.original.status === "active" ? "secondary" : "outline"}
@@ -67,6 +69,7 @@ export function createClassColumns({
     {
       id: "actions",
       header: () => <div className="text-right">Thao tác</div>,
+      meta: { mobile: "actions" },
       cell: ({ row }) => {
         const item = row.original;
         const isClosed = item.status === "closed";
@@ -77,15 +80,9 @@ export function createClassColumns({
             actions={[
               {
                 id: "students",
-                label: "Danh sách học sinh",
+                label: "Quản lý lớp",
                 icon: <Users className="size-4" />,
-                onClick: () => onViewStudents(item),
-              },
-              {
-                id: "edit",
-                label: "Sửa lớp",
-                icon: <Pencil className="size-4" />,
-                onClick: () => onEdit(item),
+                onClick: () => onManage(item),
               },
               {
                 id: "close",

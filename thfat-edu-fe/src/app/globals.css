@@ -226,7 +226,7 @@
 
   --font-size-xxs: 0.6875rem;
   --line-height-xxs: 1rem;
-  --sidebar: var(--neutral-50);
+  --sidebar: var(--card);
   --sidebar-foreground: var(--neutral-700);
   --sidebar-primary: var(--primary-700);
   --sidebar-primary-foreground: oklch(1 0 0);
@@ -931,5 +931,25 @@ select:-webkit-autofill:active {
     margin: 0;
     aspect-ratio: auto;
     break-inside: avoid;
+  }
+}
+
+/* Exam room / result: discourage copying (see ContentProtection). Editable fields stay usable. */
+.content-protected {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.content-protected input,
+.content-protected textarea,
+.content-protected [contenteditable="true"] {
+  -webkit-touch-callout: default;
+  user-select: text;
+}
+
+@media print {
+  /* The result page's certificate stays printable; everything else is hidden. */
+  body.content-protected:not(:has(#certificate-print-area)) {
+    display: none !important;
   }
 }
