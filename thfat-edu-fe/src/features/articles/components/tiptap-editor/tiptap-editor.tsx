@@ -1,11 +1,10 @@
 "use client";
 
-import { Image as TiptapImage } from "@tiptap/extension-image";
-import { Link as TiptapLink } from "@tiptap/extension-link";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { StarterKit } from "@tiptap/starter-kit";
 import { useEffect } from "react";
 
+import { toEditorHtml } from "../../utils/to-editor-html";
+import { TIPTAP_EXTENSIONS } from "./tiptap-extensions";
 import { TiptapToolbar } from "./tiptap-toolbar";
 
 export type TTiptapEditorProps = {
@@ -28,26 +27,8 @@ export function TiptapEditor({
   const editor = useEditor({
     immediatelyRender: false,
     editable,
-    extensions: [
-      StarterKit.configure({
-        heading: {
-          levels: [1, 2, 3],
-        },
-      }),
-      TiptapLink.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class: "text-primary-600 underline underline-offset-2",
-        },
-      }),
-      TiptapImage.configure({
-        inline: true,
-        HTMLAttributes: {
-          class: "rounded-lg max-w-full my-4 shadow-2xs mx-auto",
-        },
-      }),
-    ],
-    content: value,
+    extensions: TIPTAP_EXTENSIONS,
+    content: toEditorHtml(value),
     editorProps: {
       attributes: {
         class:
@@ -61,7 +42,7 @@ export function TiptapEditor({
 
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
-      editor.commands.setContent(value, { emitUpdate: false });
+      editor.commands.setContent(toEditorHtml(value), { emitUpdate: false });
     }
   }, [value, editor]);
 

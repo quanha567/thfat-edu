@@ -18,10 +18,12 @@ import {
   users,
 } from "../../db/schema";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../middlewares/error-handler";
+import { abbreviateFullName } from "../leaderboard/leaderboard.service";
 import { loadQuizCounts, loadQuizStructure } from "../quizzes/quiz-structure";
 import { type SettingsService, settingsService as defaultSettingsService } from "../settings";
 import {
   type TAttemptResult,
+  type TCertificate,
   type TAttemptReview,
   type TAttemptReviewViewer,
   type TStudentExamListItem,
@@ -207,7 +209,10 @@ export class AttemptsService {
 
     if (options.search) {
       baseConditions.push(
-        containsAny({ columns: [quizzes.title, quizzes.code], term: options.search }),
+        containsAny({
+          columns: [quizzes.title, quizzes.code],
+          term: options.search,
+        }),
       );
     }
 
@@ -767,6 +772,42 @@ export class AttemptsService {
   }
 
   /**
+   * Tra cứu công khai phiếu điểm (quét mã QR). Không cần Session nên chỉ trả dữ liệu tối thiểu: tên
+   * rút gọn, không số báo danh, và điểm bị ẩn nếu đề không cho xem điểm ngay.
+   */
+  public async getCertificate(attemptId: string): Promise<TCertificate> {
+    const [row] = await this.database
+      .select({
+        attempt: examAttempts,
+        quiz: quizzes,
+        fullName: users.fullName,
+      })
+      .from(examAttempts)
+      .innerJoin(quizzes, eq(examAttempts.quizId, quizzes.id))
+      .innerJoin(users, eq(examAttempts.userId, users.id))
+      .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.status, "submitted")))
+      .limit(1);
+
+    if (!row) {
+      throw new NotFoundError("Không tìm thấy phiếu điểm với mã này.");
+    }
+
+    const { attempt, quiz, fullName } = row;
+    const globalSettings = await this.settingsService.getExamSettings();
+    const isScoreVisible = quiz.showScoreImmediately ?? globalSettings.showScoreImmediately;
+
+    return {
+      certCode: `CERT-${attempt.id.slice(0, 8).toUpperCase()}`,
+      quizId: quiz.id,
+      quizTitle: quiz.title,
+      studentName: abbreviateFullName(fullName),
+      score: isScoreVisible ? (attempt.score ?? "0.00") : "---",
+      totalPoints: quiz.totalPoints,
+      submittedAt: (attempt.submittedAt ?? attempt.startedAt).toISOString(),
+    };
+  }
+
+  /**
    * Xem lại đáp án một lượt thi đã nộp. Quyền xem do server quyết định: admin xem tất cả; giáo viên
    * xem học sinh đang học lớp mình dạy; chủ bài chỉ xem khi đề đã bật xem đáp án và không đang làm
    * lần thi lại. Nhân viên không phụ thuộc công tắc của đề.
@@ -1191,7 +1232,10 @@ export class AttemptsService {
       });
     }
 
-    const score = scoreQuestion({ sectionType, results: rows.map((row) => row.isCorrect) });
+    const score = scoreQuestion({
+      sectionType,
+      results: rows.map((row) => row.isCorrect),
+    });
     const correctRows = rows.filter((row) => row.isCorrect);
 
     for (const row of correctRows) {
@@ -1263,7 +1307,10 @@ export class AttemptsService {
 
   private async loadFullQuizForGrading(quizId: string) {
     const [quiz] = await this.database
-      .select({ totalPoints: quizzes.totalPoints, durationMinutes: quizzes.durationMinutes })
+      .select({
+        totalPoints: quizzes.totalPoints,
+        durationMinutes: quizzes.durationMinutes,
+      })
       .from(quizzes)
       .where(eq(quizzes.id, quizId))
       .limit(1);

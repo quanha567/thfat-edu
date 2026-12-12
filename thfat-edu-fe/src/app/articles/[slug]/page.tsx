@@ -2,6 +2,7 @@ import { MainFooter, MainNavbar } from "@/components/layout";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site.config";
 import type { TArticleDetail } from "@/features/articles";
+import { toPlainExcerpt } from "@/features/articles/utils/to-article-markdown";
 import { getApiBaseUrl } from "@/lib/api";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -46,13 +47,7 @@ export async function generateMetadata({ params }: TArticlePageProps): Promise<M
     author?: { name?: string; fullName?: string };
   };
 
-  const description =
-    rawArticle.summary ||
-    article.excerpt ||
-    article.content
-      .slice(0, 160)
-      .replace(/[#*`_~]/g, "")
-      .trim();
+  const description = rawArticle.summary || article.excerpt || toPlainExcerpt(article.content);
 
   const imageUrl = article.thumbnailUrl || siteConfig.ogImage;
   const authorName = rawArticle.author?.name || article.author?.fullName || siteConfig.author.name;
@@ -106,12 +101,7 @@ async function ArticleDetailLoader({ params }: TArticlePageProps) {
   };
 
   const articleDescription =
-    rawArticle.summary ||
-    article.excerpt ||
-    article.content
-      .slice(0, 160)
-      .replace(/[#*`_~]/g, "")
-      .trim();
+    rawArticle.summary || article.excerpt || toPlainExcerpt(article.content);
 
   const articleSchemas = {
     "@context": "https://schema.org",

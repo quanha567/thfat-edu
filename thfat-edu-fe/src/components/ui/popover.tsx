@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import * as React from "react";
 

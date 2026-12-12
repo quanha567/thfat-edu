@@ -59,12 +59,34 @@ async function seedQuiz({ allowAnswerReview }: { allowAnswerReview: boolean }) {
     showScoreImmediately: false,
   });
   await database.insert(quizSections).values([
-    { id: sectionShort, quizId, sectionType: "short_answer", title: "Trả lời ngắn", orderIndex: 1 },
-    { id: sectionTf, quizId, sectionType: "true_false", title: "Đúng sai", orderIndex: 0 },
+    {
+      id: sectionShort,
+      quizId,
+      sectionType: "short_answer",
+      title: "Trả lời ngắn",
+      orderIndex: 1,
+    },
+    {
+      id: sectionTf,
+      quizId,
+      sectionType: "true_false",
+      title: "Đúng sai",
+      orderIndex: 0,
+    },
   ]);
   await database.insert(quizQuestions).values([
-    { id: questionTf, sectionId: sectionTf, contextContent: "Câu ĐS", orderIndex: 0 },
-    { id: questionShort, sectionId: sectionShort, contextContent: "Câu TLN", orderIndex: 0 },
+    {
+      id: questionTf,
+      sectionId: sectionTf,
+      contextContent: "Câu ĐS",
+      orderIndex: 0,
+    },
+    {
+      id: questionShort,
+      sectionId: sectionShort,
+      contextContent: "Câu TLN",
+      orderIndex: 0,
+    },
   ]);
   await database.insert(quizSubItems).values([
     {
@@ -138,9 +160,12 @@ beforeEach(async () => {
 
   const classId = crypto.randomUUID();
 
-  await database
-    .insert(classes)
-    .values({ id: classId, code: "12A1", name: "Lớp 12A1", academicYear: 2026 });
+  await database.insert(classes).values({
+    id: classId,
+    code: "12A1",
+    name: "Lớp 12A1",
+    academicYear: 2026,
+  });
   await database.insert(classTeachers).values([
     { classId, teacherId: people.leadTeacher, role: "lead" },
     { classId, teacherId: people.assistantTeacher, role: "assistant" },
@@ -204,8 +229,14 @@ describe("AttemptsService.getAttemptReview - học sinh xem bài của mình", (
       explanation: "Vì a đúng",
     });
 
-    expect(trueFalse?.questions[0]?.points).toEqual({ earned: "0.00", max: "6.00" });
-    expect(shortAnswer?.questions[0]?.points).toEqual({ earned: "6.00", max: "6.00" });
+    expect(trueFalse?.questions[0]?.points).toEqual({
+      earned: "0.00",
+      max: "6.00",
+    });
+    expect(shortAnswer?.questions[0]?.points).toEqual({
+      earned: "6.00",
+      max: "6.00",
+    });
 
     const shortItem = shortAnswer?.questions[0]?.subItems[0];
 
@@ -268,7 +299,11 @@ describe("AttemptsService.getAttemptReview - học sinh xem bài của mình", (
   });
 
   it("từ chối khi học sinh đang làm lần thi lại của cùng đề", async () => {
-    await seedAttempt({ quizId: ids.quizId, userId: ids.student, status: "in_progress" });
+    await seedAttempt({
+      quizId: ids.quizId,
+      userId: ids.student,
+      status: "in_progress",
+    });
 
     await expect(
       service.getAttemptReview({
@@ -377,7 +412,11 @@ describe("AttemptsService.getAttemptReview - giáo viên và admin", () => {
   });
 
   it("nhân viên xem được khi học sinh đang làm lần thi lại", async () => {
-    await seedAttempt({ quizId: ids.quizId, userId: ids.student, status: "in_progress" });
+    await seedAttempt({
+      quizId: ids.quizId,
+      userId: ids.student,
+      status: "in_progress",
+    });
 
     const review = await service.getAttemptReview({
       attemptId: ids.attemptId,
@@ -406,5 +445,39 @@ describe("AttemptsService - cờ allowAnswerReview cho giao diện", () => {
     const listOff = await service.listStudentExams(ids.student);
 
     expect(listOff.items[0]?.allowAnswerReview).toBe(false);
+  });
+});
+
+describe("AttemptsService.getCertificate - tra cứu công khai", () => {
+  it("trả dữ liệu tối thiểu, rút gọn tên và ẩn điểm khi đề không cho xem ngay", async () => {
+    await database
+      .update(users)
+      .set({ fullName: "Nguyễn Thành Công" })
+      .where(eq(users.id, ids.student));
+
+    const certificate = await service.getCertificate(ids.attemptId);
+
+    expect(certificate.studentName).toBe("Nguyễn T. Công");
+    expect(certificate.certCode).toBe(`CERT-${ids.attemptId.slice(0, 8).toUpperCase()}`);
+    expect(certificate.score).toBe("---");
+
+    await database
+      .update(quizzes)
+      .set({ showScoreImmediately: true })
+      .where(eq(quizzes.id, ids.quizId));
+
+    expect((await service.getCertificate(ids.attemptId)).score).toBe("1.00");
+  });
+
+  it("từ chối mã không tồn tại hoặc bài chưa nộp", async () => {
+    const inProgress = await seedAttempt({
+      quizId: ids.quizId,
+      userId: ids.otherStudent,
+      status: "in_progress",
+    });
+
+    for (const attemptId of [inProgress, crypto.randomUUID()]) {
+      await expect(service.getCertificate(attemptId)).rejects.toBeInstanceOf(NotFoundError);
+    }
   });
 });

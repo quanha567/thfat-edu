@@ -2,7 +2,7 @@
 
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { type ReactNode } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldGroup } from "@/components/ui/field";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";
 import { FormProvider, type FieldValues, type UseFormReturn } from "react-hook-form";
 

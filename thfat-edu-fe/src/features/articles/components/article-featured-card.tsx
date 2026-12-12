@@ -16,7 +16,10 @@ export function ArticleFeaturedCard({ article }: TArticleFeaturedCardProps) {
 
   return (
     <div className="group border-border/80 bg-card grid overflow-hidden rounded-3xl border shadow-xs transition-shadow hover:shadow-md md:grid-cols-2">
-      <Link href={href} className="bg-muted relative block aspect-16/10 md:aspect-auto md:min-h-80">
+      <Link
+        href={href}
+        className="bg-muted relative block aspect-16/10 md:aspect-auto md:min-h-80 xl:min-h-88 2xl:min-h-100 min-[120rem]:min-h-115"
+      >
         <Image
           src={article.thumbnailUrl || DEFAULT_ARTICLE_THUMBNAIL}
           alt={article.title}

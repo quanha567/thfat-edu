@@ -39,7 +39,7 @@ export function Providers({ children }: TProvidersProps) {
       <NuqsAdapter>
         <TooltipProvider>
           {children}
-          <Toaster richColors position="top-right" />
+          <Toaster position="top-right" />
         </TooltipProvider>
       </NuqsAdapter>
     </QueryClientProvider>

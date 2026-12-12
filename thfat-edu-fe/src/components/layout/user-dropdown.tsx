@@ -14,7 +14,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import type { TAuthUser, TUserRole } from "@/features/auth/types";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   CalendarDays,
   ChevronDown,

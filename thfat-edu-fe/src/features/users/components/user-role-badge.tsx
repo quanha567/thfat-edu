@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import { USER_ROLE_LABELS } from "../constants";
 import { type TUserRole } from "../types";

@@ -26,6 +26,18 @@ export const AttemptSectionResultSchema = t.Object({
   totalSubItems: t.Number(),
 });
 
+export const CertificateSchema = t.Object({
+  certCode: t.String(),
+  quizId: t.String(),
+  quizTitle: t.String(),
+  studentName: t.String(),
+  score: t.String(),
+  totalPoints: t.String(),
+  submittedAt: t.String(),
+});
+
+export type TCertificate = Static<typeof CertificateSchema>;
+
 export const AttemptResultSchema = t.Object({
   attemptId: t.String(),
   quizId: t.String(),
