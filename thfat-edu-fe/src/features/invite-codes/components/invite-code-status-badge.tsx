@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import { INVITE_CODE_STATUS_LABELS } from "../constants";
 import { type TInviteCodeStatus } from "../types";

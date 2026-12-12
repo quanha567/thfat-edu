@@ -5,6 +5,7 @@ import { AuthService } from "../auth/auth.service";
 import {
   AttemptResultSchema,
   AttemptReviewSchema,
+  CertificateSchema,
   StudentExamListResponseSchema,
   SubmitAttemptResponseSchema,
   SyncAnswersBodySchema,
@@ -20,7 +21,11 @@ export const StudentExamListQuerySchema = t.Object({
 export const attemptsRoutes = new Elysia({ prefix: "/student-exams" })
   .decorate("attemptsService", new AttemptsService())
   .decorate("authService", new AuthService())
-  .use(requireAuth({ unauthorizedMessage: "Vui lòng đăng nhập để tham gia thi thử." }))
+  .use(
+    requireAuth({
+      unauthorizedMessage: "Vui lòng đăng nhập để tham gia thi thử.",
+    }),
+  )
   .get(
     "/",
     async ({ attemptsService, currentUser, query }) => {
@@ -98,7 +103,11 @@ export const attemptsRoutes = new Elysia({ prefix: "/student-exams" })
 export const attemptReviewRoutes = new Elysia({ prefix: "/attempts" })
   .decorate("attemptsService", new AttemptsService())
   .decorate("authService", new AuthService())
-  .use(requireAuth({ unauthorizedMessage: "Vui lòng đăng nhập để xem lại đáp án." }))
+  .use(
+    requireAuth({
+      unauthorizedMessage: "Vui lòng đăng nhập để xem lại đáp án.",
+    }),
+  )
   .get(
     "/:attemptId/review",
     async ({ attemptsService, currentUser, params: { attemptId } }) => {
@@ -113,6 +122,24 @@ export const attemptReviewRoutes = new Elysia({ prefix: "/attempts" })
       detail: {
         tags: ["Attempts"],
         summary: "Xem lại đáp án một lượt thi đã nộp (học sinh, giáo viên, admin)",
+      },
+    },
+  );
+
+/** Công khai (không yêu cầu đăng nhập): đích của mã QR trên phiếu chứng nhận. */
+export const certificateRoutes = new Elysia({ prefix: "/certificates" })
+  .decorate("attemptsService", new AttemptsService())
+  .get(
+    "/:attemptId",
+    async ({ attemptsService, params: { attemptId } }) => {
+      return attemptsService.getCertificate(attemptId);
+    },
+    {
+      params: t.Object({ attemptId: t.String({ format: "uuid" }) }),
+      response: CertificateSchema,
+      detail: {
+        tags: ["Certificates"],
+        summary: "Xác thực phiếu điểm bằng mã QR (công khai)",
       },
     },
   );

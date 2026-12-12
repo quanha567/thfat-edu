@@ -2,6 +2,7 @@
 import { type ReactNode } from "react";
 
 import { WREATH_CONFIGS } from "../constants/leaderboard-wreath.constants";
+import { LeaderboardRays, LeaderboardSparkles } from "./leaderboard-aura";
 
 export type TLeaderboardWreathProps = {
   rank: 1 | 2 | 3;
@@ -14,6 +15,9 @@ export function LeaderboardWreath({ rank, children }: TLeaderboardWreathProps) {
 
   return (
     <div className="relative flex items-center justify-center">
+      <LeaderboardRays rank={rank} />
+      <LeaderboardSparkles rank={rank} />
+
       {/* Ambient Pulsing Aura Halo */}
       <div
         className={`pointer-events-none absolute -inset-3.5 rounded-full sm:-inset-5 ${cfg.haloBg}`}

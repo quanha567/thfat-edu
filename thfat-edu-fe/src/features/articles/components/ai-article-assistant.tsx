@@ -10,6 +10,7 @@ import { ChevronDown, ChevronUp, Loader2, Sparkles, Square, Wand2 } from "lucide
 import { useState } from "react";
 
 import { useAiArticleAssistant } from "../hooks/use-ai-article-assistant";
+import { toArticleMarkdown } from "../utils/to-article-markdown";
 
 export type TAiArticleAssistantProps = {
   getCurrentContent?: () => string;
@@ -57,7 +58,9 @@ export function AiArticleAssistant({
     const promptToSend = refinedPrompt.trim() || topic.trim();
     if (!promptToSend) return;
 
-    const baseContent = getCurrentContent ? getCurrentContent() : currentContent || "";
+    const editorContent = getCurrentContent ? getCurrentContent() : currentContent || "";
+    // The AI streams Markdown, so what it is appended to must be Markdown too.
+    const baseContent = toArticleMarkdown(editorContent);
 
     handleStreamingChange(true);
     await generateArticle(promptToSend, mode, baseContent);

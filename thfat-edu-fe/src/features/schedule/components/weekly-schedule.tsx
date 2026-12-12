@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CLASS_TEACHER_ROLE_LABELS, DAY_OF_WEEK_OPTIONS } from "@/features/classes/constants";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Clock, MapPin } from "lucide-react";
 
 import { type TScheduleItem } from "../types";

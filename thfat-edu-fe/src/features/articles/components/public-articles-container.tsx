@@ -13,7 +13,7 @@ import { ArticlePublicFilters } from "./article-public-filters";
 
 const PAGE_SIZE = 12;
 const SKELETON_KEYS = Array.from({ length: 6 }, (_, i) => `article-skeleton-${i + 1}`);
-const GRID_CLASS = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const GRID_CLASS = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
 
 export function PublicArticlesContainer() {
   const [search, setSearch] = useQueryState("search", parseAsString.withDefault(""));

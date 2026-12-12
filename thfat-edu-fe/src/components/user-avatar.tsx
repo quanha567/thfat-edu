@@ -1,8 +1,8 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import type { Maybe, Nullable } from "@thfat-edu/shared";
-import { cn } from "cn";
 import { useState } from "react";
 
 export type TUserAvatarSize = "sm" | "default" | "md" | "lg" | "xl" | "2xl";

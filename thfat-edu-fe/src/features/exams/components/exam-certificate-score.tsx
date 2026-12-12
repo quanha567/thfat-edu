@@ -18,7 +18,7 @@ export function ExamCertificateScore({ result, cert }: TExamCertificateScoreProp
       </span>
 
       <div className="flex flex-col items-center gap-5 @3xl:flex-row @3xl:gap-0">
-        <div className="flex flex-col items-center gap-3 @3xl:w-2/5 @3xl:shrink-0">
+        <div className="flex flex-col items-center gap-3 @3xl:min-w-2/5 @3xl:shrink-0 @3xl:pr-6">
           <p className="text-primary-900 flex items-baseline justify-center gap-2 text-5xl leading-none font-black tracking-tight whitespace-nowrap sm:text-6xl">
             {result.score}
             <span className="text-xl font-semibold text-neutral-500 sm:text-2xl">
@@ -28,7 +28,7 @@ export function ExamCertificateScore({ result, cert }: TExamCertificateScoreProp
           <CertificateStat label="Thời gian làm bài" value={cert.timeFormatted} />
         </div>
 
-        <div className="border-primary-100 w-full border-t pt-4 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-6">
+        <div className="border-primary-100 w-full min-w-0 border-t pt-4 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-6">
           {sections.length > 0 ? (
             <ExamCertificateSections sections={sections} />
           ) : (

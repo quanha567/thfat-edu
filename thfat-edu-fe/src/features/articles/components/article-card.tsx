@@ -20,7 +20,7 @@ export function ArticleCard({ article }: TArticleCardProps) {
           src={article.thumbnailUrl || DEFAULT_ARTICLE_THUMBNAIL}
           alt={article.title}
           fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes="(max-width: 768px) 100vw, (max-width: 1536px) 33vw, 25vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </Link>

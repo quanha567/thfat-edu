@@ -828,23 +828,33 @@ select:-webkit-autofill:active {
   }
 }
 
-@keyframes ribbon-drift {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-7px) rotate(5deg);
+@keyframes rays-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes ribbon-drift-reverse {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  10%,
+  80% {
+    opacity: 0.9;
   }
   50% {
-    transform: translateY(-6px) rotate(-5deg);
+    transform: translate(14px, 50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6px, 100%);
+  }
+}
+
+@keyframes confetti-flip {
+  to {
+    transform: rotate3d(1, 0.4, 0.8, 360deg);
   }
 }
 
@@ -875,12 +885,27 @@ select:-webkit-autofill:active {
   animation: sparkle-twinkle 2.5s ease-in-out infinite;
 }
 
-.animate-ribbon-drift {
-  animation: ribbon-drift 4.5s ease-in-out infinite;
+.animate-rays-spin {
+  animation: rays-spin 24s linear infinite;
 }
 
-.animate-ribbon-drift-reverse {
-  animation: ribbon-drift-reverse 5.5s ease-in-out infinite;
+/* Tia sáng quanh avatar top 3, mờ dần ra ngoài; màu lấy theo currentColor. */
+.leaderboard-rays {
+  border-radius: 9999px;
+  background: repeating-conic-gradient(
+    currentColor 0deg,
+    transparent 7deg 17deg,
+    currentColor 24deg
+  );
+  mask-image: radial-gradient(closest-side, black 30%, transparent 100%);
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall 8s linear infinite;
+}
+
+.animate-confetti-flip {
+  animation: confetti-flip 2.2s linear infinite;
 }
 
 .animate-crown-gleam {
@@ -896,8 +921,9 @@ select:-webkit-autofill:active {
   .animate-float-hero,
   .animate-float-subtle,
   .animate-sparkle-twinkle,
-  .animate-ribbon-drift,
-  .animate-ribbon-drift-reverse,
+  .animate-rays-spin,
+  .animate-confetti-fall,
+  .animate-confetti-flip,
   .animate-crown-gleam {
     animation: none !important;
   }
@@ -951,5 +977,107 @@ select:-webkit-autofill:active {
   /* The result page's certificate stays printable; everything else is hidden. */
   body.content-protected:not(:has(#certificate-print-area)) {
     display: none !important;
+  }
+}
+
+/* ============================================================
+   TOAST (sonner) — thẻ trắng; chỉ ô icon và thanh đếm ngược mang màu theo loại.
+   Selector bắt đầu bằng [data-sonner-toaster] để thắng CSS sonner chèn lúc chạy.
+   ============================================================ */
+[data-sonner-toaster] [data-sonner-toast].app-toast {
+  --toast-accent: var(--primary-600);
+  --toast-accent-soft: var(--primary-100);
+  --toast-accent-ink: var(--primary-700);
+
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  font-size: var(--font-size-body-sm);
+  box-shadow: var(--elevation-3);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast:focus-visible {
+  box-shadow:
+    var(--elevation-3),
+    0 0 0 2px var(--ring);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-type="success"] {
+  --toast-accent: var(--success-500);
+  --toast-accent-soft: var(--success-100);
+  --toast-accent-ink: var(--success-600);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-type="error"] {
+  --toast-accent: var(--error-500);
+  --toast-accent-soft: var(--error-100);
+  --toast-accent-ink: var(--error-600);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-type="warning"] {
+  --toast-accent: var(--warning-500);
+  --toast-accent-soft: var(--warning-100);
+  --toast-accent-ink: var(--warning-700);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-type="info"] {
+  --toast-accent: var(--info-500);
+  --toast-accent-soft: var(--info-100);
+  --toast-accent-ink: var(--info-700);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-icon] {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--toast-accent-soft);
+  color: var(--toast-accent-ink);
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-icon] svg {
+  margin: 0;
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-title] {
+  font-weight: 600;
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-description] {
+  color: var(--muted-foreground);
+}
+
+/* Thanh thời gian còn lại. Đặt trên [data-content] vì sonner đã dùng ::before/::after của toast. */
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-content]::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 0;
+  left: 1rem;
+  height: 0.1875rem;
+  border-radius: 9999px 9999px 0 0;
+  background: var(--toast-accent);
+  transform-origin: left;
+  animation: toast-countdown var(--toast-duration) linear forwards;
+}
+
+/* Sonner dừng đồng hồ khi rê chuột vào chồng toast (data-expanded). */
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-expanded="true"] [data-content]::after {
+  animation-play-state: paused;
+}
+
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-type="loading"] [data-content]::after {
+  display: none;
+}
+
+@keyframes toast-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast].app-toast [data-content]::after {
+    display: none;
   }
 }

@@ -8,7 +8,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Eye, EyeOff } from "lucide-react";
 import { useState, useId, type ComponentProps, type ReactNode } from "react";
 import { Controller, useFormContext } from "react-hook-form";

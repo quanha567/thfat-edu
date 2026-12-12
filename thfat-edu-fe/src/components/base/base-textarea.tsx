@@ -8,7 +8,7 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 

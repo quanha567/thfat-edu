@@ -3,7 +3,7 @@ import { User } from "lucide-react";
 
 import { formatLeaderboardScore } from "../constants/leaderboard.constants";
 import { type TLeaderboardItem } from "../types/leaderboard.types";
-import { LeaderboardRibbons } from "./leaderboard-ribbons";
+import { LeaderboardConfetti } from "./leaderboard-confetti";
 import { LeaderboardWreath } from "./leaderboard-wreath";
 
 export type TLeaderboardPodiumProps = {
@@ -73,8 +73,8 @@ export function LeaderboardPodium({ topItems }: TLeaderboardPodiumProps) {
 
   return (
     <div className="relative mx-auto w-full max-w-4xl pt-6 pb-2">
-      {/* Festive Floating Ribbons */}
-      <LeaderboardRibbons />
+      {/* Falling Confetti */}
+      <LeaderboardConfetti />
 
       <div className="relative z-10 grid grid-cols-3 items-end gap-2.5 sm:gap-6">
         {entries.map(({ rank, item }) => {

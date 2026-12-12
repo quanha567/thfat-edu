@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import { EXAM_STATUS_CONFIG } from "../constants/exam.constants";
 import { type TExamStatus } from "../types";

@@ -5,13 +5,13 @@ import { ArrowLeft, ListChecks, Printer } from "lucide-react";
 import { Playfair_Display } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { QRCodeSVG } from "qrcode.react";
 
 import { type TAttemptResult } from "../types";
 import { ExamCertificateDecor } from "./exam-certificate-decor";
 import { ExamCertificateScore } from "./exam-certificate-score";
 import { ExamCertificateSeal } from "./exam-certificate-seal";
 import { CertificateStat } from "./exam-certificate-stat";
+import { ExamCertificateVerify } from "./exam-certificate-verify";
 import { buildCertificateModel } from "./exam-certificate.utils";
 
 const titleFont = Playfair_Display({
@@ -86,23 +86,10 @@ export function ExamResultSummary({ result }: TExamResultSummaryProps) {
 
           {/* Footer */}
           <div className="mt-8 flex flex-col items-center justify-between gap-4 @3xl:mt-auto @3xl:flex-row">
-            <div className="flex items-center gap-3">
-              <QRCodeSVG
-                value={cert.certCode}
-                size={64}
-                level="M"
-                className="h-14 w-14 shrink-0 @3xl:h-16 @3xl:w-16"
-                title={cert.certCode}
-              />
-              <div>
-                <p className="text-foreground text-sm whitespace-nowrap">
-                  <span className="font-mono font-bold">{cert.certCode}</span>
-                </p>
-                <p className="text-muted-foreground text-xs whitespace-nowrap">
-                  Mã xác thực điện tử
-                </p>
-              </div>
-            </div>
+            <ExamCertificateVerify
+              certCode={cert.certCode}
+              verifyUrl={`${window.location.origin}/verify/${result.attemptId}`}
+            />
 
             <div className="flex items-center gap-3 @3xl:mr-[5%]">
               <div className="text-right">

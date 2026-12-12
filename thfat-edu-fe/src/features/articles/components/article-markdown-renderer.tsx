@@ -9,6 +9,8 @@ import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
+import { toArticleMarkdown } from "../utils/to-article-markdown";
+
 export type TArticleMarkdownRendererProps = {
   content: string;
   className?: string;
@@ -28,6 +30,7 @@ const ARTICLE_MARKDOWN_COMPONENTS: Components = {
   h3: ({ children }) => (
     <h3 className="text-foreground mt-5 mb-2 text-lg font-bold sm:text-xl">{children}</h3>
   ),
+  h4: ({ children }) => <h4 className="text-foreground mt-4 mb-2 font-bold">{children}</h4>,
   p: ({ children }) => (
     <p className="text-foreground/90 my-3 text-base leading-relaxed">{children}</p>
   ),
@@ -94,7 +97,7 @@ const ARTICLE_MARKDOWN_COMPONENTS: Components = {
 };
 
 export function ArticleMarkdownRenderer({ content, className }: TArticleMarkdownRendererProps) {
-  const processed = preprocessChemContent(content);
+  const processed = preprocessChemContent(toArticleMarkdown(content));
 
   return (
     <div className={cn("article-markdown max-w-none leading-relaxed", className)}>

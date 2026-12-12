@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { useArticles } from "../hooks/use-articles";
-import { ArticleCard } from "./article-card";
+import { ArticleRelatedItem } from "./article-related-item";
 
 const RELATED_COUNT = 3;
 
@@ -27,10 +27,18 @@ export function ArticleRelatedSection({ currentId, categoryId }: TArticleRelated
   if (related.length === 0) return null;
 
   return (
-    <section className="border-border mx-auto max-w-5xl space-y-6 border-t pt-10">
-      <div className="flex items-center justify-between">
-        <h2 className="text-foreground text-2xl font-bold tracking-tight">Bài viết khác</h2>
-        <Button asChild variant="ghost" size="sm" className="gap-1.5">
+    <aside
+      aria-labelledby="related-articles-title"
+      className="border-border w-full space-y-4 border-t pt-8 lg:sticky lg:top-24 lg:w-80 lg:shrink-0 lg:border-t-0 lg:pt-0 xl:w-96"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id="related-articles-title"
+          className="text-foreground text-xl font-bold tracking-tight"
+        >
+          Bài viết khác
+        </h2>
+        <Button asChild variant="ghost" size="sm" className="min-h-11 gap-1.5">
           <Link href="/articles">
             Xem tất cả
             <ArrowRight className="size-4" />
@@ -38,11 +46,13 @@ export function ArticleRelatedSection({ currentId, categoryId }: TArticleRelated
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
         {related.map((article) => (
-          <ArticleCard key={article.id} article={article} />
+          <li key={article.id}>
+            <ArticleRelatedItem article={article} />
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </aside>
   );
 }
