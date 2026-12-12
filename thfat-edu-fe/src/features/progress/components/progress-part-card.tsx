@@ -7,10 +7,13 @@ import { PROGRESS_COPY } from "../constants/progress.constants";
 import { type TProgressTrendItem } from "../types";
 import { formatScore, toPartTrends } from "../utils/progress.utils";
 
-type TProgressPartCardProps = { trend: TProgressTrendItem[] };
+type TProgressPartCardProps = { trend: TProgressTrendItem[]; singleExamHint?: string };
 
 /** Một đề chỉ hiện điểm dạng số kèm gợi ý; từ hai đề trở lên mới vẽ đường xu hướng. */
-export function ProgressPartCard({ trend }: TProgressPartCardProps) {
+export function ProgressPartCard({
+  trend,
+  singleExamHint = PROGRESS_COPY.singleExamHint,
+}: TProgressPartCardProps) {
   const shouldAnimate = !useReducedMotion();
   const parts = toPartTrends(trend);
 
@@ -25,9 +28,7 @@ export function ProgressPartCard({ trend }: TProgressPartCardProps) {
         Tiến bộ từng phần
       </h2>
       <p className="text-muted-foreground mt-1 mb-4 text-xs">
-        {trend.length < 2
-          ? PROGRESS_COPY.singleExamHint
-          : "Đề cũ → đề mới, tính theo % điểm tối đa của phần."}
+        {trend.length < 2 ? singleExamHint : "Đề cũ → đề mới, tính theo % điểm tối đa của phần."}
       </p>
 
       {trend.length < 2 ? (

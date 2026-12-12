@@ -1,5 +1,6 @@
 import { UserAvatar, type TUserGender } from "@/components/user-avatar";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { type ReactNode } from "react";
 
 export type TClassPersonRowProps = {
@@ -7,6 +8,8 @@ export type TClassPersonRowProps = {
   avatarUrl?: string | null;
   gender?: TUserGender | null;
   subtitle?: string;
+  /** Khi có, tên trở thành liên kết. */
+  href?: string;
   /** Nút hành động hiển thị bên phải. */
   actions?: ReactNode;
   className?: string;
@@ -18,6 +21,7 @@ export function ClassPersonRow({
   avatarUrl,
   gender,
   subtitle,
+  href,
   actions,
   className,
 }: TClassPersonRowProps) {
@@ -30,7 +34,16 @@ export function ClassPersonRow({
     >
       <UserAvatar src={avatarUrl} name={name} gender={gender} size="md" />
       <div className="min-w-0 flex-1">
-        <div className="text-foreground truncate text-sm font-medium">{name}</div>
+        {href ? (
+          <Link
+            href={href}
+            className="text-primary-700 block truncate text-sm font-medium underline-offset-2 hover:underline"
+          >
+            {name}
+          </Link>
+        ) : (
+          <div className="text-foreground truncate text-sm font-medium">{name}</div>
+        )}
         {subtitle && <div className="text-muted-foreground truncate text-xs">{subtitle}</div>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}

@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { ADMIN_ROUTE_LABELS } from "@/config/admin-nav.config";
+import { ADMIN_ROUTE_HREFS, ADMIN_ROUTE_LABELS } from "@/config/admin-nav.config";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
@@ -24,7 +24,8 @@ function AdminBreadcrumbs() {
 
   const breadcrumbs = segments.map((_, index) => {
     const path = `/${segments.slice(0, index + 1).join("/")}`;
-    const label = ADMIN_ROUTE_LABELS[path] || segments[index];
+    const isStudentId = path.startsWith("/admin/students/");
+    const label = ADMIN_ROUTE_LABELS[path] || (isStudentId ? "Chi tiết" : segments[index]);
 
     return { path, label };
   });
@@ -48,7 +49,7 @@ function AdminBreadcrumbs() {
                 ) : (
                   <BreadcrumbLink asChild>
                     <Link
-                      href={crumb.path}
+                      href={ADMIN_ROUTE_HREFS[crumb.path] ?? crumb.path}
                       className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
                     >
                       {crumb.label}
