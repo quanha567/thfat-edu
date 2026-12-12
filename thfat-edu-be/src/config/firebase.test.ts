@@ -5,6 +5,7 @@ import { decodeJwt, exportJWK, exportPKCS8, generateKeyPair, SignJWT, type JWK }
 import { env } from "./env";
 import {
   createFirebaseUser,
+  createOrReplaceFirebaseUser,
   deleteFirebaseUser,
   FirebaseRestError,
   generateFirebasePasswordResetLink,
@@ -364,5 +365,44 @@ describe("Identity Toolkit admin calls", () => {
 
     expect(error).toBeInstanceOf(FirebaseRestError);
     expect(error).toMatchObject({ code: "EMAIL_EXISTS", status: 400 });
+  });
+
+  it("replaces an orphaned account when the email already exists", async () => {
+    let createAttempts = 0;
+    const calls = mockFetch(({ url }) => {
+      if (url === `${IDENTITY_URL}/accounts:lookup`) {
+        return jsonResponse({ users: [{ localId: "orphan-uid" }] });
+      }
+
+      if (url !== `${IDENTITY_URL}/accounts`) return jsonResponse({});
+
+      createAttempts += 1;
+
+      return createAttempts === 1
+        ? jsonResponse({ error: { message: "EMAIL_EXISTS" } }, 400)
+        : jsonResponse({ localId: "new-uid" });
+    });
+
+    const result = await createOrReplaceFirebaseUser({ email: "a@b.co", password: "Secret123@" });
+    const requests = identityCalls(calls);
+
+    expect(result).toEqual({ uid: "new-uid" });
+    expect(requests.map((call) => call.url.replace(IDENTITY_URL, ""))).toEqual([
+      "/accounts",
+      "/accounts:lookup",
+      "/accounts:delete",
+      "/accounts",
+    ]);
+    expect(bodyOf(requests[2])).toEqual({ localId: "orphan-uid" });
+    expect(bodyOf(requests[3])).toMatchObject({ email: "a@b.co", password: "Secret123@" });
+  });
+
+  it("deletes nothing when account creation fails for another reason", async () => {
+    const calls = mockFetch(() => jsonResponse({ error: { message: "WEAK_PASSWORD" } }, 400));
+
+    await expect(createOrReplaceFirebaseUser({ email: "a@b.co" })).rejects.toMatchObject({
+      code: "WEAK_PASSWORD",
+    });
+    expect(identityCalls(calls)).toHaveLength(1);
   });
 });

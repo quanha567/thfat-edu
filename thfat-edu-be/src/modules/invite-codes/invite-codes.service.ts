@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, isNotNull, isNull, lte, type SQL, sql } from "drizzle-orm";
 
-import { createFirebaseUser, deleteFirebaseUser } from "../../config/firebase";
+import { createOrReplaceFirebaseUser, deleteFirebaseUser } from "../../config/firebase";
 import { createModuleLogger, setRequestUserId } from "../../config/logger";
 import { type Database, db } from "../../db";
 import { runBatch } from "../../db/batch";
@@ -445,7 +445,7 @@ export class InviteCodesService {
     fullName: string;
   }): Promise<string> {
     try {
-      const { uid } = await createFirebaseUser({ email, password, displayName: fullName });
+      const { uid } = await createOrReplaceFirebaseUser({ email, password, displayName: fullName });
 
       return uid;
     } catch (error) {

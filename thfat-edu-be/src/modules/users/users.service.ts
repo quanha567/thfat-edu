@@ -1,7 +1,7 @@
 import { and, desc, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 
 import {
-  createFirebaseUser,
+  createOrReplaceFirebaseUser,
   deleteFirebaseUser,
   generateFirebasePasswordResetLink,
   revokeFirebaseUserSessions,
@@ -251,7 +251,7 @@ export class UsersService {
     // 1. Create user in Firebase Auth
     let firebaseUid: string | null = null;
     try {
-      const fbResult = await createFirebaseUser({
+      const fbResult = await createOrReplaceFirebaseUser({
         email: normalizedEmail,
         password: data.password,
         displayName: data.fullName,
