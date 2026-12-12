@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from "jose";
 
 import { env } from "./env";
+import { createModuleLogger } from "./logger";
+
+const firebaseLogger = createModuleLogger("firebase");
 
 const FALLBACK_PROJECT_ID = "thfat-edu-dev";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -220,6 +223,32 @@ export async function createFirebaseUser({
   });
 
   return { uid: result.localId };
+}
+
+/**
+ * Đăng nhập Google tạo tài khoản Firebase trước khi BE kiểm tra whitelist, nên email chưa được cấp
+ * phép vẫn để lại tài khoản mồ côi. Gặp `EMAIL_EXISTS` thì xóa nó rồi tạo lại.
+ *
+ * CHỈ gọi sau khi đã chắc DB không có email này (kể cả user đã xóa mềm).
+ */
+export async function createOrReplaceFirebaseUser(
+  options: TCreateFirebaseUserOptions,
+): Promise<{ uid: string }> {
+  try {
+    return await createFirebaseUser(options);
+  } catch (error) {
+    if (!(error instanceof FirebaseRestError) || error.code !== "EMAIL_EXISTS") throw error;
+
+    const orphanUid = await getFirebaseUidByEmail(options.email);
+
+    if (!orphanUid) throw error;
+
+    await deleteFirebaseUser(orphanUid);
+
+    firebaseLogger.warn({ firebaseUid: orphanUid }, "deleted orphaned Firebase account");
+
+    return createFirebaseUser(options);
+  }
 }
 
 export type TUpdateFirebaseUserOptions = {
