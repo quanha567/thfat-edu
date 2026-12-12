@@ -8,7 +8,7 @@ import { rateLimitPlugin } from "./middlewares/rate-limit";
 import { requestLoggerPlugin } from "./middlewares/request-logger";
 import { analyticsRoutes } from "./modules/analytics";
 import { articlesRoutes } from "./modules/articles";
-import { attemptReviewRoutes, attemptsRoutes } from "./modules/attempts";
+import { attemptReviewRoutes, attemptsRoutes, certificateRoutes } from "./modules/attempts";
 import { authRoutes } from "./modules/auth";
 import { classesRoutes, classScheduleRoutes, scheduleRoutes } from "./modules/classes";
 import { healthRoutes } from "./modules/health/health.routes";
@@ -17,6 +17,7 @@ import { leaderboardRoutes } from "./modules/leaderboard";
 import { progressRoutes } from "./modules/progress";
 import { quizzesRoutes } from "./modules/quizzes";
 import { settingsRoutes, siteInfoRoutes } from "./modules/settings";
+import { studentsRoutes } from "./modules/students";
 import { uploadRoutes } from "./modules/upload";
 import { usersRoutes } from "./modules/users";
 
@@ -40,7 +41,9 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
     .use(quizzesRoutes)
     .use(attemptsRoutes)
     .use(attemptReviewRoutes)
+    .use(certificateRoutes)
     .use(usersRoutes)
+    .use(studentsRoutes)
     .use(classesRoutes)
     .use(classScheduleRoutes)
     .use(scheduleRoutes)
@@ -60,7 +63,9 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
         .use(quizzesRoutes)
         .use(attemptsRoutes)
         .use(attemptReviewRoutes)
+        .use(certificateRoutes)
         .use(usersRoutes)
+        .use(studentsRoutes)
         .use(classesRoutes)
         .use(classScheduleRoutes)
         .use(scheduleRoutes)

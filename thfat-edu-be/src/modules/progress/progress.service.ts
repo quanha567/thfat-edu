@@ -133,6 +133,8 @@ type TAttemptRow = {
 export type TGetProgressOptions = {
   userId: string;
   now?: Date;
+  /** Cho người xem là nhân viên: hiện cả điểm Exam Policy chưa công bố cho học sinh. */
+  revealHiddenScores?: boolean;
 };
 
 export class ProgressService {
@@ -149,6 +151,7 @@ export class ProgressService {
   public async getProgress({
     userId,
     now = new Date(),
+    revealHiddenScores = false,
   }: TGetProgressOptions): Promise<TProgressResponse> {
     const rows = await this.database
       .select({
@@ -226,7 +229,8 @@ export class ProgressService {
             code: first.code,
             title: first.title,
             totalPoints: Number(first.totalPoints),
-            scoreVisible: first.quizShowScore ?? settings.showScoreImmediately,
+            scoreVisible:
+              revealHiddenScores || (first.quizShowScore ?? settings.showScoreImmediately),
             allowAnswerReview: first.quizAllowReview,
           },
         ];

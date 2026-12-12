@@ -10,6 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UserAvatar } from "@/components/user-avatar";
+import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
+import { getStudentDetailHref } from "@/features/students/student-links";
 import { format, parseISO } from "date-fns";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -21,6 +23,10 @@ export type TRecentAttemptsTableProps = {
 };
 
 export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProps) {
+  const { data: currentUser } = useAuthUser();
+  // Trang chi tiết học sinh chỉ dành cho admin, còn Dashboard giáo viên cũng xem được.
+  const canOpenStudent = currentUser?.role === "admin";
+
   const getStatusBadge = (status: string) => {
     if (status === "submitted") {
       return (
@@ -104,9 +110,18 @@ export function RecentAttemptsTable({ recentAttempts }: TRecentAttemptsTableProp
                             className="size-7"
                           />
                           <div className="flex flex-col">
-                            <span className="text-foreground line-clamp-1 text-xs font-semibold">
-                              {attempt.studentName}
-                            </span>
+                            {canOpenStudent ? (
+                              <Link
+                                href={getStudentDetailHref(attempt.studentId)}
+                                className="text-primary-700 line-clamp-1 text-xs font-semibold underline-offset-2 hover:underline"
+                              >
+                                {attempt.studentName}
+                              </Link>
+                            ) : (
+                              <span className="text-foreground line-clamp-1 text-xs font-semibold">
+                                {attempt.studentName}
+                              </span>
+                            )}
                             <span className="text-xxs text-muted-foreground line-clamp-1">
                               {attempt.studentEmail}
                             </span>

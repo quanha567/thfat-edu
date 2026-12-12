@@ -20,6 +20,8 @@ export const queryKeys = {
     room: (quizId: string) => [...queryKeys.studentExams.all, "room", quizId] as const,
     result: (quizId: string) => [...queryKeys.studentExams.all, "result", quizId] as const,
     review: (attemptId: string) => [...queryKeys.studentExams.all, "review", attemptId] as const,
+    certificate: (attemptId: string) =>
+      [...queryKeys.studentExams.all, "certificate", attemptId] as const,
   },
   users: {
     all: ["users"] as const,
@@ -38,6 +40,12 @@ export const queryKeys = {
   progress: {
     all: ["progress"] as const,
     me: () => [...queryKeys.progress.all, "me"] as const,
+  },
+  students: {
+    all: ["students"] as const,
+    progress: (id: string) => [...queryKeys.students.all, "progress", id] as const,
+    attempts: (id: string, params?: Record<string, unknown>) =>
+      [...queryKeys.students.all, "attempts", id, params] as const,
   },
   inviteCodes: {
     all: ["invite-codes"] as const,

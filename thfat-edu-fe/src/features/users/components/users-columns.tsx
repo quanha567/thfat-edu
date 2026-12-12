@@ -2,9 +2,11 @@
 
 import { DataTableRowActions } from "@/components/data-table";
 import { UserAvatar } from "@/components/user-avatar";
+import { getStudentDetailHref } from "@/features/students/student-links";
 import { type ColumnDef } from "@tanstack/react-table";
 import { format, parseISO } from "date-fns";
 import { KeyRound, Lock, Pencil, RotateCcw, Trash2, Unlock } from "lucide-react";
+import Link from "next/link";
 
 import { type TUser } from "../types";
 import { UserRoleBadge } from "./user-role-badge";
@@ -39,9 +41,18 @@ export function createUserColumns({
           <div className="flex items-center gap-3">
             <UserAvatar src={user.avatarUrl} name={user.fullName} gender={user.gender} size="md" />
             <div className="flex flex-col">
-              <span className="text-foreground line-clamp-1 text-sm font-semibold">
-                {user.fullName}
-              </span>
+              {user.role === "student" ? (
+                <Link
+                  href={getStudentDetailHref(user.id)}
+                  className="text-primary-700 line-clamp-1 text-sm font-semibold underline-offset-2 hover:underline"
+                >
+                  {user.fullName}
+                </Link>
+              ) : (
+                <span className="text-foreground line-clamp-1 text-sm font-semibold">
+                  {user.fullName}
+                </span>
+              )}
               <span className="text-muted-foreground line-clamp-1 text-xs">{user.email}</span>
             </div>
           </div>

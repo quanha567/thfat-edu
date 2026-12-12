@@ -89,6 +89,11 @@ export const ADMIN_NAV_GROUPS: TAdminNavGroup[] = [
   },
 ];
 
+/** Đoạn đường dẫn không có trang riêng: breadcrumb dẫn tới đây. */
+export const ADMIN_ROUTE_HREFS: Record<string, string> = {
+  "/admin/students": "/admin/users?role=student",
+};
+
 export const ADMIN_ROUTE_LABELS: Record<string, string> = {
   "/admin": "Tổng quan",
   "/admin/exams": "Đề thi",
@@ -97,6 +102,7 @@ export const ADMIN_ROUTE_LABELS: Record<string, string> = {
   "/admin/articles/create": "Tạo bài viết mới",
   "/admin/categories": "Chuyên mục",
   "/admin/users": "Người dùng",
+  "/admin/students": "Học sinh",
   "/admin/classes": "Lớp học",
   "/admin/invite-codes": "Mã mời",
   "/admin/settings": "Cấu hình",

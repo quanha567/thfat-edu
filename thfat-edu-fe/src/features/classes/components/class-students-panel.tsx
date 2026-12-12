@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getStudentDetailHref } from "@/features/students/student-links";
 import { useUsers } from "@/features/users/hooks/use-users";
 import { Plus, Search, UserMinus } from "lucide-react";
 import { useState } from "react";
@@ -92,6 +93,7 @@ export function ClassStudentsPanel({ detail }: TClassStudentsPanelProps) {
         {detail.students.map((student) => (
           <ClassPersonRow
             key={student.userId}
+            href={getStudentDetailHref(student.userId)}
             name={student.fullName}
             avatarUrl={student.avatarUrl}
             gender={student.gender}

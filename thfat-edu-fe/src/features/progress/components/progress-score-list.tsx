@@ -4,14 +4,18 @@ import { PROGRESS_COPY } from "../constants/progress.constants";
 import { type TProgressTrendItem } from "../types";
 import { formatScore, formatSubmittedDate } from "../utils/progress.utils";
 
-function ScoreRow({ item }: { item: TProgressTrendItem }) {
+type TViewer = "owner" | "staff";
+
+function ScoreRow({ item, viewer }: { item: TProgressTrendItem; viewer: TViewer }) {
+  const reviewHref = `/exams/${item.quizId}/review/${item.attemptId}`;
+  const isStaff = viewer === "staff";
   const ratio =
     item.score !== null && item.totalPoints > 0 ? Math.min(1, item.score / item.totalPoints) : 0;
 
   return (
     <li>
       <Link
-        href={`/exams/${item.quizId}/result`}
+        href={isStaff ? reviewHref : `/exams/${item.quizId}/result`}
         className="hover:bg-muted focus-visible:ring-ring -mx-2 flex min-h-11 flex-col justify-center gap-1.5 rounded-lg px-2 py-2 focus-visible:ring-2 focus-visible:outline-none"
       >
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
@@ -41,9 +45,9 @@ function ScoreRow({ item }: { item: TProgressTrendItem }) {
         )}
       </Link>
 
-      {item.allowAnswerReview && (
+      {!isStaff && item.allowAnswerReview && (
         <Link
-          href={`/exams/${item.quizId}/review/${item.attemptId}`}
+          href={reviewHref}
           className="text-primary-700 focus-visible:ring-ring -mx-2 inline-flex min-h-11 items-center px-2 text-xs font-semibold underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:outline-none"
         >
           Xem đáp án
@@ -53,10 +57,13 @@ function ScoreRow({ item }: { item: TProgressTrendItem }) {
   );
 }
 
-type TProgressScoreListProps = { trend: TProgressTrendItem[] };
+type TProgressScoreListProps = { trend: TProgressTrendItem[]; viewer?: TViewer };
 
-/** Điểm từng đề gần nhất, đề mới nhất ở trên; mỗi dòng dẫn tới bảng điểm của đề. */
-export function ProgressScoreList({ trend }: TProgressScoreListProps) {
+/**
+ * Điểm từng đề gần nhất, đề mới nhất ở trên. Mỗi dòng dẫn tới bảng điểm của đề; nhân viên được dẫn
+ * thẳng tới bài làm vì bảng điểm là của người đang đăng nhập.
+ */
+export function ProgressScoreList({ trend, viewer = "owner" }: TProgressScoreListProps) {
   const newestFirst = [...trend].reverse();
   const hasHiddenScore = trend.some((item) => !item.scoreVisible);
 
@@ -74,7 +81,7 @@ export function ProgressScoreList({ trend }: TProgressScoreListProps) {
       </p>
       <ul className="space-y-1">
         {newestFirst.map((item) => (
-          <ScoreRow key={item.quizId} item={item} />
+          <ScoreRow key={item.quizId} item={item} viewer={viewer} />
         ))}
       </ul>
     </section>
