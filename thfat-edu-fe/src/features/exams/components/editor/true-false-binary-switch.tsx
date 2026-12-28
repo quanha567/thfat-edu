@@ -3,6 +3,8 @@
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
 
+import { useExamEditorLock } from "./exam-editor-lock";
+
 export type TTrueFalseBinarySwitchProps = {
   isTrue: boolean;
   onChange: (value: "Đúng" | "Sai") => void;
@@ -14,6 +16,8 @@ export function TrueFalseBinarySwitch({
   onChange,
   className,
 }: TTrueFalseBinarySwitchProps) {
+  const { isKeyLocked } = useExamEditorLock();
+
   return (
     <div
       className={cn(
@@ -24,6 +28,7 @@ export function TrueFalseBinarySwitch({
       <button
         type="button"
         onClick={() => onChange("Đúng")}
+        disabled={isKeyLocked}
         className={cn(
           "flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer",
           isTrue
@@ -38,6 +43,7 @@ export function TrueFalseBinarySwitch({
       <button
         type="button"
         onClick={() => onChange("Sai")}
+        disabled={isKeyLocked}
         className={cn(
           "flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer",
           !isTrue

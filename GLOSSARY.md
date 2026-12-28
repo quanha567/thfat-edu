@@ -145,6 +145,10 @@ _Avoid_: Exam settings, quy định thi, cấu hình đề
 Giá trị riêng của một Mock Exam cho một quy tắc trong Exam Policy; khi có thì thắng giá trị mặc định toàn hệ thống. Đổi Exam Policy mặc định có hiệu lực ngay với mọi Mock Exam không có override.
 _Avoid_: Quiz setting, cấu hình riêng
 
+**Chấm lại**:
+Tính lại điểm các bài đã nộp khi quản trị viên đổi đáp án của Mock Exam đã có người làm. Điểm có thể tăng hoặc giảm; bảng vinh danh và phiếu điểm đổi theo. Đề đã có bài làm thì chỉ sửa được chữ và đáp án, không thêm, xoá hay đổi dạng câu và ý.
+_Avoid_: re-grade, chấm phúc khảo
+
 **Site Info**:
 Thông tin nhận diện và liên hệ của ThFat Edu hiển thị công khai cho mọi người (tên site, slogan, email liên hệ, liên kết mạng xã hội). Do quản trị viên chỉnh ở trang Cấu hình.
 _Avoid_: Site settings, thông tin chung

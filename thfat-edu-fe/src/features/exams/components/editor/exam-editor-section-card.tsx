@@ -6,6 +6,7 @@ import { ArrowLeftRight, CheckSquare2, Edit3, Layers, Plus } from "lucide-react"
 
 import { VSAT_SECTION_CONFIG } from "../../constants/exam-editor.constants";
 import { type TQuizQuestion, type TQuizSection, type TSectionType } from "../../types";
+import { useExamEditorLock } from "./exam-editor-lock";
 import { SectionEditorMatching } from "./section-editor-matching";
 import { SectionEditorMcq } from "./section-editor-mcq";
 import { SectionEditorShortAnswer } from "./section-editor-short-answer";
@@ -51,6 +52,7 @@ export function ExamEditorSectionCard({
   onAutoSolveQuestion,
   onAddQuestion,
 }: TExamEditorSectionCardProps) {
+  const { isStructureLocked } = useExamEditorLock();
   const config = VSAT_SECTION_CONFIG[section.sectionType];
   const SectionIcon = SECTION_ICONS[section.sectionType] || Layers;
 
@@ -139,7 +141,7 @@ export function ExamEditorSectionCard({
         })}
       </div>
 
-      <div className="pt-0.5">
+      <div className="pt-0.5" hidden={isStructureLocked}>
         <Button
           type="button"
           variant="outline"

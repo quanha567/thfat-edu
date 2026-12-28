@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 
 import { type TMatchingOption } from "../matching.types";
+import { useExamEditorLock } from "./exam-editor-lock";
 
 export type TMatchingAnswerPickerProps = {
   options: TMatchingOption[];
@@ -16,6 +17,7 @@ const INLINE_CHEM = "inline text-sm [&>div]:inline [&>p]:m-0 [&>p]:inline";
 
 /** One-click picker: a chip per option letter, with the chosen option rendered underneath. */
 export function MatchingAnswerPicker({ options, value, onChange }: TMatchingAnswerPickerProps) {
+  const { isKeyLocked } = useExamEditorLock();
   const selected = options.find((opt) => opt.letter === value?.toUpperCase());
 
   return (
@@ -34,8 +36,9 @@ export function MatchingAnswerPicker({ options, value, onChange }: TMatchingAnsw
               aria-pressed={isSelected}
               title={opt.content || `Phương án ${opt.letter}`}
               onClick={() => onChange(opt.letter)}
+              disabled={isKeyLocked}
               className={cn(
-                "flex size-8 cursor-pointer items-center justify-center rounded-md border text-sm font-bold transition-colors",
+                "flex size-8 cursor-pointer items-center justify-center rounded-md border text-sm font-bold transition-colors disabled:cursor-not-allowed",
                 isSelected
                   ? "border-success-600 bg-success-600 text-white"
                   : "border-border/60 bg-background text-muted-foreground hover:border-primary/50 hover:text-primary",

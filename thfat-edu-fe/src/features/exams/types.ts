@@ -48,6 +48,8 @@ export type TQuizDetail = {
   createdAt: string;
   updatedAt: string;
   sections: TQuizSection[];
+  hasAttempts?: boolean;
+  submittedAttemptCount?: number;
 };
 
 export type TQuizListItem = {

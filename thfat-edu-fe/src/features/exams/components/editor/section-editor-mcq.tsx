@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 
 import { createEmptySubItem } from "../../constants/exam-editor.constants";
 import { type TQuizQuestion, type TQuizSubItem } from "../../types";
+import { useExamEditorLock } from "./exam-editor-lock";
 import { ExamMarkdownEditor } from "./exam-markdown-editor";
 import { QuestionEditorCardHeader } from "./question-editor-card-header";
 import { SectionEditorMcqItem } from "./section-editor-mcq-item";
@@ -69,6 +70,7 @@ export function SectionEditorMcq({
   onDelete,
   onUpdateQuestion,
 }: TSectionEditorMcqProps) {
+  const { isStructureLocked } = useExamEditorLock();
   const badgeLabel = getBadgeLabel(groupRange, question.subItems.length, questionNumber);
 
   const handleContextChange = (val: string) => {
@@ -161,7 +163,7 @@ export function SectionEditorMcq({
                 <span className="text-muted-foreground text-xs font-medium">
                   {question.subItems.length} câu hỏi
                 </span>
-                {editorMode === "edit" && (
+                {editorMode === "edit" && !isStructureLocked && (
                   <Button
                     type="button"
                     variant="ghost"
@@ -189,7 +191,7 @@ export function SectionEditorMcq({
                     subItem={subItem}
                     index={sIdx}
                     questionNumber={subQuestionNumber}
-                    canRemove={question.subItems.length > 1}
+                    canRemove={!isStructureLocked && question.subItems.length > 1}
                     editorMode={editorMode}
                     onRemove={() => handleRemoveSubItem(sIdx)}
                     onChange={(patch) => handleSubItemChange(sIdx, patch)}

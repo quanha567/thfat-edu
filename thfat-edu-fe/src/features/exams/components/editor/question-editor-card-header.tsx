@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Copy, Loader2, Sparkles } from "lucide-react";
 
+import { useExamEditorLock } from "./exam-editor-lock";
 import { QuestionDeleteDialog } from "./question-delete-dialog";
 
 export type TQuestionEditorCardHeaderProps = {
@@ -38,6 +39,8 @@ export function QuestionEditorCardHeader({
   onDuplicate,
   onDelete,
 }: TQuestionEditorCardHeaderProps) {
+  const { isStructureLocked, isKeyLocked } = useExamEditorLock();
+
   return (
     <TooltipProvider delayDuration={200}>
       <div className={`space-y-2 ${isCollapsed ? "" : "border-border/30 border-b pb-2"}`}>
@@ -66,7 +69,7 @@ export function QuestionEditorCardHeader({
           </div>
 
           <div className="flex items-center gap-1">
-            {onAutoSolve && (
+            {onAutoSolve && !isKeyLocked && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -126,23 +129,27 @@ export function QuestionEditorCardHeader({
                 <TooltipContent side="top">Di chuyển xuống</TooltipContent>
               </Tooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={onDuplicate}
-                    aria-label="Nhân bản câu hỏi"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <Copy className="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top">Nhân bản câu hỏi</TooltipContent>
-              </Tooltip>
+              {!isStructureLocked && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={onDuplicate}
+                      aria-label="Nhân bản câu hỏi"
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <Copy className="size-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">Nhân bản câu hỏi</TooltipContent>
+                </Tooltip>
+              )}
 
-              <QuestionDeleteDialog questionNumber={questionNumber} onDelete={onDelete} />
+              {!isStructureLocked && (
+                <QuestionDeleteDialog questionNumber={questionNumber} onDelete={onDelete} />
+              )}
             </div>
           </div>
         </div>

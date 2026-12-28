@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 import { type TQuizQuestion, type TQuizSubItem } from "../../types";
+import { useExamEditorLock } from "./exam-editor-lock";
 import { ExamMarkdownEditor } from "./exam-markdown-editor";
 import { QuestionEditorCardHeader } from "./question-editor-card-header";
 
@@ -46,6 +47,7 @@ export function SectionEditorShortAnswer({
   onDelete,
   onUpdateQuestion,
 }: TSectionEditorShortAnswerProps) {
+  const { isKeyLocked } = useExamEditorLock();
   const primarySubItem = question.subItems[0] ?? {
     orderIndex: 0,
     label: `Câu ${questionNumber}`,
@@ -164,6 +166,7 @@ export function SectionEditorShortAnswer({
                     </span>
                     <Input
                       id={`correct-ans-${questionNumber}`}
+                      disabled={isKeyLocked}
                       value={primarySubItem.correctAnswer ?? ""}
                       onChange={(e) => handleSubItemChange({ correctAnswer: e.target.value })}
                       placeholder="Ví dụ: 0.25 hoặc CO2"
@@ -177,6 +180,7 @@ export function SectionEditorShortAnswer({
                     </span>
                     <Input
                       id={`acceptable-ans-${questionNumber}`}
+                      disabled={isKeyLocked}
                       value={acceptableList.join(", ")}
                       onChange={(e) => handleAcceptableAnswersChange(e.target.value)}
                       placeholder="Ví dụ: 1/4, 0,25 (cách nhau dấu phẩy)"
