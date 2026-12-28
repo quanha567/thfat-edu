@@ -6,9 +6,15 @@ export function LeaderboardHero({ children }: WithChildren) {
     <div className="flex flex-col gap-6 text-white sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-0.5">
         <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-          Bảng <span className="text-cyan-300">Vinh Danh</span>
+          Bảng{" "}
+          <span data-holiday-text="accent" className="text-cyan-300">
+            Vinh Danh
+          </span>
         </h1>
-        <p className="text-primary-100/80 max-w-xl text-xs font-normal sm:text-sm">
+        <p
+          data-holiday-text="body"
+          className="text-primary-100/80 max-w-xl text-xs font-normal sm:text-sm"
+        >
           Những thí sinh xuất sắc nhất của từng đề thi thử V-SAT môn Hóa học.
         </p>
       </div>

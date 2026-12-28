@@ -57,6 +57,7 @@ export const queryKeys = {
     all: ["settings"] as const,
     exam: () => [...queryKeys.settings.all, "exam"] as const,
     site: () => [...queryKeys.settings.all, "site"] as const,
+    holiday: () => [...queryKeys.settings.all, "holiday"] as const,
   },
   categories: {
     all: ["categories"] as const,

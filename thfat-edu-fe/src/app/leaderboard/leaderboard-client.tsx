@@ -1,5 +1,6 @@
 "use client";
 
+import { HolidayDecor } from "@/features/holiday/components/holiday-decor";
 import {
   LeaderboardHero,
   LeaderboardPagination,
@@ -80,6 +81,8 @@ export function LeaderboardClient() {
           {/* Ambient background glowing orbs */}
           <div className="bg-primary/20 pointer-events-none absolute top-1/4 -left-20 h-72 w-72 rounded-full blur-3xl" />
           <div className="pointer-events-none absolute top-1/3 right-10 h-80 w-80 rounded-full bg-cyan-400/15 blur-3xl" />
+
+          <HolidayDecor slot="leaderboard" />
 
           {/* Hero & Podium Content */}
           <div className="app-container relative z-10 space-y-8">

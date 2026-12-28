@@ -1,3 +1,7 @@
+"use client";
+
+import { useHoliday } from "@/features/holiday/components/holiday-provider";
+import { HOLIDAY_THEMES } from "@/features/holiday/constants/holiday.constants";
 import Image from "next/image";
 
 /**
@@ -5,10 +9,13 @@ import Image from "next/image";
  * lên nền hero. Trang trí thuần túy nên `alt=""`.
  */
 export function HeroVisual() {
+  const { themeId } = useHoliday();
+  const holidayImage = themeId ? HOLIDAY_THEMES[themeId].heroImage : undefined;
+
   return (
     <div className="mx-auto w-full max-w-[680px]">
       <Image
-        src="/images/home/hero-flask-clear.webp"
+        src={holidayImage ?? "/images/home/hero-flask-clear.webp"}
         alt=""
         width={1200}
         height={896}

@@ -7,6 +7,7 @@ import { DesignHero } from "./components/design-hero";
 import { DesignSidebar } from "./components/design-sidebar";
 import { FeedbackSection } from "./components/feedback-section";
 import { FormSection } from "./components/form-section";
+import { HolidaySection } from "./components/holiday-section";
 import { LogoSurfaceSection } from "./components/logo-surface-section";
 import { NavigationSection } from "./components/navigation-section";
 import { OverlaySection } from "./components/overlay-section";
@@ -36,6 +37,7 @@ export default function DesignPage() {
           <OverlaySection />
           <NavigationSection />
           <DataSection />
+          <HolidaySection />
         </div>
       </main>
     </div>

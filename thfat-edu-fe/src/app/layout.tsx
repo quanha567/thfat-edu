@@ -1,5 +1,6 @@
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site.config";
+import { getActiveHoliday } from "@/features/holiday/server/get-active-holiday";
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -81,7 +82,9 @@ type TRootLayoutProps = {
   children: ReactNode;
 };
 
-export default function RootLayout({ children }: TRootLayoutProps) {
+export default async function RootLayout({ children }: TRootLayoutProps) {
+  const holiday = await getActiveHoliday();
+
   return (
     <html
       lang="vi"
@@ -89,7 +92,7 @@ export default function RootLayout({ children }: TRootLayoutProps) {
       className={`${beVietnamPro.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="bg-background text-foreground flex min-h-full flex-col">
-        <Providers>{children}</Providers>
+        <Providers holiday={holiday}>{children}</Providers>
       </body>
     </html>
   );

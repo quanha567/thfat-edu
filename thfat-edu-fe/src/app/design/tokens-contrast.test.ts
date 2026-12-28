@@ -71,6 +71,29 @@ const SEMANTIC_PAIRS: TPair[] = [
   { foreground: "--primary", background: "--secondary", min: 4.5 },
   { foreground: "--primary", background: "--accent", min: 4.5 },
   { foreground: "--primary-700", background: "--primary-100", min: 4.5 },
+  // Chủ đề Tết: chữ sẵn có của hero, đầu trang, footer và lời chúc trên nền mới.
+  { foreground: "--muted-foreground", background: "--holiday-surface", min: 4.5 },
+  { foreground: "--muted-foreground", background: "--holiday-cream", min: 4.5 },
+  { foreground: "--holiday-cream", background: "--tet-red", min: 4.5 },
+  { foreground: "--holiday-cream", background: "--tet-red-strong", min: 4.5 },
+  { foreground: "--holiday-cream", background: "--tet-red-deep", min: 4.5 },
+  { foreground: "--holiday-gold", background: "--tet-red", min: 4.5 },
+  { foreground: "--holiday-gold", background: "--tet-red-strong", min: 4.5 },
+  { foreground: "--holiday-gold", background: "--tet-red-deep", min: 4.5 },
+  ...["chalk", "night"].flatMap((name) => [
+    { foreground: "--holiday-cream", background: `--holiday-${name}`, min: 4.5 },
+    { foreground: "--holiday-gold", background: `--holiday-${name}`, min: 4.5 },
+    { foreground: "--holiday-cream", background: `--holiday-${name}-strong`, min: 4.5 },
+    { foreground: "--holiday-gold", background: `--holiday-${name}-strong`, min: 4.5 },
+    { foreground: `--holiday-${name}-strong`, background: "--holiday-surface", min: 4.5 },
+  ]),
+  ...["--holiday-dusk-top", "--holiday-dusk-mid"].flatMap((background) => [
+    { foreground: "--holiday-cream", background, min: 4.5 },
+    { foreground: "--holiday-gold", background, min: 4.5 },
+  ]),
+  { foreground: "--holiday-dusk-top", background: "--holiday-surface", min: 4.5 },
+  { foreground: "--primary", background: "--holiday-surface", min: 4.5 },
+  { foreground: "--tet-red-strong", background: "--holiday-surface", min: 4.5 },
 ];
 
 describe("design tokens: WCAG 2.2 AA contrast", () => {

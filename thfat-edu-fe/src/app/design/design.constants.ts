@@ -148,4 +148,5 @@ export const NAV_SECTIONS: TNavSection[] = [
   { id: "overlays", label: "Overlays", icon: Info },
   { id: "navigation", label: "Navigation", icon: ChevronRight },
   { id: "data", label: "Data Display", icon: GraduationCap },
+  { id: "holiday", label: "Chủ đề lễ hội", icon: Sparkles },
 ];
