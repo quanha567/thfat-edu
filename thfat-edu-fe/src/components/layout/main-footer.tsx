@@ -1,6 +1,7 @@
 import { BrandLogo } from "@/components/brand";
 import { SocialIcon } from "@/components/icons/social-icon";
 import { Separator } from "@/components/ui/separator";
+import { HolidayDecor } from "@/features/holiday/components/holiday-decor";
 import { HOME_FOOTER_LINKS } from "@/features/home/constants/home.data";
 import { SOCIAL_FIELDS } from "@/features/settings/constants/site-info.constants";
 import { getSiteInfo } from "@/features/settings/server/get-site-info";
@@ -56,13 +57,15 @@ export async function MainFooter() {
         </svg>
       </div>
 
+      <HolidayDecor slot="footer" />
+
       <div className="app-container relative z-10 pt-12 pb-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-md">
+          <div data-holiday-panel className="max-w-md">
             <BrandLogo theme="light" showSlogan={siteInfo.slogan !== ""} slogan={siteInfo.slogan} />
           </div>
 
-          <nav aria-label="Điều hướng chân trang">
+          <nav aria-label="Điều hướng chân trang" data-holiday-text="body">
             <ul className="flex flex-wrap gap-x-8 gap-y-1">
               {HOME_FOOTER_LINKS.map((link) => (
                 <li key={link.label}>
@@ -80,7 +83,10 @@ export async function MainFooter() {
 
         <Separator className="mt-8 bg-neutral-200" />
 
-        <div className="flex flex-col-reverse items-center justify-between gap-4 pt-4 sm:flex-row">
+        <div
+          data-holiday-text="body"
+          className="flex flex-col-reverse items-center justify-between gap-4 pt-4 sm:flex-row"
+        >
           <p className="text-caption text-neutral-500">
             © {year} {siteInfo.siteName}. Mọi quyền được bảo lưu.
           </p>

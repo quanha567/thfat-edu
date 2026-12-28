@@ -2,6 +2,8 @@
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { HolidayProvider } from "@/features/holiday/components/holiday-provider";
+import { type TActiveHoliday } from "@/features/holiday/types/holiday.types";
 import { installUnauthorizedRedirect } from "@/lib/auth-redirect";
 import { queryKeys } from "@/lib/query-keys";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,9 +12,10 @@ import { useEffect, useState, type ReactNode } from "react";
 
 export type TProvidersProps = {
   children: ReactNode;
+  holiday: TActiveHoliday;
 };
 
-export function Providers({ children }: TProvidersProps) {
+export function Providers({ children, holiday }: TProvidersProps) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -38,7 +41,7 @@ export function Providers({ children }: TProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <NuqsAdapter>
         <TooltipProvider>
-          {children}
+          <HolidayProvider holiday={holiday}>{children}</HolidayProvider>
           <Toaster position="top-right" />
         </TooltipProvider>
       </NuqsAdapter>

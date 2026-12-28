@@ -76,3 +76,56 @@ export const DEFAULT_SITE_INFO: TSiteInfo = {
   telegramUrl: "",
   instagramUrl: "",
 };
+
+/** Thêm chủ đề mới: thêm id ở đây, tên ở HOLIDAY_THEME_NAMES và giao diện ở frontend. */
+export const HolidayThemeIdSchema = t.Union([
+  t.Literal("tet"),
+  t.Literal("reunification"),
+  t.Literal("national-day"),
+  t.Literal("teachers-day"),
+  t.Literal("exam-season"),
+  t.Literal("noel"),
+]);
+export type THolidayThemeId = Static<typeof HolidayThemeIdSchema>;
+
+export const HOLIDAY_THEME_NAMES: Record<THolidayThemeId, string> = {
+  tet: "Tết Nguyên đán",
+  reunification: "30/4 và 1/5",
+  "national-day": "Quốc khánh 2/9",
+  "teachers-day": "Ngày Nhà giáo 20/11",
+  "exam-season": "Mùa thi THPT",
+  noel: "Giáng sinh",
+};
+
+const DateOnlySchema = t.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" });
+
+export const HolidayScheduleSchema = t.Object({
+  themeId: HolidayThemeIdSchema,
+  startDate: DateOnlySchema,
+  endDate: DateOnlySchema,
+  greeting: t.String({ maxLength: 80 }),
+});
+export type THolidaySchedule = Static<typeof HolidayScheduleSchema>;
+
+export const HolidaySettingsSchema = t.Object({
+  enabled: t.Boolean(),
+  schedules: t.Array(HolidayScheduleSchema, { maxItems: 20 }),
+});
+export type THolidaySettings = Static<typeof HolidaySettingsSchema>;
+
+export const HolidaySettingsResponseSchema = t.Object({
+  ...HolidaySettingsSchema.properties,
+  ...SettingsMetaSchema.properties,
+});
+export type THolidaySettingsResponse = Static<typeof HolidaySettingsResponseSchema>;
+
+export const ActiveHolidaySchema = t.Object({
+  themeId: t.Nullable(HolidayThemeIdSchema),
+  greeting: t.String(),
+});
+export type TActiveHoliday = Static<typeof ActiveHolidaySchema>;
+
+export const DEFAULT_HOLIDAY_SETTINGS: THolidaySettings = {
+  enabled: true,
+  schedules: [],
+};

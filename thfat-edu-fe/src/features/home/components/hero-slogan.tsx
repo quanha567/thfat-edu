@@ -50,17 +50,21 @@ export function HeroSlogan() {
           ))}
 
           <span className="col-start-1 row-start-1">
-            <TextReveal
-              key={index}
-              text={HOME_HERO_DATA.slogans[index]?.[0] ?? ""}
-              className="text-primary-900"
-            />
-            <TextReveal
-              key={`${index}-2`}
-              text={HOME_HERO_DATA.slogans[index]?.[1] ?? ""}
-              delay={0.5}
-              className="text-primary"
-            />
+            <span className="block" data-holiday-text="title">
+              <TextReveal
+                key={index}
+                text={HOME_HERO_DATA.slogans[index]?.[0] ?? ""}
+                className="text-primary-900"
+              />
+            </span>
+            <span className="block" data-holiday-text="accent">
+              <TextReveal
+                key={`${index}-2`}
+                text={HOME_HERO_DATA.slogans[index]?.[1] ?? ""}
+                delay={0.5}
+                className="text-primary"
+              />
+            </span>
           </span>
         </span>
       </h1>

@@ -1,4 +1,5 @@
 import { BrandLogo } from "@/components/brand";
+import { HolidayGreeting } from "@/features/holiday/components/holiday-greeting";
 import { type WithChildren } from "@thfat-edu/shared";
 
 import { AuthHero } from "./auth-hero";
@@ -18,6 +19,7 @@ export function AuthSplitLayout({ children }: WithChildren) {
 
         <div className="relative z-10 flex w-full flex-col items-center gap-8">
           <BrandLogo size="lg" theme="light" className="lg:hidden" />
+          <HolidayGreeting className="lg:hidden" />
           {children}
         </div>
       </section>

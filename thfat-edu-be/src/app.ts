@@ -16,7 +16,7 @@ import { inviteCodesRoutes, registerRoutes } from "./modules/invite-codes";
 import { leaderboardRoutes } from "./modules/leaderboard";
 import { progressRoutes } from "./modules/progress";
 import { quizzesRoutes } from "./modules/quizzes";
-import { settingsRoutes, siteInfoRoutes } from "./modules/settings";
+import { holidayThemeRoutes, settingsRoutes, siteInfoRoutes } from "./modules/settings";
 import { studentsRoutes } from "./modules/students";
 import { uploadRoutes } from "./modules/upload";
 import { usersRoutes } from "./modules/users";
@@ -51,6 +51,7 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
     .use(registerRoutes)
     .use(settingsRoutes)
     .use(siteInfoRoutes)
+    .use(holidayThemeRoutes)
     .use(articlesRoutes)
     .use(leaderboardRoutes)
     .use(progressRoutes)
@@ -73,6 +74,7 @@ export function createApp({ config, docs = true }: TCreateAppOptions = {}) {
         .use(registerRoutes)
         .use(settingsRoutes)
         .use(siteInfoRoutes)
+        .use(holidayThemeRoutes)
         .use(articlesRoutes)
         .use(leaderboardRoutes)
         .use(progressRoutes)

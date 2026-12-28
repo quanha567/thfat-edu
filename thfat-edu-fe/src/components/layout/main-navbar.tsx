@@ -3,6 +3,7 @@
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { useAuthUser } from "@/features/auth/hooks/use-auth-user";
+import { HolidayDecor } from "@/features/holiday/components/holiday-decor";
 import { HOME_NAV_LINKS } from "@/features/home/constants/home.data";
 import { Menu } from "lucide-react";
 import { useRef } from "react";
@@ -18,7 +19,8 @@ export function MainNavbar() {
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 w-full px-3 sm:px-6 lg:px-8">
-      <div className="border-border/60 mx-auto flex h-16 max-w-[var(--container-max)] items-center justify-between rounded-full border bg-white/85 px-4 shadow-[var(--elevation-2)] backdrop-blur-md sm:px-6">
+      <div className="border-border/60 relative mx-auto flex h-16 max-w-[var(--container-max)] items-center justify-between rounded-full border bg-white/85 px-4 shadow-[var(--elevation-2)] backdrop-blur-md sm:px-6">
+        <HolidayDecor slot="navbar" className="-z-10" />
         <BrandLogo
           theme="light"
           showSlogan

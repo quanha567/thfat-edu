@@ -161,6 +161,34 @@
   --ring: var(--primary-600);
 
   /* ----------------------------------------------------------
+     HOLIDAY THEMES — chỉ dùng cho trang trí theo mùa lễ, không
+     dùng cho nút, link hay trạng thái.
+     ---------------------------------------------------------- */
+  --holiday-surface: oklch(0.97 0.022 60);
+  --holiday-surface-strong: oklch(0.935 0.048 45);
+  --tet-red: oklch(0.505 0.172 27);
+  --tet-red-strong: oklch(0.45 0.155 27);
+  --tet-red-deep: oklch(0.25 0.1 27); /* logo-safe (L <= 0.25) */
+  --holiday-gold: oklch(0.91 0.11 92);
+  --holiday-cream: oklch(0.975 0.022 85);
+  --holiday-leaf: oklch(0.6 0.13 140);
+  --tet-yellow: oklch(0.84 0.17 88);
+  --tet-pink: oklch(0.75 0.15 5);
+  --holiday-branch: oklch(0.45 0.07 50);
+  /* Nền của các chủ đề khác; bản -deep dùng sau logo nên phải logo-safe (L <= 0.25). */
+  --holiday-pine-deep: oklch(0.24 0.045 165);
+  --holiday-chalk: oklch(0.42 0.06 170);
+  --holiday-chalk-strong: oklch(0.36 0.052 172);
+  --holiday-chalk-deep: oklch(0.24 0.035 175);
+  --holiday-night: oklch(0.4 0.1 265);
+  --holiday-night-strong: oklch(0.33 0.09 268);
+  --holiday-night-deep: oklch(0.23 0.07 272);
+  --holiday-dusk-top: oklch(0.4 0.11 290);
+  --holiday-dusk-mid: oklch(0.5 0.13 350);
+  --holiday-dusk-low: oklch(0.66 0.15 55);
+  --holiday-dusk-deep: oklch(0.25 0.07 300);
+
+  /* ----------------------------------------------------------
      FIXED DARK SURFACES — logo-safe (L <= 0.25). Never place the
      colour logo on primary-600..800; use logo-white there.
      ---------------------------------------------------------- */
@@ -359,6 +387,24 @@
   --color-primary-on-dark: var(--primary-on-dark);
   --color-primary-on-dark-foreground: var(--primary-on-dark-foreground);
   --color-surface-dark: var(--surface-dark);
+  --color-holiday-surface: var(--holiday-surface);
+  --color-holiday-surface-strong: var(--holiday-surface-strong);
+  --color-tet-red: var(--tet-red);
+  --color-tet-red-strong: var(--tet-red-strong);
+  --color-tet-red-deep: var(--tet-red-deep);
+  --color-holiday-gold: var(--holiday-gold);
+  --color-holiday-cream: var(--holiday-cream);
+  --color-holiday-leaf: var(--holiday-leaf);
+  --color-tet-yellow: var(--tet-yellow);
+  --color-tet-pink: var(--tet-pink);
+  --color-holiday-branch: var(--holiday-branch);
+  --color-holiday-night: var(--holiday-night);
+  --color-holiday-pine-deep: var(--holiday-pine-deep);
+  --color-holiday-night-deep: var(--holiday-night-deep);
+  --color-holiday-dusk-top: var(--holiday-dusk-top);
+  --color-holiday-dusk-mid: var(--holiday-dusk-mid);
+  --color-holiday-dusk-low: var(--holiday-dusk-low);
+  --color-holiday-dusk-deep: var(--holiday-dusk-deep);
   --color-surface-dark-mid: var(--surface-dark-mid);
   --color-surface-dark-high: var(--surface-dark-high);
 
@@ -783,6 +829,87 @@ select:-webkit-autofill:active {
   animation: pulse-aura 2.5s ease-in-out infinite;
 }
 
+/* Màu nền theo chủ đề. Tết và hai ngày lễ lớn dùng đỏ (mặc định). */
+[data-holiday] {
+  --holiday-bg: var(--tet-red);
+  --holiday-bg-strong: var(--tet-red-strong);
+  --holiday-bg-deep: var(--tet-red-deep);
+}
+
+[data-holiday="teachers-day"] {
+  --holiday-bg: var(--holiday-chalk);
+  --holiday-bg-strong: var(--holiday-chalk-strong);
+  --holiday-bg-deep: var(--holiday-chalk-deep);
+}
+
+[data-holiday="exam-season"] {
+  --holiday-bg: var(--holiday-dusk-mid);
+  --holiday-bg-strong: var(--holiday-dusk-top);
+  --holiday-bg-deep: var(--holiday-dusk-deep);
+}
+
+[data-holiday="noel"] {
+  --holiday-bg: var(--holiday-night);
+  --holiday-bg-strong: var(--holiday-night-strong);
+  --holiday-bg-deep: var(--holiday-night-deep);
+}
+
+/* Chữ trên nền chủ đề. Không nằm trong @layer nên thắng được class màu của Tailwind. */
+:has(> [data-holiday-bg]) [data-holiday-text="title"],
+:has(> [data-holiday-bg]) [data-holiday-text="title"] *,
+:has(> [data-holiday-bg]) [data-holiday-text="body"],
+:has(> [data-holiday-bg]) [data-holiday-text="body"] * {
+  color: var(--holiday-cream);
+}
+
+:has(> [data-holiday-bg]) [data-holiday-text="accent"],
+:has(> [data-holiday-bg]) [data-holiday-text="accent"] *,
+:has(> [data-holiday-bg]) [data-holiday-text="title"] .text-primary,
+:has(> [data-holiday-bg]) [data-holiday-text="body"] a:hover {
+  color: var(--holiday-gold);
+}
+
+:has(> [data-holiday-bg]) [data-holiday-text="body"] a:hover {
+  background: transparent;
+}
+
+/* Khối có chữ tối sẵn (bộ lọc, logo) được đặt trên nền kem để giữ tương phản. */
+:has(> [data-holiday-bg]) [data-holiday-panel] {
+  background: var(--holiday-cream);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+}
+
+/* Chừa chỗ cho viền lượn sóng ở đầu trang. */
+[data-page-hero]:has(> [data-holiday-bg]) {
+  padding-bottom: 4rem;
+}
+
+/* Chừa chỗ cho cảnh ở đáy footer; Tết chỉ có hoa mờ nên giữ nguyên. */
+footer:has(> [data-holiday-bg]:not([data-holiday="tet"])) {
+  padding-bottom: 4rem;
+}
+
+/* Cánh hoa chủ đề lễ hội: rơi đúng một lượt, không lặp. */
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10%,
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3rem, 36rem) rotate(420deg);
+  }
+}
+
+.animate-petal-fall {
+  animation: petal-fall 6s ease-in 1 both;
+}
+
 /* ============================================================
    LEADERBOARD PODIUM & CELEBRATION ANIMATIONS
    ============================================================ */
@@ -924,7 +1051,8 @@ select:-webkit-autofill:active {
   .animate-rays-spin,
   .animate-confetti-fall,
   .animate-confetti-flip,
-  .animate-crown-gleam {
+  .animate-crown-gleam,
+  .animate-petal-fall {
     animation: none !important;
   }
 }
