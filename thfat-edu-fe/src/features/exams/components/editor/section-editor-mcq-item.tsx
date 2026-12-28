@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Trash2 } from "lucide-react";
 
 import { type TQuizSubItem } from "../../types";
+import { useExamEditorLock } from "./exam-editor-lock";
 import { ExamMarkdownEditor } from "./exam-markdown-editor";
 
 export type TSectionEditorMcqItemProps = {
@@ -32,6 +33,7 @@ export function SectionEditorMcqItem({
   onRemove,
   onChange,
 }: TSectionEditorMcqItemProps) {
+  const { isKeyLocked } = useExamEditorLock();
   const options =
     subItem.options && subItem.options.length === 4 ? subItem.options : ["", "", "", ""];
 
@@ -164,8 +166,9 @@ export function SectionEditorMcqItem({
               <button
                 type="button"
                 onClick={() => onChange({ correctAnswer: optKey })}
+                disabled={isKeyLocked}
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all cursor-pointer",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all cursor-pointer disabled:cursor-not-allowed",
                   isSelected
                     ? "bg-success-600 text-white shadow-2xs"
                     : "bg-muted text-muted-foreground hover:bg-primary/20 hover:text-primary",

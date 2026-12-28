@@ -99,7 +99,10 @@ export const quizzesRoutes = new Elysia({ prefix: "/quizzes" })
         allowAnswerReview: body.allowAnswerReview,
       });
 
-      return quizzesService.updateQuiz(id, body);
+      return quizzesService.updateQuiz(id, body, {
+        id: currentUser.id,
+        role: currentUser.role,
+      });
     },
     {
       params: t.Object({ id: t.String({ format: "uuid" }) }),

@@ -10,6 +10,7 @@ import {
   type TQuizQuestion,
   type TQuizSection,
 } from "../types";
+import { hasAnswerKeyChanged } from "../utils/answer-key";
 import { embedLegacyImages } from "../utils/question-images";
 import { validateExamSections } from "../utils/validate-exam";
 import { useUpdateExam } from "./use-update-exam";
@@ -40,7 +41,12 @@ export function useExamEditorState(initialExam: TQuizDetail, options: TExamEdito
 
   // Snapshot cấu trúc ban đầu để chỉ gửi `sections` khi cấu trúc thực sự thay đổi
   // (backend từ chối đổi cấu trúc nếu đề đã có bài làm).
-  const [initialSectionsJson] = useState(() => JSON.stringify(sections));
+  const [savedSectionsJson, setSavedSectionsJson] = useState(() => JSON.stringify(sections));
+  const [attemptInfo, setAttemptInfo] = useState(() => ({
+    hasAttempts: initialExam.hasAttempts ?? false,
+    submittedAttemptCount: initialExam.submittedAttemptCount ?? 0,
+  }));
+  const [isConfirmingRegrade, setIsConfirmingRegrade] = useState(false);
 
   const [isDirty, setIsDirty] = useState(false);
   const [errorKeys, setErrorKeys] = useState<Set<string>>(new Set());
@@ -180,13 +186,12 @@ export function useExamEditorState(initialExam: TQuizDetail, options: TExamEdito
     return true;
   };
 
-  const handleSave = async () => {
-    if (!validate()) return;
-
-    const sectionsChanged = JSON.stringify(sections) !== initialSectionsJson;
+  const save = async () => {
+    const sentJson = JSON.stringify(sections);
+    const sectionsChanged = sentJson !== savedSectionsJson;
 
     try {
-      await updateMutation.mutateAsync({
+      const saved = await updateMutation.mutateAsync({
         id: initialExam.id,
         title,
         description,
@@ -198,6 +203,17 @@ export function useExamEditorState(initialExam: TQuizDetail, options: TExamEdito
         ...(sectionsChanged ? { sections } : {}),
       });
 
+      // Đề chưa có bài làm được tạo lại câu hỏi với id mới, phải lấy id đó cho lần lưu sau.
+      if (sectionsChanged) {
+        const freshSections = embedLegacyImages(saved.sections);
+        setSections((prev) => (JSON.stringify(prev) === sentJson ? freshSections : prev));
+        setSavedSectionsJson(JSON.stringify(freshSections));
+      }
+
+      setAttemptInfo({
+        hasAttempts: saved.hasAttempts ?? false,
+        submittedAttemptCount: saved.submittedAttemptCount ?? 0,
+      });
       setIsDirty(false);
       toast.success("Đã lưu đề thi thành công!");
     } catch (err) {
@@ -205,7 +221,32 @@ export function useExamEditorState(initialExam: TQuizDetail, options: TExamEdito
     }
   };
 
+  const handleSave = async () => {
+    if (!validate()) return;
+
+    const needsConfirm =
+      attemptInfo.submittedAttemptCount > 0 &&
+      hasAnswerKeyChanged(JSON.parse(savedSectionsJson) as TQuizSection[], sections);
+
+    if (needsConfirm) {
+      setIsConfirmingRegrade(true);
+
+      return;
+    }
+
+    await save();
+  };
+
+  const confirmRegrade = async () => {
+    setIsConfirmingRegrade(false);
+    await save();
+  };
+
   return {
+    ...attemptInfo,
+    isConfirmingRegrade,
+    confirmRegrade,
+    cancelRegrade: () => setIsConfirmingRegrade(false),
     state: {
       title,
       description,

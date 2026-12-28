@@ -9,7 +9,10 @@ import { useExamEditorState } from "../../hooks/use-exam-editor-state";
 import { type TQuizDetail } from "../../types";
 import { ExamEditorAnswerReviewCard } from "./exam-editor-answer-review-card";
 import { ExamEditorHeader } from "./exam-editor-header";
+import { ExamEditorLockContext } from "./exam-editor-lock";
+import { ExamEditorLockNotice } from "./exam-editor-lock-notice";
 import { ExamEditorOverviewCard } from "./exam-editor-overview-card";
+import { ExamEditorRegradeDialog } from "./exam-editor-regrade-dialog";
 import { ExamEditorSectionCard } from "./exam-editor-section-card";
 import { ExamEditorSidebar } from "./exam-editor-sidebar";
 
@@ -36,7 +39,13 @@ export function ExamEditorContainer({ exam }: TExamEditorContainerProps) {
     duplicateQuestion,
     deleteQuestion,
     handleSave,
+    hasAttempts,
+    submittedAttemptCount,
+    isConfirmingRegrade,
+    confirmRegrade,
+    cancelRegrade,
   } = useExamEditorState(exam, { canChangeAnswerReview: isAdmin });
+  const lock = { isStructureLocked: hasAttempts, isKeyLocked: hasAttempts && !isAdmin };
 
   const { solvingKey, handleAutoSolveQuestion } = useAutoSolveQuestion(
     state.sections,
@@ -122,75 +131,85 @@ export function ExamEditorContainer({ exam }: TExamEditorContainerProps) {
   };
 
   return (
-    <div className="bg-muted/10 min-h-full w-full pb-24">
-      <ExamEditorHeader
-        title={state.title}
-        isDirty={state.isDirty}
-        isSaving={isSaving}
-        examId={exam.id}
-        editorMode={editorMode}
-        onToggleEditorMode={setEditorMode}
-        onSave={handleSave}
-        onBack={() => router.push("/admin/exams")}
-      />
+    <ExamEditorLockContext value={lock}>
+      <div className="bg-muted/10 min-h-full w-full pb-24">
+        <ExamEditorRegradeDialog
+          open={isConfirmingRegrade}
+          submittedAttemptCount={submittedAttemptCount}
+          onConfirm={confirmRegrade}
+          onCancel={cancelRegrade}
+        />
+        <ExamEditorHeader
+          title={state.title}
+          isDirty={state.isDirty}
+          isSaving={isSaving}
+          examId={exam.id}
+          editorMode={editorMode}
+          onToggleEditorMode={setEditorMode}
+          onSave={handleSave}
+          onBack={() => router.push("/admin/exams")}
+        />
 
-      <div className="mx-auto w-full max-w-[1720px] px-3 py-5 sm:px-4 md:px-6 xl:px-8">
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <div className="space-y-5 xl:col-span-8 2xl:col-span-8">
-            <ExamEditorOverviewCard
-              title={state.title}
-              description={state.description}
-              durationMinutes={state.durationMinutes}
-              totalPoints={state.totalPoints}
-              status={state.status}
-              pdfUrl={state.pdfUrl}
-              onChange={updateOverview}
-            />
-
-            <ExamEditorAnswerReviewCard
-              checked={state.allowAnswerReview}
-              canEdit={isAdmin}
-              onChange={(checked) => updateOverview("allowAnswerReview", checked)}
-            />
-
-            {state.sections.map((section, sIdx) => (
-              <ExamEditorSectionCard
-                key={section.sectionType || sIdx}
-                section={section}
-                sectionIndex={sIdx}
-                startQuestionNumber={(sectionOffsets[sIdx] ?? 0) + 1}
-                collapsedKeys={collapsedKeys}
-                solvingKey={solvingKey}
-                editorMode={editorMode}
-                onToggleCollapse={handleToggleCollapse}
-                onFocusQuestion={(key) => setActiveKey(key)}
-                onMoveQuestion={moveQuestion}
-                onDuplicateQuestion={duplicateQuestion}
-                onDeleteQuestion={deleteQuestion}
-                onUpdateQuestion={updateQuestion}
-                onAutoSolveQuestion={handleAutoSolveQuestion}
-                onAddQuestion={addQuestion}
+        <div className="mx-auto w-full max-w-[1720px] px-3 py-5 sm:px-4 md:px-6 xl:px-8">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="space-y-5 xl:col-span-8 2xl:col-span-8">
+              <ExamEditorOverviewCard
+                title={state.title}
+                description={state.description}
+                durationMinutes={state.durationMinutes}
+                totalPoints={state.totalPoints}
+                status={state.status}
+                pdfUrl={state.pdfUrl}
+                onChange={updateOverview}
               />
-            ))}
-          </div>
 
-          <aside className="sticky top-[4.5rem] hidden self-start xl:col-span-4 xl:block 2xl:col-span-4">
-            <ExamEditorSidebar
-              sections={state.sections}
-              errorQuestionKeys={errorKeys}
-              totalQuestions={totalQuestions}
-              activeKey={activeKey}
-              onSelectQuestion={handleSelectQuestion}
-              onExpandAll={handleExpandAll}
-              onCollapseAll={handleCollapseAll}
-              activeQuestion={activeQuestion}
-              activeSectionTitle={activeSection?.title}
-              activeSectionType={activeSection?.sectionType}
-              activeQuestionNumber={activeQuestionNumber}
-            />
-          </aside>
+              <ExamEditorAnswerReviewCard
+                checked={state.allowAnswerReview}
+                canEdit={isAdmin}
+                onChange={(checked) => updateOverview("allowAnswerReview", checked)}
+              />
+
+              <ExamEditorLockNotice {...lock} />
+
+              {state.sections.map((section, sIdx) => (
+                <ExamEditorSectionCard
+                  key={section.sectionType || sIdx}
+                  section={section}
+                  sectionIndex={sIdx}
+                  startQuestionNumber={(sectionOffsets[sIdx] ?? 0) + 1}
+                  collapsedKeys={collapsedKeys}
+                  solvingKey={solvingKey}
+                  editorMode={editorMode}
+                  onToggleCollapse={handleToggleCollapse}
+                  onFocusQuestion={(key) => setActiveKey(key)}
+                  onMoveQuestion={moveQuestion}
+                  onDuplicateQuestion={duplicateQuestion}
+                  onDeleteQuestion={deleteQuestion}
+                  onUpdateQuestion={updateQuestion}
+                  onAutoSolveQuestion={handleAutoSolveQuestion}
+                  onAddQuestion={addQuestion}
+                />
+              ))}
+            </div>
+
+            <aside className="sticky top-[4.5rem] hidden self-start xl:col-span-4 xl:block 2xl:col-span-4">
+              <ExamEditorSidebar
+                sections={state.sections}
+                errorQuestionKeys={errorKeys}
+                totalQuestions={totalQuestions}
+                activeKey={activeKey}
+                onSelectQuestion={handleSelectQuestion}
+                onExpandAll={handleExpandAll}
+                onCollapseAll={handleCollapseAll}
+                activeQuestion={activeQuestion}
+                activeSectionTitle={activeSection?.title}
+                activeSectionType={activeSection?.sectionType}
+                activeQuestionNumber={activeQuestionNumber}
+              />
+            </aside>
+          </div>
         </div>
       </div>
-    </div>
+    </ExamEditorLockContext>
   );
 }

@@ -8,6 +8,7 @@ import { ArrowRight, Plus, Trash2 } from "lucide-react";
 
 import { type TQuizSubItem } from "../../types";
 import { type TMatchingOption } from "../matching.types";
+import { useExamEditorLock } from "./exam-editor-lock";
 import { ExamMarkdownEditor } from "./exam-markdown-editor";
 import { MatchingAnswerPicker } from "./matching-answer-picker";
 
@@ -33,6 +34,7 @@ export function SectionEditorMatchingPairs({
   onRemovePair,
 }: TSectionEditorMatchingPairsProps) {
   const isEdit = editorMode === "edit";
+  const { isStructureLocked } = useExamEditorLock();
 
   return (
     <div className="space-y-3">
@@ -42,7 +44,7 @@ export function SectionEditorMatchingPairs({
           <span className="text-muted-foreground ml-1.5 font-normal">({subItems.length})</span>
         </h3>
 
-        {isEdit ? (
+        {isEdit && !isStructureLocked ? (
           <Button
             type="button"
             variant="ghost"
@@ -81,7 +83,7 @@ export function SectionEditorMatchingPairs({
                   />
                 </div>
 
-                {isEdit && subItems.length > 1 ? (
+                {isEdit && !isStructureLocked && subItems.length > 1 ? (
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
